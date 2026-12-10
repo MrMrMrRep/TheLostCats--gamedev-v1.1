@@ -229,21 +229,43 @@ func _far_city(rng: RandomNumberGenerator, a: float, b: float, base: float) -> v
 	var line := WorldPalette.T4
 	# Farther row: tall, sparse towers.
 	var x := a + rng.randf_range(0, 20)
+	var lit := WorldPalette.T7
 	while x < b:
-		var w := rng.randf_range(14, 26)
-		var h := rng.randf_range(64, 118)
-		draw_rect(Rect2(x, base - h, w, h + 60), far)
-		if rng.randf() < 0.5:                   # setback crown
-			draw_rect(Rect2(x + 3, base - h - 6, w - 6, 6), far)
-		if rng.randf() < 0.4:                   # antenna
-			draw_rect(Rect2(x + w * 0.5, base - h - 16, 1, 12), far)
-		var y := base - h + 6
-		while y < base:                         # floor bands, barely there
-			draw_rect(Rect2(x + 2, y, w - 4, 1), mid)
+		var w := floorf(rng.randf_range(14, 26))
+		var h := floorf(rng.randf_range(64, 118))
+		var top := base - h
+		var style := rng.randi_range(0, 3)
+		draw_rect(Rect2(x, top, w, h + 60), far)
+		# light from the top left: a bright edge on the left, the right side in shade
+		draw_rect(Rect2(x, top, 1, h + 60), lit)
+		draw_rect(Rect2(x + w - 3, top, 3, h + 60), mid)
+		match style:                            # the crown
+			0:                                  # setback with a plant room
+				draw_rect(Rect2(x + 3, top - 6, w - 6, 6), far)
+				draw_rect(Rect2(x + w - 6, top - 6, 3, 6), mid)
+				draw_rect(Rect2(x + 5, top - 9, w - 10, 3), mid)
+			1:                                  # slanted glass top
+				for k in int(w):
+					var dy := floorf(k * 10.0 / w)
+					draw_rect(Rect2(x + k, top - 10 + dy, 1, 10 - dy), lit if k < 2 else (mid if k > w - 4 else far))
+			2:                                  # a spire on a narrow crown
+				draw_rect(Rect2(x + 4, top - 5, w - 8, 5), far)
+				draw_rect(Rect2(x + floorf(w / 2.0), top - 22, 1, 17), mid)
+			_:                                  # flat roof, a mast
+				draw_rect(Rect2(x, top, w, 1), lit)
+				draw_rect(Rect2(x + floorf(w * 0.3), top - 14, 1, 14), mid)
+		# glass curtain wall: mullions and floor lines, barely there
+		var mx := x + 3
+		while mx < x + w - 4:
+			draw_rect(Rect2(mx, top + 4, 1, h + 56), mid)
+			mx += 4
+		var y := top + 6
+		while y < base:
+			draw_rect(Rect2(x + 1, y, w - 4, 1), mid)
 			if _glow:
 				_glow.add_window(Rect2(floorf(x + 3 + NightGlow.spot_hash(x, y) * (w - 7)), y - 2, 2, 1),
 					NightGlow.window_threshold(x, y, false), Color(FAR_WINDOW, 0.4))
-			y += 6
+			y += 6 if style % 2 == 0 else 8
 		x += w + rng.randf_range(8, 40)
 	# Nearer row: blocks, chimneys, cranes, a gas holder, rooftop clutter.
 	x = a + rng.randf_range(0, 30)
@@ -595,6 +617,17 @@ func _v3_far() -> void:
 		x += w + r.randf_range(4, 30)
 	for sp in spans:
 		draw_rect(Rect2(sp.x * 2.0, horizon * 2.0 - 1, (sp.y - sp.x) * 2.0, 1), WorldPalette.T4)
+	draw_set_transform(Vector2.ZERO)
+	# Where the fields meet the town, a stand of trees (not a cut edge).
+	for edge: float in [_local(town.x + FIELDS_INTO_TOWN), _local(town.y)]:
+		if edge <= x0 or edge >= x1 or not ViewWindow.overlaps(_win, edge - 60.0, 120.0):
+			continue
+		var er := RandomNumberGenerator.new()
+		er.seed = int(edge)
+		for k in 7:
+			var tx := edge + (k - 3) * 9.0 + er.randf_range(-3, 3)
+			v3_sprite("treeh%d" % er.randi_range(0, 2)).draw(self, Vector2(roundf(tx), horizon + 40.0 + er.randi_range(-1, 2)))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(0.5, 0.5))
 	# Turbines: tapered masts, a nacelle, three turning blades.
 	var t := Time.get_ticks_msec() / 1000.0
 	for tx: float in _turbines:

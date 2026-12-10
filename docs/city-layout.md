@@ -310,3 +310,50 @@ storage zone's `parked_cars` off).
   twice the water strip (`MapCameraConfig.water_share` 0.26), the mirror broken
   into rows that slide apart (`band_shift`), ripple troughs that hide part of it
   (`trough_hide`), more glints, darker towards the bottom of the view (`deep_dark`).
+
+## 16. Refinement: the second row, people, the UI, the west bank (2026-12-10)
+
+- **The row behind** (`BackRowLayer`, made by each kit `CityBlock` at
+  runtime): only the houses whose top shows at least `SHOW_ART` (34) art px
+  over the front row across `SHOW_SHARE` (55%) of their width stay; the rest
+  were a doubled roofline. They sit on their own layer that slides
+  `PARALLAX` (0.07) of the camera's offset from the block's middle, at most
+  `MAX_SHIFT` (22) world px, in whole art px. The editor draws the same
+  houses in place. The hazy strip behind (`Background/CanalBackRow`, `base`
+  292) sits lower and is tinted blue with distance (`CanalBackdrop.BACK_HAZE`).
+- **Street props** (`WorldCityLife`): wall props (`WALL_PROPS`: vending
+  machines, the cash machine, kiosks, paper racks) stand against the party
+  wall between two houses; everything else stands `FRONT` (9) world px out on
+  the pavement with a shadow, terraces `TERRACE_FRONT` (6).
+- **Passers-by** (`PeopleKit`, cut by `tools/spritecook/people_kit.py` from
+  `tools/spritecook/people_src/`, ids `people_*` in `spritecook-assets.json`):
+  eight 8-frame walk cycles at band size (50-56 art px), never the same look
+  twice in a row; kids and the dog are still drawn. **Cyclists**: eight riders
+  (64 art px) by the bike's seed in `WorldTraffic._bike`.
+- **Birds** (`WorldBirds`): geese in V flocks over the polder, gulls
+  everywhere, pigeon flocks low over the roofs in town, and small groups of
+  pigeons pecking on the pavement that fly up when the band gets within
+  `SCARE` (38) px.
+- **Park**: the tree canopies cut straight at the piece edges are rounded off
+  with leaf clumps (`tools/spritecook/round_canopy.py`, run after
+  `canal_kit.py` on `park_fence`, `park_gate`, `park_pond`).
+- **West road**: the grass bank (`FrontGround/WestRoad/GrassBank`) rises
+  from a strip to a tall slope towards the viaduct (`WorldFrontGround.bank_depth`),
+  in palette greens, with the ditch (`Water/DitchWest`, now to x 4600) running
+  on in front; the near tree is a SpriteCook lime (`scenery_big_tree`,
+  `assets/sprites/world/scenery/big_tree.png`). Canopies (`WorldCanopy`) turn
+  their top rows half see-through while the band walks behind them.
+- **Fields and far city**: a stand of hazy trees where the far fields meet
+  the town; the far towers have a lit left edge, a shaded right side, glass
+  mullions and different crowns.
+- **Cobbles to asphalt**: a stone threshold where a kit road (`kit_roads`)
+  starts or ends (`WorldStreet._kit_threshold`).
+- **Smoother scrolling**: the parallax layers move after the camera
+  (`process_priority`) and snap to screen pixels, not world pixels; boats,
+  rotors and street details redraw at 30 Hz (`ViewWindow.due`).
+- **UI** (`UiStyle`): HUD panels with a teal edge and a soft shadow, a gold
+  quest badge; the "[E] talk" prompt is a pill with a key cap (`PromptPill`),
+  `say()` lines are speech bubbles (`SpeechBubble`, wrapped at 26 letters);
+  the dialogue box has a gold frame, a name plate and a bouncing arrow, and
+  the controls line hides while someone talks. NPC quest marks are gold
+  badges.

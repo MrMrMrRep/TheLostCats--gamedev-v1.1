@@ -17,6 +17,7 @@ const STRIPS := {
 	Kind.YARDS: [&"yard_a", &"yard_b"],
 }
 const NIGHT_FAR := Color(0.5, 0.52, 0.62)   # the far skyline goes dark against the night sky (as WorldScenery)
+const BACK_HAZE := Color(0.76, 0.86, 0.94)  # the hazy back row: blue with distance, not a pale ghost over the roofs
 
 @export var kind := Kind.SKYLINE:
 	set(value):
@@ -46,9 +47,12 @@ func _factor() -> float:
 
 
 func _process(_delta: float) -> void:
-	if Engine.is_editor_hint() or kind != Kind.SKYLINE:
+	if Engine.is_editor_hint() or kind == Kind.YARDS:
 		return
-	self_modulate = Color.WHITE.lerp(NIGHT_FAR, WorldDayCycle.night_now)
+	var day := Color.WHITE if kind == Kind.SKYLINE else BACK_HAZE
+	var c := day.lerp(NIGHT_FAR, WorldDayCycle.night_now)
+	if self_modulate != c:
+		self_modulate = c
 
 
 func _draw() -> void:
