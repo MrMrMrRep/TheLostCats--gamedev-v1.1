@@ -6,7 +6,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 97
+const EXPECTED_CHECKS := 98
 const GY := 288.0
 const WALK_SPEED := 180.0                   # Joep, px/s
 const ACTIONS := ["move_left", "move_right", "jump", "interact"]
@@ -118,6 +118,22 @@ func _test_canal_kit() -> void:
 	_check(parked_bad.is_empty() and clear.any(func(r): return geordie.global_position.x > r.x and geordie.global_position.x < r.y)
 		and clear.any(func(r): return storage_gate.global_position.x > r.x and storage_gate.global_position.x < r.y),
 		"no cars parked at the storage, on the P spots or in front of doors and Geordie %s" % [parked_bad])
+	# The water mirrors the screen as it is when it's drawn: it comes after the
+	# van, the traffic and the quay trees (so they're reflected) and before the
+	# front layers; what floats on it comes after it.
+	var water = map.get_node("Water")
+	var wz: int = water.z_index
+	var order_ok: bool = wz > map.VAN_Z and wz > 3 and map.get_node("QuayTrees").z_index <= wz \
+		and map.get_node("QuayTrees").get_index() < water.get_index()
+	for n in ["FrontGround", "Canopies", "Foreground", "Houseboats", "WaterLife5", "WaterLife9"]:
+		var node = map.get_node(n)
+		var z: int = node.z_index
+		for c in node.get_children():       # FrontGround and Canopies put their z on their pieces
+			if c is CanvasItem:
+				z = maxi(z, node.z_index + c.z_index)
+		order_ok = order_ok and z >= wz and node.get_index() > water.get_index()
+	_check(order_ok and absf(map.get_node("Water/Canal").street_gap - 24.0) < 0.1,
+		"the canal mirrors the van, the traffic and the quay trees, near things first (water z %d)" % wz)
 	# The outer districts' doors stay where they were, on their buildings' own doors.
 	var station = map.get_node("Buildings/Industry/ServiceStation")
 	var store = map.get_node("Buildings/Storage/BandStorage")

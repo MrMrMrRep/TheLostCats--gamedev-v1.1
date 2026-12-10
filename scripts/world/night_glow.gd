@@ -14,6 +14,7 @@ static var _halo: GradientTexture2D
 
 var rects: Array = []                       # [Rect2, threshold, Color]
 var halos: Array = []                       # [centre Vector2, radius, threshold, Color, y squash]
+var cones: Array = []                       # [head Vector2, floor y, radius, threshold, Color]: a lamp's light falling to the ground
 var night := 0.0:
 	set(value):
 		if absf(value - night) < 0.002:
@@ -65,11 +66,21 @@ func add_window(r: Rect2, threshold: float, color := GLASS_ON) -> void:
 	rects.append([r, threshold, color])
 
 
-## A lamp's halo around `centre`, plus a pool of light on the ground at `floor_y` (local).
+## A lamp's halo around `centre`, plus (unless `floor_y` is NAN) the cone of
+## its light falling to the ground and a warm pool where it lands, at
+## `floor_y` (local).
 func add_lamp(centre: Vector2, radius: float, floor_y: float, threshold: float, color := HALO) -> void:
 	halos.append([centre, radius, threshold, color, 1.0])
 	if not is_nan(floor_y):                 # NAN: no pool on the ground
-		halos.append([Vector2(centre.x, floor_y), radius * 1.5, threshold, Color(color, color.a * 0.6), 0.22])
+		add_cone(centre, floor_y, radius, threshold, color)
+		halos.append([Vector2(centre.x, floor_y), radius * 2.0, threshold, Color(color, color.a * 0.75), 0.2])
+		halos.append([Vector2(centre.x, floor_y), radius * 0.9, threshold, Color(color, color.a * 0.5), 0.18])
+
+
+## The soft cone of a lamp's light from its head at `head` down to `floor_y`.
+func add_cone(head: Vector2, floor_y: float, radius: float, threshold: float, color := HALO) -> void:
+	if floor_y > head.y + 4.0:
+		cones.append([head, floor_y, radius, threshold, color])
 
 
 ## A free halo (car lights, a sign): `squash` < 1 flattens it.
@@ -80,20 +91,23 @@ func add_halo(centre: Vector2, radius: float, threshold: float, color: Color, sq
 func clear() -> void:
 	rects.clear()
 	halos.clear()
+	cones.clear()
 
 
 static func halo_texture() -> GradientTexture2D:
 	if _halo == null:
 		var g := Gradient.new()
-		g.offsets = PackedFloat32Array([0.0, 0.25, 1.0])
-		g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.45), Color(1, 1, 1, 0)])
+		# A soft, round falloff (close to light's own 1/d²): bright core, long faint tail.
+		g.offsets = PackedFloat32Array([0.0, 0.08, 0.22, 0.42, 0.65, 1.0])
+		g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.85), Color(1, 1, 1, 0.45),
+			Color(1, 1, 1, 0.2), Color(1, 1, 1, 0.07), Color(1, 1, 1, 0)])
 		_halo = GradientTexture2D.new()
 		_halo.gradient = g
 		_halo.fill = GradientTexture2D.FILL_RADIAL
 		_halo.fill_from = Vector2(0.5, 0.5)
 		_halo.fill_to = Vector2(1.0, 0.5)
-		_halo.width = 64
-		_halo.height = 64
+		_halo.width = 128
+		_halo.height = 128
 	return _halo
 
 
@@ -109,6 +123,19 @@ func _draw() -> void:
 			var c: Color = r[2]
 			draw_rect(r[0], Color(c, c.a * a))
 			draw_rect((r[0] as Rect2).grow(1.5), Color(c, c.a * a * 0.18))
+			draw_rect((r[0] as Rect2).grow(3.5), Color(c, c.a * a * 0.06))   # the room's light spilling out
+	for k in cones:                         # a lamp's light falling to the ground (under its halo)
+		var a := level(k[3])
+		if a > 0.0:
+			var head: Vector2 = k[0]
+			var fy: float = k[1]
+			var rad: float = k[2]
+			var c: Color = k[4]
+			var top := Color(c, c.a * a * 0.32)
+			var bottom := Color(c, c.a * a * 0.05)
+			draw_polygon(PackedVector2Array([head + Vector2(-rad * 0.22, 2.0), head + Vector2(rad * 0.22, 2.0),
+				Vector2(head.x + rad * 1.3, fy), Vector2(head.x - rad * 1.3, fy)]),
+				PackedColorArray([top, top, bottom, bottom]))
 	var tex := halo_texture()
 	for h in halos:
 		var a := level(h[2])

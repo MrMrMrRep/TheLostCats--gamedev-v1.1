@@ -50,7 +50,7 @@ This replaces today's layout (street at y 288 with a thin canal strip).
 | 6 | Trees, lamps | 0.8 | |
 | 7 | **Play layer**: canal houses, doors (studio, venue), street, bikes, NPCs, band | 1.0 | **Bridges** (3 in Amsterdam, 96 px each): the house row opens, you look down a side canal (houses on both banks shrinking to a vanishing point), iron railing on the deck, stone arch in the quay wall |
 | 8 | Quay wall, railing, bollards, moored boats | 1.0 | |
-| 9 | **Canal water**: live reflection of the play layer (screen-reading shader: mirror + per-row jitter + streaks) | 1.0 | Priority item |
+| 9 | **Canal water**: live reflection of the play layer (screen-reading shader: mirror + rolling ripples + drifting glints + light streaks). Drawn after the road (z 4), so the van, the traffic and the quay trees are mirrored too; the mirror starts halfway across the road, so near things are reflected first, then the band, the houses, the sky (2026-12-10) | 1.0 | Priority item |
 | 10 | Foreground (reeds, a boat bow, a lamppost) | 1.3, darker | Sparse, never blocks the band |
 
 ## 6. Zones along the map
@@ -128,3 +128,10 @@ Benchmark: a bright pixel street (clear azure sky, white clouds, hazy high-rises
 - **Colour grade** (`shaders/color_grade.gdshader`, added by `world_map.gd` and the title): the palette's teal (sky, haze, water, teal facades) is turned towards azure; brick, wood, greens and the band stay. Daytime sky top is T4 (was T3). Strength 0 in the shader turns it off.
 - **Water**: calmer mirror (3-tap blur, ripple 0.45, more water colour).
 - **UI**: one pixel font for every Control (`scripts/ui/ui_font.gd`, the sign letters plus lower case; installed by the Game autoload), 1 px outlines and navy shadows; the map HUD is two small panels; time-skip buttons only in F3 developer mode; the controls line fades out after 10 s. Venue signs and the title screen use the same letters; the title shows the map's skyline, street and quay.
+
+## Water and night lights (2026-12-10)
+
+- **Reflections**: `shaders/water_reflection.gdshader` mirrors the screen above the water. The Water node draws at z 4, after the band, the van (z 2), the traffic (z 1, 3) and the quay trees, before the front layers (viaducts, tree clumps) that stand in front of the canal. The houseboats and the water life float on top (z 4, after the Water node). The mirror starts 24 world rows above the waterline (halfway across the road: `WorldWater.street_gap`), so the order down the water is: the road and what's on it, the pavement and the band, the houses, the sky.
+- **Ripples**: the mirror sways sideways (`wobble`, world px) and stretches up and down (`stretch`) in slow rolling waves anchored to the world, calm by the quay and livelier further out; thin glints and troughs drift along the surface in lanes and shimmer (`glints`). The title screen's water is a little livelier and mirrors the cats (it draws after them).
+- **Lamps** (`NightGlow.add_lamp`): a halo with a soft 1/d²-like falloff, a cone of light down to the ground and a warm pool where it lands; the motorway lamps too (`add_cone`). Lit windows spill a little light around their frame.
+

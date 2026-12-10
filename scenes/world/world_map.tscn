@@ -979,6 +979,7 @@ z_index = 4
 modulate = Color(1, 1, 1, 0.45882353)
 self_modulate = Color(1, 1, 1, 0.34117648)
 metadata/transparant = Color(0, 0, 0, 0.16862746)
+z_index = 4
 
 [node name="DitchWest" type="ColorRect" parent="Water" unique_id=675744894]
 material = SubResource("ShaderMaterial_ao3qg")
@@ -991,6 +992,7 @@ color = Color(0.24705882, 0.4509804, 0.5882353, 1)
 script = ExtResource("28_12evo")
 water_color = Color(0.24705882, 0.4509804, 0.5882353, 1)
 deep_color = Color(0.16058823, 0.29313725, 0.38235295, 1)
+street_gap = 24.0
 
 [node name="Canal" type="ColorRect" parent="Water" unique_id=77260768]
 modulate = Color(1, 1, 1, 0.10980392)
@@ -1002,6 +1004,7 @@ offset_bottom = 830.0
 mouse_filter = 2
 color = Color(0.20784314, 0.3764706, 0.42352942, 1)
 script = ExtResource("28_12evo")
+street_gap = 24.0
 
 [node name="DitchEast" type="ColorRect" parent="Water" unique_id=1656000291]
 material = SubResource("ShaderMaterial_ink1j")
@@ -1013,8 +1016,10 @@ mouse_filter = 2
 color = Color(0.24705882, 0.4509804, 0.5882353, 1)
 script = ExtResource("28_12evo")
 water_color = Color(0.24705882, 0.4509804, 0.5882353, 1)
+street_gap = 24.0
 
 [node name="Houseboats" type="Node2D" parent="." unique_id=1100060556]
+z_index = 4
 
 [node name="Houseboat1" type="Node2D" parent="Houseboats" unique_id=1711767282]
 position = Vector2(9892, 291)
@@ -1064,6 +1069,7 @@ position = Vector2(7175, 288)
 script = ExtResource("31_wfxop")
 length = 977.0
 water_y = 36.0
+z_index = 4
 
 [node name="WaterLife9" type="Node2D" parent="." unique_id=1067604261]
 position = Vector2(-4000, 288)
@@ -1071,6 +1077,7 @@ script = ExtResource("31_wfxop")
 length = 7700.0
 seed_value = 9
 water_y = 38.0
+z_index = 4
 
 [node name="FrontGround" type="Node2D" parent="." unique_id=242481259]
 [node name="WestRoad" type="Node2D" parent="FrontGround" unique_id=1459083502]

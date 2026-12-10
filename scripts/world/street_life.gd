@@ -75,7 +75,7 @@ func _draw() -> void:
 				if it[0] == "lamp":
 					_glow.add_lamp(Vector2(it[1] * 0.5, -66.0), 20.0, 0.0, 0.03 + NightGlow.spot_hash(it[1], 1.0) * 0.1)
 				elif it[0] == "tall_lamp":
-					_glow.add_lamp(Vector2(it[1] * 0.5 + 15.0, -78.0), 26.0, 0.0, 0.03 + NightGlow.spot_hash(it[1], 2.0) * 0.1, Color(1.0, 0.9, 0.7, 0.5))
+					_glow.add_lamp(Vector2(it[1] * 0.5 + 15.5, -76.0), 26.0, 0.0, 0.03 + NightGlow.spot_hash(it[1], 2.0) * 0.1, Color(1.0, 0.9, 0.7, 0.5))
 			_glow.queue_redraw()
 		return
 	_draw_life()
