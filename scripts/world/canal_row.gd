@@ -4,7 +4,8 @@ class_name CanalRow
 ## (scale 0.5, never stretched) with their lit windows at night.
 ## A row is an Array of [name, art x, joint]: the facade's left edge and, when
 ## the next facade doesn't quite meet it, the width of the dark party-wall
-## joint after it. An alley is [ALLEY, art x, 0, width, view].
+## joint after it (negative: the next one stands a few px over its edge).
+## The houses stand shoulder to shoulder: no steegjes between them.
 
 ## Facades for an ordinary terrace (door houses are only placed on purpose).
 const POOL: Array[StringName] = [
@@ -34,12 +35,9 @@ const OPEN_JOINTS := {
 }
 const JOINT := 3                            # art px of dark party wall allowed between two facades
 const END_JOINT := 2                        # and at either end of a stretch
-const TRIES := 400
-const ALLEY := &"alley"
-const ALLEY_MIN := 22                       # art px: the narrowest steeg
-const ALLEY_MAX := 84
-const ALLEY_VIEW := &"alley_canal"          # a steeg between two houses: their side walls run into it
-const ALLEY_VIEWS := {&"wallen": &"alley_wallen"}   # per district, where it has its own
+const OVERLAP := 4                          # art px a facade may stand over its neighbour's edge (the rows close up)
+const STRETCH := 16                         # a short stretch whole houses can't fill: up to this per seam, either way
+const TRIES := 600
 const NEON_RED := Color(1.0, 0.12, 0.22, 0.85)
 const NEON_HALO := Color(1.0, 0.1, 0.25, 0.4)
 const LIFT := 16                            # art px: the facades stand at the back of the pavement, the band walks on it
@@ -61,20 +59,25 @@ static func height(name: StringName) -> int:
 	return CanalKit.SIZES[name].y
 
 
-## Facades filling exactly `length` art px from art x `x0`: no facade ever
-## overlaps another. What whole facades leave over goes into thin party-wall
-## joints (JOINT px at most, between two houses or at the ends) or into one
-## steeg, a narrow alley cut from the side-street view, and a steeg only ever
-## stands between two houses. `avoid_left` / `avoid_right`: the gables of the
-## neighbours outside the stretch. OPEN_JOINTS districts get wider open gaps
-## and no steeg. Returns [] when the stretch can't be filled.
+## Facades filling exactly `length` art px from art x `x0`, shoulder to
+## shoulder: what whole facades leave over goes into thin party-wall joints
+## (JOINT px at most, between two houses or at the ends), and when they're a
+## touch too wide a facade stands up to OVERLAP px over its neighbour's edge.
+## No steegjes: a stretch that no row fits that closely (a short one between
+## two landmarks) spreads the difference over its seams, up to STRETCH px
+## each (a wider party wall, or a house a little in front of the next). `avoid_left` / `avoid_right`: the gables of the neighbours
+## outside the stretch. OPEN_JOINTS districts get wider open gaps (and never
+## overlap). Returns [] only when the stretch is empty.
 static func fill(x0: int, length: int, rng: RandomNumberGenerator, avoid_left := -1, avoid_right := -1, district := &"canal") -> Array:
 	var pool: Array = POOLS.get(district, POOL)
 	var joints: Vector2i = OPEN_JOINTS.get(district, Vector2i(JOINT, END_JOINT))
+	var overlap := 0 if OPEN_JOINTS.has(district) else OVERLAP
 	if length <= 0:
 		return []
 	var best: Array = []
 	var best_score := 1 << 30
+	var near: Array = []                    # the closest miss, if nothing fits (a very short stretch)
+	var near_score := 1 << 30
 	for t in TRIES:
 		var seq: Array[StringName] = []
 		var total := 0
@@ -93,26 +96,31 @@ static func fill(x0: int, length: int, rng: RandomNumberGenerator, avoid_left :=
 			for n: StringName in opt:
 				sum += width(n)
 			var seams: int = opt.size() - 1
-			var slack := joints.x * seams + joints.y * 2
 			var diff := length - sum
-			if diff < 0:
+			if diff > joints.x * seams + joints.y * 2 or diff < -overlap * seams:
+				var miss := int(ceil(absf(diff) / float(maxi(seams, 1))))
+				if miss < near_score and (seams > 0 or diff >= 0):
+					near_score = miss
+					near = _place(x0, length, opt, maxi(joints.x, STRETCH), STRETCH if overlap > 0 else 0)
 				continue
-			var alley := 0
-			var score := diff
-			if diff > slack:
-				if seams < 1 or OPEN_JOINTS.has(district):   # no steeg in the park or between sheds
-					continue
-				alley = clampi(diff, ALLEY_MIN, ALLEY_MAX)
-				if diff - alley < 0 or diff - alley > slack:
-					continue
-				score = 30 + diff - alley
+			var score := diff if diff >= 0 else 4 - diff   # flush or thin joints first, then a slight overlap
+			score += 3 * _repeats(opt)              # and as varied a row as the pool allows
 			if score < best_score:
 				best_score = score
-				var at := rng.randi_range(1, seams) if alley > 0 else -1
-				best = _place(x0, length, opt, alley, at, joints.x, ALLEY_VIEWS.get(district, ALLEY_VIEW))
+				best = _place(x0, length, opt, joints.x, overlap)
 		if best_score <= 2:
 			break
-	return best
+	return best if not best.is_empty() else near
+
+
+## How often a facade comes back within a few doors of itself.
+static func _repeats(seq: Array) -> int:
+	var n := 0
+	for i in seq.size():
+		for j in range(i + 1, mini(i + 4, seq.size())):
+			if seq[i] == seq[j]:
+				n += 1
+	return n
 
 
 static func _pick(rng: RandomNumberGenerator, not_gable: int, not_gable2: int, pool: Array = POOL) -> StringName:
@@ -126,49 +134,44 @@ static func _pick(rng: RandomNumberGenerator, not_gable: int, not_gable2: int, p
 	return pool[0]
 
 
-## Lay out `seq` with a steeg of `alley` px just before facade `alley_at`
-## (1 .. size-1: always between two houses) and spread what's left over the
-## joints: first between the houses, then at the two ends.
-static func _place(x0: int, length: int, seq: Array, alley: int, alley_at: int, joint_max := JOINT, view := ALLEY_VIEW) -> Array:
-	var total := alley
+## Lay out `seq` and spread what's left over the joints: first between the
+## houses (up to `joint_max` each, or up to `overlap` each when they're too
+## wide), then at the two ends.
+static func _place(x0: int, length: int, seq: Array, joint_max := JOINT, overlap := OVERLAP) -> Array:
+	var total := 0
 	for n: StringName in seq:
 		total += width(n)
 	var rest := length - total
 	var seams := seq.size() - 1
 	var per := []
 	for i in seams:
-		var share := mini(int(ceil(float(rest) / float(seams - i))), joint_max) if rest > 0 else 0
-		share = mini(share, maxi(rest - 0, 0))
+		var share := 0
+		if rest > 0:
+			share = mini(int(ceil(float(rest) / float(seams - i))), joint_max)
+		elif rest < 0:
+			share = -mini(int(ceil(float(-rest) / float(seams - i))), overlap)
 		per.append(share)
 		rest -= share
-	var lead := rest / 2                    # what's left: the two end joints
+	var lead := maxi(rest, 0) / 2           # what's left: the two end joints
 	var out := []
 	var x := x0 + lead
 	for i in seq.size():
-		if i == alley_at:
-			out.append([ALLEY, x, 0, alley, view])
-			x += alley
 		var joint: int = per[i] if i < seams else 0
 		out.append([seq[i], x, joint])
 		x += width(seq[i]) + joint
 	return out
 
 
-## Width of a row item (a facade or an alley), art px.
+## Width of a row item (a facade), art px.
 static func item_width(it: Array) -> int:
-	return it[3] if it[0] == ALLEY else width(it[0])
+	return width(it[0])
 
 
 ## Draw a row (art px, origin on the street line). Call between
 ## draw_set_transform(…, Vector2(0.5, 0.5)) and its reset.
 static func draw(ci: CanvasItem, row: Array) -> void:
-	for it: Array in row:                   # alleys first: the facades either side close over their edges
-		if it[0] == ALLEY:
-			_draw_alley(ci, texture(it[4] if it.size() > 4 else ALLEY_VIEW), it[1], it[3])
 	for it: Array in row:
 		var n: StringName = it[0]
-		if n == ALLEY:
-			continue
 		var x: int = it[1]
 		var joint: int = it[2]
 		ci.draw_texture(texture(n), Vector2(x, -height(n) - LIFT))
@@ -185,30 +188,12 @@ static func _stands_apart(n: StringName) -> bool:
 	return false
 
 
-## A steeg `w` art px wide at art x `x`: the view's left wall from its left
-## edge, its right wall from its right edge (the middle, the far end, gives
-## way when the steeg is narrower than the view).
-static func _draw_alley(ci: CanvasItem, view: Texture2D, x: int, w: int) -> void:
-	var vw := view.get_width()
-	var h := view.get_height()
-	var y := -h - LIFT
-	if w >= vw:
-		ci.draw_texture(view, Vector2(x + (w - vw) / 2, y))
-		return
-	var l := (w + 1) / 2
-	var r := w - l
-	ci.draw_texture_rect_region(view, Rect2(x, y, l, h), Rect2(0, 0, l, h))
-	ci.draw_texture_rect_region(view, Rect2(x + l, y, r, h), Rect2(vw - r, 0, r, h))
-
-
 ## Its windows into a NightGlow (world px, relative to the row's origin).
 static func add_glow(glow: NightGlow, row: Array, at := Vector2.ZERO) -> void:
 	if glow == null:
 		return
 	for it: Array in row:
 		var n: StringName = it[0]
-		if n == ALLEY:
-			continue
 		var x: int = it[1]
 		var top := -height(n) - LIFT
 		for r: Rect2i in CanalKit.WINDOWS.get(n, []):

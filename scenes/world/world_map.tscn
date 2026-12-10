@@ -38,7 +38,6 @@
 [ext_resource type="PackedScene" uid="uid://1hjoq3evq167" path="res://scenes/ui/debug_overlay.tscn" id="37_h1t5q"]
 [ext_resource type="Script" uid="uid://b627am7gjrq0l" path="res://scripts/world/world_zone.gd" id="38_ao3qg"]
 [ext_resource type="Script" uid="uid://buh4jk6e7dhc7" path="res://scripts/world/world_marker.gd" id="39_x5aeg"]
-[ext_resource type="Script" uid="uid://bmhu5sltisqoo" path="res://scripts/world/side_opening.gd" id="90_sideop"]
 [ext_resource type="Script" path="res://scripts/world/canal_backdrop.gd" id="91_cbkdp"]
 [ext_resource type="Script" path="res://scripts/world/quay_trees.gd" id="92_qtree"]
 [ext_resource type="Script" path="res://scripts/world/kit_landmark.gd" id="93_kitlm"]
@@ -217,113 +216,6 @@ base = 232.0
 seed_value = 7
 
 [node name="Bridges" type="Node2D" parent="." unique_id=652504016]
-
-[node name="Bridge1" type="Node2D" parent="Bridges" unique_id=68092989]
-position = Vector2(10165, 288)
-script = ExtResource("90_sideop")
-open_width = 124.0
-seed_value = 11
-
-[node name="Bridge2" type="Node2D" parent="Bridges" unique_id=876549002]
-position = Vector2(10971, 288)
-script = ExtResource("90_sideop")
-open_width = 110.0
-seed_value = 23
-
-[node name="Bridge3" type="Node2D" parent="Bridges" unique_id=574452183]
-position = Vector2(12733, 288)
-script = ExtResource("90_sideop")
-open_width = 132.0
-seed_value = 37
-
-[node name="Bridge4" type="Node2D" parent="Bridges" unique_id=1813853080]
-position = Vector2(13573, 288)
-script = ExtResource("90_sideop")
-open_width = 116.0
-seed_value = 41
-
-[node name="Bridge5" type="Node2D" parent="Bridges" unique_id=971111081]
-position = Vector2(14607, 288)
-script = ExtResource("90_sideop")
-open_width = 128.0
-seed_value = 53
-
-[node name="Bridge6" type="Node2D" parent="Bridges" unique_id=554565311]
-position = Vector2(15811, 288)
-script = ExtResource("90_sideop")
-seed_value = 67
-
-[node name="SideStreet1" type="Node2D" parent="Bridges" unique_id=1327535044]
-position = Vector2(11439, 288)
-script = ExtResource("90_sideop")
-kind = 1
-width = 250.0
-open_width = 92.0
-seed_value = 71
-
-[node name="SideStreet2" type="Node2D" parent="Bridges" unique_id=922191127]
-position = Vector2(14093, 288)
-script = ExtResource("90_sideop")
-kind = 2
-width = 250.0
-open_width = 44.0
-seed_value = 83
-
-[node name="OldTownStreet" type="Node2D" parent="Bridges"]
-position = Vector2(8299.75, 288)
-script = ExtResource("90_sideop")
-kind = 1
-seed_value = 5
-district = &"oldtown"
-
-[node name="WallenSteeg" type="Node2D" parent="Bridges"]
-position = Vector2(9175.75, 288)
-script = ExtResource("90_sideop")
-kind = 3
-seed_value = 7
-district = &"wallen"
-
-[node name="WallenCanal" type="Node2D" parent="Bridges"]
-position = Vector2(9771.25, 288)
-script = ExtResource("90_sideop")
-kind = 0
-seed_value = 9
-district = &"wallen"
-
-[node name="FlatsStreet" type="Node2D" parent="Bridges"]
-position = Vector2(16810.5, 288)
-script = ExtResource("90_sideop")
-kind = 1
-seed_value = 11
-district = &"flats"
-
-[node name="HotelStreet" type="Node2D" parent="Bridges"]
-position = Vector2(6620.25, 288)
-script = ExtResource("90_sideop")
-kind = 1
-seed_value = 13
-district = &"hotels"
-
-[node name="TheatreSteeg" type="Node2D" parent="Bridges"]
-position = Vector2(7507.25, 288)
-script = ExtResource("90_sideop")
-kind = 3
-seed_value = 15
-district = &"theatre"
-
-[node name="IndustryRoad" type="Node2D" parent="Bridges"]
-position = Vector2(17800, 288)
-script = ExtResource("90_sideop")
-kind = 1
-seed_value = 17
-district = &"industry"
-
-[node name="IndustrySteeg" type="Node2D" parent="Bridges"]
-position = Vector2(18083.25, 288)
-script = ExtResource("90_sideop")
-kind = 3
-seed_value = 19
-district = &"industry"
 
 [node name="Buildings" type="Node2D" parent="." unique_id=986741327]
 
@@ -1362,7 +1254,6 @@ position = Vector2(18366, 288)
 script = ExtResource("38_ao3qg")
 length = 340.0
 people_per_screen = 1.0
-parked_cars = true
 color = Color(0.75, 0.5, 0.9, 1)
 
 [node name="Airport" type="Node2D" parent="Zones" unique_id=102469895]

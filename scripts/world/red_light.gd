@@ -68,7 +68,7 @@ func _setup() -> void:
 			if not b.kit or b.district != &"wallen":
 				continue
 			for it: Array in b.kit_row():
-				if it[0] == CanalRow.ALLEY or rng.randf() > SIGN_SHARE:
+				if rng.randf() > SIGN_SHARE:
 					continue
 				var w := CanalRow.width(it[0])
 				var ax: float = it[1] + w * rng.randf_range(0.3, 0.7)

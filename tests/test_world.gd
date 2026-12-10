@@ -6,7 +6,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 96
+const EXPECTED_CHECKS := 97
 const GY := 288.0
 const WALK_SPEED := 180.0                   # Joep, px/s
 const ACTIONS := ["move_left", "move_right", "jump", "interact"]
@@ -61,7 +61,7 @@ func _test_canal_kit() -> void:
 	var blocks: Array = map.get_node("Buildings").find_children("*", "", true, false).filter(func(n): return n.has_method("kit_row") and n.kit)
 	var bad := []
 	var flat := true
-	var pieces := []                        # [world x0, world x1] of every row and opening
+	var pieces := []                        # [world x0, world x1] of every row and landmark
 	for b in blocks:
 		var sp: Vector2 = b.kit_span()
 		var row: Array = b.kit_row()
@@ -81,19 +81,18 @@ func _test_canal_kit() -> void:
 		for i in items.size():
 			var it: Array = items[i]
 			var end: int = it[1] + row_script.item_width(it)
-			if i + 1 < items.size() and end > items[i + 1][1]:
-				bad.append("%s: %s overlaps %s" % [b.name, it[0], items[i + 1][0]])
+			if i + 1 < items.size() and end > items[i + 1][1] + row_script.STRETCH:
+				bad.append("%s: %s overlaps %s by %d" % [b.name, it[0], items[i + 1][0], end - items[i + 1][1]])
+			if i + 1 < items.size() and items[i + 1][1] - end > maxi(row_script.OPEN_JOINTS.get(b.district, Vector2i.ZERO).x, row_script.STRETCH):
+				bad.append("%s: a gap after %s" % [b.name, it[0]])
 			if i + 1 == items.size() and (end > e or e - end > lead * 2):
 				bad.append("%s ends at %d of %d" % [b.name, end, e])
-			if it[0] == row_script.ALLEY and (i == 0 or i == items.size() - 1):
-				bad.append("%s: a steeg at the end of the row" % b.name)
 			if i + 1 < items.size() and gables.has(it[0]) and gables.has(items[i + 1][0]) \
 					and gables[it[0]] == gables[items[i + 1][0]]:
 				flat = false
-	_check(blocks.size() >= 25 and bad.is_empty(), "kit rows (hotels, park, old town, Wallen, canal belt, flats, industry): exactly filled, no overlaps, steegjes only between houses %s" % [bad])
+	_check(blocks.size() >= 25 and bad.is_empty(), "kit rows (hotels, park, old town, Wallen, canal belt, flats, industry): exactly filled, the houses shoulder to shoulder (no steegjes) %s" % [bad])
 	_check(flat, "neighbouring facades never share a gable")
-	for o in map.get_node("Bridges").get_children():
-		pieces.append(o.span())
+	_check(map.find_children("*", "SideOpening", true, false).is_empty(), "no openings in the rows: no side canals, side streets or steegs")
 	for o in map.get_node("Buildings").find_children("*", "", true, false):
 		if o.has_method("span") and "piece" in o and o.on_pavement:   # landmarks (not the airport's, by the motorway)
 			pieces.append(o.span())
@@ -103,23 +102,22 @@ func _test_canal_kit() -> void:
 		if absf(pieces[i + 1].x - pieces[i].y) > 1.0:
 			gaps.append("%.1f..%.1f" % [pieces[i].y, pieces[i + 1].x])
 	_check(gaps.is_empty() and absf(pieces[0].x - 6400.0) < 1.0 and absf(pieces[-1].y - 18706.0) < 1.0,
-		"rows, openings and landmarks meet without gaps or overlaps from the town's start (6400) to its end (18706) %s" % [gaps])
-	# Side streets: their road runs across the pavement into the street, and nobody parks across it.
-	var mouths := []
-	var loose := []
-	for o in map.get_node("Bridges").get_children():
-		var m: Vector3 = o.road_mouth()
-		if o.kind == 1 and (m == Vector3.ZERO or m.x < o.span().x or m.y > o.span().y):
-			loose.append(o.name)
-		if m != Vector3.ZERO:
-			mouths.append(m)
+		"rows and landmarks meet without gaps or overlaps from the town's start (6400) to its end (18706) %s" % [gaps])
+	# Nobody parks on a P spot, in front of a door or a person you talk to; the storage is the band's.
 	var traffic = map.get_node("TrafficBack")
+	var parked_bad := []
+	var clear: Array = traffic._keep_clear()
 	for pc: Array in traffic._parked:
-		for m: Vector3 in mouths:
-			if pc[0] > m.x - 20.0 and pc[0] < m.y + 20.0:
-				loose.append("car parked at %.0f" % pc[0])
-	_check(mouths.size() >= 5 and loose.is_empty() and map.get_node("Road/Street")._road_mouths().size() == mouths.size(),
-		"%d side streets meet the street with their road, none blocked by a parked car %s" % [mouths.size(), loose])
+		for r: Vector2 in clear:
+			if pc[0] > r.x and pc[0] < r.y:
+				parked_bad.append("car parked at %.0f" % pc[0])
+		if pc[0] > 18150.0 and pc[0] < 18706.0:
+			parked_bad.append("car parked at the storage (%.0f)" % pc[0])
+	var geordie = map.get_node("Places/Storage/Geordie")
+	var storage_gate = map.get_node("Places/Storage/StorageGate")
+	_check(parked_bad.is_empty() and clear.any(func(r): return geordie.global_position.x > r.x and geordie.global_position.x < r.y)
+		and clear.any(func(r): return storage_gate.global_position.x > r.x and storage_gate.global_position.x < r.y),
+		"no cars parked at the storage, on the P spots or in front of doors and Geordie %s" % [parked_bad])
 	# The outer districts' doors stay where they were, on their buildings' own doors.
 	var station = map.get_node("Buildings/Industry/ServiceStation")
 	var store = map.get_node("Buildings/Storage/BandStorage")
