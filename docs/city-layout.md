@@ -234,3 +234,23 @@ The scene change: `tools/scene_edits/2026_11_02_international.py`. The piece
 is in the kit like the other landmarks (`tools/spritecook/canal_kit.py`,
 source `canal_kit_src/intl_a.png`).
 
+## 13. The rows closed up, the storage cleared (2026-12-10)
+
+- **No more openings.** All sixteen `SideOpening`s are gone (the six side
+  canals with their bridges, the side streets, the steegs; the `Bridges`
+  node stays, empty), and the rows no longer cut steegjes between houses.
+  Each kit row now runs on to the next row or landmark, so the houses stand
+  shoulder to shoulder where the openings were. A row is filled with whole
+  facades and thin party-wall joints; when they're a touch too wide a
+  facade stands up to 4 art px over its neighbour (`CanalRow.OVERLAP`), and
+  a short stretch between two landmarks spreads what's left over its seams,
+  up to 16 art px each (`CanalRow.STRETCH`). The filler also prefers rows
+  where the same facade doesn't come back within a few doors.
+- **The storage is the band's.** Its zone has no parked cars, and no car
+  parks on a P spot or in front of a map door or an NPC anywhere
+  (`Traffic._keep_clear()`), so Geordie and the storage gate are always in
+  plain sight, with only the band's van at its P spot.
+
+The scene change: `tools/scene_edits/2026_12_10_close_rows.py` (and the
+storage zone's `parked_cars` off).
+

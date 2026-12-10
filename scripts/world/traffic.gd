@@ -72,28 +72,32 @@ func _ready() -> void:
 	if lane == Lane.BACK:
 		var prng := RandomNumberGenerator.new()
 		prng.seed = 31
-		var mouths := _road_mouths()
+		var clear := _keep_clear()
 		for r in parked:
 			var x := maxf(r.x, town.x) + prng.randf_range(10, 60)
 			while x < minf(r.y, town.y) - 70:       # in town only (the motorway has no parking)
-				if prng.randf() < cfg.parked_fill and not _in(mouths, x):
+				if prng.randf() < cfg.parked_fill and not _in(clear, x):
 					var k := Kind.VAN if prng.randf() < cfg.parked_vans else Kind.CAR
 					var sd := prng.randi()
 					_parked.append([x, k, CarArt.colour(sd), sd])
 				x += prng.randf_range(72, 90) if prng.randf() < 0.85 else prng.randf_range(120, 200)
 
 
-## Where side streets come out (SideOpening.road_mouth()), widened by a car
-## length: nobody parks across them.
-func _road_mouths() -> Array[Vector2]:
+## Where nobody parks: the P spots (the band's van), and in front of the
+## doors and the people you talk to on the map (Geordie, the storage gate),
+## so they're always in plain sight. World x ranges, widened by a car length.
+func _keep_clear() -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	var root: Node = owner if owner else (get_tree().current_scene if is_inside_tree() else null)
 	if root == null:
 		return out
-	for o in root.find_children("*", "SideOpening", true, false):
-		var m: Vector3 = (o as SideOpening).road_mouth()
-		if m != Vector3.ZERO:
-			out.append(Vector2(m.x - 48.0, m.y + 48.0))
+	for n in root.find_children("*", "", true, false):
+		var x: float = (n as Node2D).global_position.x if n is Node2D else 0.0
+		if n is ParkingSpot:
+			out.append(Vector2(x - n.width / 2.0 - 48.0, x + n.width / 2.0 + 48.0))
+		elif n is WorldDoor or n is Npc:
+			var half: float = n.width / 2.0 if n is WorldDoor else 12.0
+			out.append(Vector2(x - half - 60.0, x + half + 60.0))
 	return out
 
 
