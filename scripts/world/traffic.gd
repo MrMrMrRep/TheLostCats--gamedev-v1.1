@@ -50,6 +50,7 @@ var _mid: Node2D                            # on the road behind the band's van
 var _near: Node2D                           # on the road in front of it
 var _ci: CanvasItem = self                  # the pass being drawn
 var _band_van: Vehicle
+var quiet := false                          # no new vehicles (a cutscene keeps the lane clear)
 
 
 func _ready() -> void:
@@ -164,7 +165,7 @@ func _process(delta: float) -> void:
 	var mid := (view.x + view.y) / 2.0
 	var cfg := TrafficConfig.current()
 	var want := int(round(span / 640.0 * (cfg.per_screen_town if _in_town(mid) else cfg.per_screen_road)))
-	if _cars.size() < want:
+	if _cars.size() < want and not quiet:
 		_spawn(view)
 	queue_redraw()
 	_mid.queue_redraw()
@@ -172,7 +173,8 @@ func _process(delta: float) -> void:
 
 
 ## Keep their distance: each slows to the speed of what's ahead in its lane
-## (another vehicle or the band's van) and speeds back up to its cruise.
+## (another vehicle, or the band's van while it's driven: parked, it's at the
+## kerb) and speeds back up to its cruise.
 func _follow(delta: float) -> void:
 	var van := band_van()
 	var vx := van.global_position.x - global_position.x if van else INF
@@ -191,7 +193,7 @@ func _follow(delta: float) -> void:
 			if d > -4.0 and d < ahead:
 				ahead = d
 				ahead_v = o[2] if o[1] == dir else 0.0
-		if van and absf(vy - y) < SAME_LANE + 2.0 and vv * dir > -5.0:   # (an oncoming van they pass)
+		if van and van.occupied and absf(vy - y) < SAME_LANE + 2.0 and vv * dir > -5.0:   # (parked at the kerb, or oncoming: they pass)
 			var d: float = (vx - c[0]) * dir - len_c - 40.0
 			if d > -4.0 and d < ahead:
 				ahead = d

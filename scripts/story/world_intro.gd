@@ -18,6 +18,8 @@ const BIKE_SPEED := 70.0                    # px/s, an easy morning pace
 const WALK_SPEED := 26.0
 const ZOOM_FROM := 2.0
 const ZOOM_TO := 1.5
+const ZOOM_TALK := 2.4                      # the close-up for the conversation (160% of the street view)
+const CAM_EASE_JAY := 3.0                   # how tightly the camera keeps Jay in the middle
 const BAR_H := 30.0                         # the letterbox bars
 
 var map: WorldMap
@@ -45,6 +47,12 @@ var _smokers: Array[Node2D] = []            # Geordie's cigarette, on a sheet wi
 var _moves := {}                            # BandMember -> [target x, speed]
 var _van_home := 0.0                        # where the van parks (its spot by the storage)
 var _ended := false
+var _follow_jay := true                     # the camera rides along with Jay
+var _talk := false                          # the conversation: the close-up
+var _zoom := ZOOM_FROM
+var _nikki_offset := false                  # Nikki's walk starts half a cycle on from Joep's
+var _quiet: Array = []                      # the traffic kept clear of the van's lane
+var _cam_deadzone := Vector2.ZERO           # the band camera's own, put back after the film
 var _tweens: Array[Tween] = []              # stopped by a skip
 
 
@@ -128,10 +136,21 @@ func _setup() -> void:
 	_skip_label.position = Vector2(590, 360.0 - BAR_H + 9.0)
 	_layer.add_child(_skip_label)
 	ScreenFit.pin(_skip_label, 1.0)
-	_cam_x = gate_x - 520.0
+	_cam_x = (_jay.global_position.x if _jay else gate_x - 520.0) + BIKE_SPEED / CAM_EASE_JAY
 	_cam_goal = _cam_x
+	# No cars queue in front of the band: nothing new comes down the van's lane
+	# (westbound) until it's parked.
+	for t in map.find_children("*", "WorldTraffic", true, false):
+		if t.lane == WorldTraffic.Lane.BACK:
+			t.quiet = true
+			_quiet.append(t)
 	map.zoom = ZOOM_FROM
 	map.focus_on(_cam_x, true)
+	# The film eases the camera itself: no deadzone or smoothing on top of it.
+	var cam := map.band.camera
+	_cam_deadzone = cam.deadzone
+	cam.deadzone = Vector2.ZERO
+	cam.position_smoothing_enabled = false
 
 
 func _put(m: BandMember, x: float, facing: float) -> void:
@@ -221,9 +240,11 @@ func _script() -> void:
 		_van.driver = _geordie.sprite_frames    # Geordie at the wheel, the Germ in the back
 		if _germ:
 			_van.riders.append(_germ.profile.sprite_frames)
-		map.radio.power(true)
+		if not map.radio.play_title("Drums Motif"):   # the band's own song, up loud
+			map.radio.power(true)
 		Audio.hush_music(true)
 		var park := _van_home
+		_follow_jay = false
 		_cam_goal = gate_x - 60.0
 		_cam_ease = 0.6
 		var drive := create_tween()
@@ -253,6 +274,9 @@ func _script() -> void:
 	_tweens.append(walk)
 	walk.tween_property(_geordie, "global_position:x", gate_x - 150.0, 2.4)
 	_geordie_walk(true)
+	_talk = true                            # close in on the band for the conversation
+	_cam_goal = gate_x - 96.0               # the middle of the group (Geordie to Jay)
+	_cam_ease = 1.0
 	await _wait(1.0)
 	_say_geordie("Morning, legends!")
 	await _wait(1.0)
@@ -319,7 +343,18 @@ func _finish() -> void:
 	_smokers.clear()
 	for m in _cast:
 		m.set_physics_process(_physics[m])
+	for t in _quiet:
+		if is_instance_valid(t):
+			t.quiet = false
 	_shade.color = Color(WorldPalette.W5, 0.0)
+	# Geordie's orders, in close-up (the map eases back out after).
+	_talk = true
+	_cam_x = gate_x - 96.0
+	_cam_goal = _cam_x
+	_zoom = ZOOM_TALK
+	map.focus_on(_cam_x)
+	map.zoom = _film_zoom(_zoom)
+	map.apply_view()
 	# The mission.
 	await map.dialogue.play("Geordie", [
 		"We gotta get going! Can you guys get Geoff?!",
@@ -333,12 +368,19 @@ func _finish() -> void:
 	bars.tween_property(_bars[0], "position:y", -BAR_H, 0.6)
 	bars.tween_property(_bars[1], "position:y", 360.0, 0.6)
 	_skip_label.visible = false
+	map.band.camera.deadzone = _cam_deadzone
+	map.band.camera.position_smoothing_enabled = true
 	_ended = true
 	map.hud.visible = true
 	map.end_cutscene()
 	done.emit()
 	await bars.finished
 	queue_free()
+
+
+## The film's zoom whatever the player's zoom (pause menu) is.
+func _film_zoom(z: float) -> float:
+	return z / maxf(Game.view_zoom, 0.1)
 
 
 func _jay_passing() -> bool:
@@ -410,17 +452,28 @@ func _process(delta: float) -> void:
 			map.pedal(m, speed if absf(dx) > 1.0 else 0.0, absf(dx) > 30.0)
 		else:
 			m.animate_as_follower(speed if absf(dx) > 1.0 else 0.0)
+			if m == _nikki and not _nikki_offset and m.sprite.animation != &"" and absf(dx) > 1.0:
+				_nikki_offset = true            # not in step with Joep: half a stride on
+				var n := m.sprite.sprite_frames.get_frame_count(m.sprite.animation)
+				m.sprite.frame = (m.sprite.frame + n / 2) % maxi(n, 1)
 		if absf(dx) <= 0.5:
 			_moves.erase(m)
 	for m in _cast:
 		if not _moves.has(m) and not map.riding_sprite(m):
 			m.animate_as_follower(0.0)
-	# The camera: follows Jay, then frames the gate; zooms out slowly like a film.
-	if _jay and _t < 14.0 and not skipped:
-		_cam_goal = maxf(_cam_goal, _jay.global_position.x - 40.0)
+	# The camera: rides along with Jay (him in the middle: the lead makes up
+	# for the easing's lag), then frames the gate, then closes in for the talk.
+	if _jay and _follow_jay and not skipped:
+		var lead := 0.0
+		if _moves.has(_jay):
+			lead = signf(_moves[_jay][0] - _jay.global_position.x) * _moves[_jay][1] / CAM_EASE_JAY
+		_cam_goal = _jay.global_position.x + lead
+		_cam_ease = CAM_EASE_JAY
 	_cam_x = lerpf(_cam_x, _cam_goal, 1.0 - exp(-delta * _cam_ease))
 	map.focus_on(_cam_x)
-	map.zoom = ZOOM_TO if skipped else lerpf(ZOOM_FROM, ZOOM_TO, smoothstep(0.0, 22.0, _t))
+	var want := ZOOM_TALK if _talk else lerpf(ZOOM_FROM, ZOOM_TO, smoothstep(0.0, 22.0, _t))
+	_zoom = lerpf(_zoom, want, 1.0 - exp(-delta * 1.2))
+	map.zoom = _film_zoom(_zoom)
 	map.apply_view()
 
 

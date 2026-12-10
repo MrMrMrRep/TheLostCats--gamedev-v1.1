@@ -416,7 +416,8 @@ func _test_geordie_quest() -> void:
 	var geordie = _place("Geordie")
 	_check(geordie.marker() == "!", "Geordie shows ! (has a quest)")
 	var gf: SpriteFrames = geordie.sprite_frames
-	_check(gf != null and gf.resource_path.ends_with("npc_geordie_frames.tres") and geordie.current_animation() == &"idle_breathing"
+	_check(gf != null and gf.resource_path.ends_with("npc_geordie_frames.tres") and geordie._idle_anim == &"idle_breathing"
+		and (geordie.current_animation() == &"idle_breathing" or geordie.idle_extras.has(String(geordie.current_animation())))   # (an idle extra can be on)
 		and geordie._sprite.scale.x == 0.5 and geordie.tint == Color.WHITE,
 		"Geordie has his own sprite, breathing, at the band's size (%s)" % geordie.current_animation())
 	var anims := ["idle_breathing", "walk", "idle_drinking", "idle_smoking", "rock_out"]

@@ -99,6 +99,21 @@ func next_channel() -> void:
 	_start_song(_rng.randi() % CHANNELS[channel].songs.size(), true)
 
 
+## On, straight into the song whose title contains `title` (no crackle): the
+## intro film's van arrives playing the band's own song. False if not found here.
+func play_title(title: String) -> bool:
+	for ch in _channels_here():
+		var songs: Array = CHANNELS[ch].songs
+		for i in songs.size():
+			if String(songs[i].title).contains(title):
+				channel = ch
+				is_on = true
+				set_process(true)
+				_start_song(i, false)
+				return true
+	return false
+
+
 func now_playing() -> String:
 	if not is_on:
 		return ""
