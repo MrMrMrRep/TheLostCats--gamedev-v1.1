@@ -27,8 +27,21 @@ const MARKER_COLOR := WorldPalette.O3
 @export var tour_quest := false             ## on for Geordie: gives the tour quest (his lines are in npc.gd)
 ## What they say, one box per line (when `tour_quest` is off).
 @export_multiline var talk_lines: PackedStringArray = ["Lovely day for it."]
+## Now and then, instead of breathing, one of these plays once (a sheet in the
+## band's format, e.g. Geordie's: idle_drinking, idle_smoking, rock_out).
+@export var idle_extras: PackedStringArray = []
+@export var idle_extra_every := Vector2(5.0, 9.0)   ## seconds between them (min, max)
+
+# A sheet in the band's format (96 px cells, feet at 95, `idle_breathing`) is
+# drawn at the band's size; the placeholder sheet (56 px cells, `idle`) as before.
+const BAND_SCALE := 0.5
+const BAND_OFFSET := Vector2(0, -48)
+const PLACEHOLDER_OFFSET := Vector2(0, -28)
 
 var _sprite: AnimatedSprite2D
+var away := false                           # Geordie: off driving the van
+var _idle_anim := &"idle"
+var _extra_in := 0.0
 
 
 func _ready() -> void:
@@ -36,13 +49,18 @@ func _ready() -> void:
 	super()
 	_sprite = AnimatedSprite2D.new()
 	_sprite.sprite_frames = sprite_frames
-	_sprite.animation = &"idle"
-	_sprite.offset = Vector2(0, -28)
+	var band_sheet := sprite_frames != null and sprite_frames.has_animation(&"idle_breathing")
+	_idle_anim = &"idle_breathing" if band_sheet else &"idle"
+	_sprite.animation = _idle_anim
+	_sprite.scale = Vector2.ONE * (BAND_SCALE if band_sheet else 1.0)
+	_sprite.offset = BAND_OFFSET if band_sheet else PLACEHOLDER_OFFSET
 	_sprite.flip_h = face_left
 	_sprite.modulate = tint
 	add_child(_sprite)
 	if not Engine.is_editor_hint():
-		_sprite.play(&"idle")
+		_sprite.play(_idle_anim)
+		_sprite.animation_finished.connect(func() -> void: _sprite.play(_idle_anim))
+		_extra_in = randf_range(idle_extra_every.x, idle_extra_every.y)
 		Game.flag_changed.connect(func(_f: StringName, _v: Variant) -> void:
 			_update_presence()
 			queue_redraw())
@@ -51,11 +69,28 @@ func _ready() -> void:
 
 ## Geordie is in the storage yard with the van while the band loads it.
 func _update_presence() -> void:
-	visible = not (tour_quest and Game.get_flag(&"storage_gate_open") and not Game.get_flag(&"van_loaded"))
+	visible = not away and not (tour_quest and Game.get_flag(&"storage_gate_open") and not Game.get_flag(&"van_loaded"))
 
 
 func can_interact(_member: BandMember) -> bool:
 	return visible
+
+
+## The animation playing now (tests, and what a scene wants to know).
+func current_animation() -> StringName:
+	return _sprite.animation if _sprite else &""
+
+
+## Play one of `idle_extras` (or `anim`) once, then back to breathing.
+func play_extra(anim: StringName = &"") -> bool:
+	if _sprite == null or idle_extras.is_empty() and anim == &"":
+		return false
+	if anim == &"":
+		anim = StringName(idle_extras[randi() % idle_extras.size()])
+	if not sprite_frames.has_animation(anim):
+		return false
+	_sprite.play(anim)
+	return true
 
 
 ## What they say right now.
@@ -163,3 +198,8 @@ func _process(delta: float) -> void:
 		queue_redraw()
 	if _sprite and not Engine.is_editor_hint():   # under a street lamp at night: lit by it
 		_sprite.modulate = tint * NightGlow.light_at(global_position)
+		if not idle_extras.is_empty() and _sprite.animation == _idle_anim:
+			_extra_in -= delta
+			if _extra_in <= 0.0:
+				_extra_in = randf_range(idle_extra_every.x, idle_extra_every.y)
+				play_extra()

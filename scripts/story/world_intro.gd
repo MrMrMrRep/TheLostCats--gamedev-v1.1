@@ -5,7 +5,7 @@ extends Node
 ## up slowly and passes Nikki and Joep on foot ("eyo!" "Jay!!" "What is up
 ## guys!"), locks his bike by the storage gate, the three hang about and Joep
 ## and Jay light up. The band van rolls in from the east, music up loud,
-## Geordie driving and The Germ beside him; they park, get out, say hi and
+## Geordie driving and The Germ in the back; they park, get out, say hi and
 ## light up too. "Anyone seen or heard anything from Geoff?" "Nope." Then
 ## Geordie sends them off to the International, and the game begins.
 ## E / Enter / Space skips. Started by the WorldMap when `intro_pending` is set
@@ -41,7 +41,7 @@ var _cam_x := 0.0
 var _cam_goal := 0.0
 var _cam_ease := 1.2
 var _t := 0.0
-var _smokers: Array[Node2D] = []            # Geordie's cigarette (he has no smoking clip)
+var _smokers: Array[Node2D] = []            # Geordie's cigarette, on a sheet without a smoking clip
 var _moves := {}                            # BandMember -> [target x, speed]
 var _van_home := 0.0                        # where the van parks (its spot by the storage)
 var _ended := false
@@ -103,6 +103,7 @@ func _setup() -> void:
 		_van.global_position.x = gate_x + 900.0
 		_van.facing = -1.0
 		_van.visible = false
+	_geordie.away = true                    # in the van (and flag changes leave him there)
 	_geordie.visible = false
 	# The film look: letterbox bars, a black screen to begin with.
 	_layer = CanvasLayer.new()
@@ -217,7 +218,7 @@ func _script() -> void:
 		_van.visible = true
 		_van.occupied = true
 		_van.riders.clear()
-		_van.riders.append(null)            # Geordie drives (his sheet has no van-window clip)
+		_van.driver = _geordie.sprite_frames    # Geordie at the wheel, the Germ in the back
 		if _germ:
 			_van.riders.append(_germ.profile.sprite_frames)
 		map.radio.power(true)
@@ -234,12 +235,14 @@ func _script() -> void:
 			Audio.hush_music(false)
 			_van.occupied = false
 			_van.riders.clear()
+			_van.driver = null
 			_van.velocity = Vector2.ZERO
 			_van.queue_redraw()
 	await _wait(0.6)
 	# Out they get.
 	var vx := _van.global_position.x if _van else gate_x - 190.0
 	vx += 34.0                              # the side door
+	_geordie.away = false
 	_geordie.visible = true
 	_geordie.global_position.x = vx + 10.0
 	if _germ:
@@ -300,12 +303,14 @@ func _finish() -> void:
 		_van.visible = true
 		_van.occupied = false
 		_van.riders.clear()
+		_van.driver = null
 		_van.velocity = Vector2.ZERO
 		_van.global_position.x = _van_home
 		_van.save_position()
 		_van.queue_redraw()
 	map.radio.power(false)
 	Audio.hush_music(false)
+	_geordie.away = false
 	_geordie.visible = true
 	_geordie.global_position.x = gate_x - 150.0
 	_geordie_walk(false)
@@ -363,18 +368,21 @@ func _geordie_walk(on: bool) -> void:
 	var spr: AnimatedSprite2D = _geordie._sprite
 	if spr == null:
 		return
+	var walk := &"walk" if spr.sprite_frames.has_animation(&"walk") else &"run"
 	if on:
 		spr.flip_h = false
-		spr.speed_scale = 0.55
-		spr.play(&"run")
+		spr.speed_scale = 1.0 if walk == &"walk" else 0.55
+		spr.play(walk)
 	else:
 		spr.flip_h = _geordie.face_left
 		spr.speed_scale = 1.0
-		spr.play(&"idle")
+		spr.play(_geordie._idle_anim)
 
 
-## A cigarette for Geordie: a glowing tip and a wisp of smoke.
+## Geordie lights up: his own smoking clip, or a drawn cigarette on an old sheet.
 func _geordie_smokes() -> void:
+	if _geordie.play_extra(&"idle_smoking"):
+		return
 	var cig := _Cigarette.new()
 	cig.position = Vector2(7, -24)
 	_geordie.add_child(cig)

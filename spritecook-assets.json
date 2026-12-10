@@ -660,5 +660,35 @@
     "asset_id": "b20998b9-8b6a-4a78-845e-9e744b39f3e3",
     "label": "The International level, the attic room where Geoff sleeps (tools/spritecook/international_src/attic.png, raw painting, 256 colours)",
     "sha12": "9f7b5a69d3c4"
+  },
+  "geordie_base": {
+    "asset_id": "36c2b71a-3c0f-41fe-a3af-132602a2e66b",
+    "label": "Geordie, 96 px idle frame (Germ's idle frame repainted from photos, then pink hair + short dark beard) (tools/spritecook/geordie_src/base.png)",
+    "sha12": "38d80ef1abff"
+  },
+  "geordie_idle_breathing": {
+    "asset_id": "9029e1ee-c594-4c19-a3cd-52f220943c50",
+    "label": "Geordie idle breathing, 8 x 80 px (pixel-engine-v1.1) (tools/spritecook/geordie_src/idle_breathing.png)",
+    "sha12": "4ba13b7c69fc"
+  },
+  "geordie_walk": {
+    "asset_id": "3550fcf0-518e-4780-855c-433a2ba94a18",
+    "label": "Geordie walk, 8 x 80 px (pixel-engine-v1.5) (tools/spritecook/geordie_src/walk.png)",
+    "sha12": "797ed45acf8b"
+  },
+  "geordie_idle_drinking": {
+    "asset_id": "d0a7a4a8-9aec-441c-b6e0-f7153d811454",
+    "label": "Geordie drinking an energy drink, 16 x 80 px (pixel-engine-v1.1) (tools/spritecook/geordie_src/idle_drinking.png)",
+    "sha12": "8a9ec7d8062e"
+  },
+  "geordie_idle_smoking": {
+    "asset_id": "7228863d-4431-4bc1-a477-8fe5ae05966e",
+    "label": "Geordie smoking a cigarillo, 16 x 80 px (pixel-engine-v1.5) (tools/spritecook/geordie_src/idle_smoking.png)",
+    "sha12": "e506380b4881"
+  },
+  "geordie_rock_out": {
+    "asset_id": "4d3664e0-da80-40cf-9c25-d9aaace89f86",
+    "label": "Geordie rocking out: devil horns up, headbanging, 12 x 80 px (pixel-engine-v1.5) (tools/spritecook/geordie_src/rock_out.png)",
+    "sha12": "b71bac21448a"
   }
 }

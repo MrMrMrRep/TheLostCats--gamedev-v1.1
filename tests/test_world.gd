@@ -6,7 +6,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 102
+const EXPECTED_CHECKS := 107
 const GY := 288.0
 const WALK_SPEED := 180.0                   # Joep, px/s
 const ACTIONS := ["move_left", "move_right", "jump", "interact"]
@@ -415,6 +415,15 @@ func _test_geordie_quest() -> void:
 	_check(ids.size() == 4 and not ids.has(&"geoff"), "the start of the tour: Geoff is lost, four on the map %s" % [ids])
 	var geordie = _place("Geordie")
 	_check(geordie.marker() == "!", "Geordie shows ! (has a quest)")
+	var gf: SpriteFrames = geordie.sprite_frames
+	_check(gf != null and gf.resource_path.ends_with("npc_geordie_frames.tres") and geordie.current_animation() == &"idle_breathing"
+		and geordie._sprite.scale.x == 0.5 and geordie.tint == Color.WHITE,
+		"Geordie has his own sprite, breathing, at the band's size (%s)" % geordie.current_animation())
+	var anims := ["idle_breathing", "walk", "idle_drinking", "idle_smoking", "rock_out"]
+	_check(anims.all(func(a): return gf.has_animation(a)) and geordie.play_extra(&"rock_out") and geordie.current_animation() == &"rock_out",
+		"Geordie walks, drinks, smokes and rocks out (%s)" % [gf.get_animation_names()])
+	geordie._sprite.animation_finished.emit()
+	_check(geordie.current_animation() == &"idle_breathing", "after an extra he goes back to breathing")
 	await _place_leader(geordie.global_position.x)
 	await _tap("interact")
 	await _frames(2)
@@ -518,6 +527,8 @@ func _test_van() -> void:
 	_check(map.radio.is_on and map.hud._radio.text.begins_with("Radio: "), "the radio comes on in the van (%s)" % map.hud._radio.text)
 	_check(audio.music_hushed() and van.riders.size() == map.party.size(),
 		"in the van only the radio plays, and the %d of them sit in it (%d at the windows)" % [map.party.size(), van.riders.size()])
+	_check(van.driver == _place("Geordie").sprite_frames and not _place("Geordie").visible,
+		"Geordie gets in and drives the van (gone from the storage)")
 	var station: int = map.radio.channel
 	await _tap("use_item")
 	_check(map.radio.channel != station and map.radio.CHANNELS[map.radio.channel].region == "NL", "R: next Dutch station (%s)" % map.radio.now_playing())
@@ -594,6 +605,7 @@ func _test_van() -> void:
 	await _tap("interact")
 	await _frames(2)
 	_check(map.vehicle == null and map.leader.visible and not audio.music_hushed(), "at the venue's P sign the band gets out (the music comes back)")
+	_check(_place("Geordie").visible, "out of the van: Geordie is back at the storage")
 	_check(absf(float(game.get_flag(&"van_x", 0.0)) - spot.global_position.x) < 1.0, "the van's parking spot is remembered")
 
 

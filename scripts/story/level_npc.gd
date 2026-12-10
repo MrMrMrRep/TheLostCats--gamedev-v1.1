@@ -37,13 +37,15 @@ func _ready() -> void:
 	super()
 	_sprite = AnimatedSprite2D.new()
 	_sprite.sprite_frames = frames
-	_sprite.animation = &"idle"
-	_sprite.offset = Vector2(0, -28)
+	var band_sheet := frames != null and frames.has_animation(&"idle_breathing")   # like Npc
+	_sprite.animation = &"idle_breathing" if band_sheet else &"idle"
+	_sprite.scale = Vector2.ONE * (Npc.BAND_SCALE if band_sheet else 1.0)
+	_sprite.offset = Npc.BAND_OFFSET if band_sheet else Npc.PLACEHOLDER_OFFSET
 	_sprite.flip_h = face_left
 	_sprite.modulate = tint
 	add_child(_sprite)
 	if not Engine.is_editor_hint():
-		_sprite.play(&"idle")
+		_sprite.play(_sprite.animation)
 
 
 func interact(member: BandMember, level: Node) -> void:

@@ -69,7 +69,7 @@ func _dock(room: Node2D) -> void:
 	dock.set("garage_sign", NodePath("../GarageSign"))
 	var g := _node(room, "res://scripts/story/level_npc.gd", "Geordie", Vector2(ox + 228, GY), Area2D)
 	g.set("speaker", "Geordie")
-	g.set("tint", Color(0.75, 0.6, 0.45))
+	g.set("frames", load("res://assets/sprites/characters/npc_geordie/npc_geordie_frames.tres"))
 	g.set("face_left", true)
 	g.set("dock", NodePath("../VanDock"))
 	g.set("wants_item", &"monster_can")

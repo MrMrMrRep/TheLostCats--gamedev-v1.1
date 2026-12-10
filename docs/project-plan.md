@@ -129,7 +129,7 @@ Performance pass (2026-11-02): the map-wide drawings (the street, the polder, th
 
 ### Medium: repo hygiene (costs every clone and every agent)
 5. ✅ _removed in Phase A (still in history)_ — **~17 MB of binaries that don't belong in git**: `docs/art/v3_ingame/branch.bundle` (8.2 MB), `mac.bundle` (3.1 MB), `lostcats.bundle` (3.1 MB), `TheLostCats -gamedev-v1.1.zip` (1.9 MB, an export output), `docs/art/v3_ingame/v3res.tgz` (1 MB). Git bundles inside the repo duplicate history. Pack is 37 MB.
-6. **Stand-in assets**: `assets/sprites/characters/_temp/` (old Germ/Nikki/Geoff sheets) are no longer used by the game, but `tools/make_bike_riders.py` still reads them, so they stay. The `public/assets/amwoods/` knight is still the stand-in for NPCs (Geordie, bouncer, Gwinny).
+6. **Stand-in assets**: `assets/sprites/characters/_temp/` (old Germ/Nikki/Geoff sheets) are no longer used by the game, but `tools/make_bike_riders.py` still reads them, so they stay. The `public/assets/amwoods/` knight is still the stand-in for NPCs (bouncer, Gwinny); Geordie has his own sheet (2026-12-10).
 7. **Machine-specific files committed**: ✅ `.claude/launch.json` removed (stale `/private/tmp/...` paths). `.vscode/settings.json` (`/Users/jaya/...`) kept so the owner's editor setup isn't deleted on pull.
 8. **Generator scripts and one-off edits pile up in `tools/`** (`style_mock*.gd`, `scene_edits/2026_10_*`, the retired `build_world_map.gd`). Fine as history, but they should be marked or moved to `tools/archive/`.
 9. ✅ _removed_ — **Leftover `[dotnet]` section** in `project.godot` (review §5 said to drop it).
@@ -169,7 +169,7 @@ Performance pass (2026-11-02): the map-wide drawings (the street, the polder, th
 ### Phase C — v1.x / v2 (after the playtest)
 9. Save system (`save-systems` skill): quest flags, coins, van/bike positions, packages, base level, clock.
 10. Second level, to check the gating matrix holds up beyond one venue; decide on Nikki's cable bridge / Joep's traps.
-11. Real NPC sprites (Geordie, bouncer, Gwinny), real music (dub map / ska-punk levels), OGG audio.
+11. Real NPC sprites (bouncer, Gwinny; Geordie done), real music (dub map / ska-punk levels), OGG audio.
 12. The road trip to the Ruhrpott (art-style §10), then police at night, economy, upgrades — one at a time, as in the GDD review.
 
 ### Skills / tools per phase
