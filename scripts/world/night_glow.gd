@@ -4,7 +4,9 @@ extends Node2D
 ## building, the street furniture or a WorldLight as a child at runtime (never
 ## saved). Drawn unshaded and additive, so the night tint doesn't darken it,
 ## and the canal reflects it. Each light switches on when the night is deeper
-## than its own `threshold`, so they don't all come on at once.
+## than its own `threshold`, so they don't all come on at once. After midnight
+## people go to bed: the homes' windows go dark one by one (`awake`,
+## DayConfig.awake); shop windows, neon and lamps stay on.
 
 const GLASS_ON := Color(0.85, 0.55, 0.22, 0.8)
 const HALO := Color(1.0, 0.82, 0.5, 0.55)
@@ -23,6 +25,8 @@ const TV_SHARE := 0.05
 const PERSON_SHARE := 0.07
 const SWITCH_SHARE := 0.1
 const TV := Color(0.55, 0.72, 1.0, 0.75)
+const BEDTIME_FADE := 0.06                  # awake span over which one window dims out
+const ALWAYS_ON := 0.05                     # windows with a threshold this low (shops, neon, lit by day) never go dark
 const LIFE_STEP := 0.12                     # seconds between redraws of the windows with life (near the camera)
 
 # Every lamp's light in world space, so people under it get lit (light_at):
@@ -44,6 +48,12 @@ var night := 0.0:
 			return
 		night = value
 		visible = night > 0.001
+		queue_redraw()
+var awake := 1.0:
+	set(value):
+		if absf(value - awake) < 0.002:
+			return
+		awake = value
 		queue_redraw()
 
 
@@ -78,10 +88,25 @@ func _init() -> void:
 func _enter_tree() -> void:
 	add_to_group(&"night_glow")
 	night = WorldDayCycle.night_now
+	awake = WorldDayCycle.awake_now
 
 
 func set_night(amount: float) -> void:
 	night = amount
+
+
+func set_awake(amount: float) -> void:
+	awake = amount
+
+
+## How far window `r` (an entry of `rects`) is lit: the night, and whether its
+## people are still up (each home has its own bedtime: its seed).
+func window_level(r: Array) -> float:
+	var a := level(r[1])
+	if a <= 0.0 or float(r[1]) <= ALWAYS_ON:
+		return a
+	var bedtime: float = r[4] if r.size() > 4 else 0.0
+	return a * clampf((awake * (1.0 + BEDTIME_FADE) - bedtime) / BEDTIME_FADE, 0.0, 1.0)
 
 
 var _life := false                          # some of the windows have life (redraw now and then)
@@ -249,7 +274,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	for r in rects:
-		var a := level(r[1])
+		var a := window_level(r)
 		if a > 0.0:
 			var c: Color = r[2]
 			var rr: Rect2 = r[0]

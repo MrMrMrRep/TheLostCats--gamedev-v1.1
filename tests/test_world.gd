@@ -6,7 +6,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 107
+const EXPECTED_CHECKS := 112
 const GY := 288.0
 const WALK_SPEED := 180.0                   # Joep, px/s
 const ACTIONS := ["move_left", "move_right", "jump", "interact"]
@@ -227,6 +227,24 @@ func _test_red_light() -> void:
 		"a seller near the band asks if they want something (a bubble, the game runs on)")
 	night._offers()
 	_check(night._bubbles.size() == bubbles, "and doesn't ask again right away")
+	var marquees: int = night.signs.filter(func(sg): return sg[3]).size()
+	_check(night.swags.size() >= 6 and marquees >= 1 and night._bulbs(night.swags[0]).size() >= 10,
+		"strings of red bulbs along %d house fronts, %d signs with chasing bulbs" % [night.swags.size(), marquees])
+	var heart := [Vector2.ZERO, &"neon_heart", 0.0, false]
+	var beats := []
+	for k in 12:
+		night._t = k * 0.1
+		beats.append(night._sign_on(heart, 1.0))
+	_check(beats.max() - beats.min() > 0.15, "the neon hearts beat (%.2f..%.2f)" % [beats.min(), beats.max()])
+	var red := 0
+	var kit_red := 0
+	var neon_red: Color = load("res://scripts/world/canal_row.gd").NEON_RED
+	for b in map.get_node("Buildings").find_children("*", "", true, false):
+		if b.has_method("kit_row") and b.kit and b.district == &"wallen" and b._glow:
+			red += b._glow.rects.filter(func(r): return r[2] == neon_red).size()
+			for it: Array in b.kit_row():
+				kit_red += kit.get(it[0], []).size()
+	_check(red > kit_red, "red curtains over the bars too: %d red windows (%d painted ones)" % [red, kit_red])
 	day_cycle.night_now = was
 	for b: Array in night._bubbles:
 		b[0].queue_free()
@@ -400,6 +418,32 @@ func _test_graphics() -> void:
 	dc.night_now = was
 	_check(under.r > 1.3 and above == Color.WHITE and day == Color.WHITE,
 		"at night a lamp lights whoever stands under it (%s), not by day" % under)
+	# After midnight people go to bed: fewer lit windows, only a few after 3.
+	var cfg = load("res://scripts/resources/day_config.gd").current()
+	_check(cfg.awake(22.0) == 1.0 and cfg.awake(1.5) < 0.8 and cfg.awake(1.5) > cfg.night_owls
+		and is_equal_approx(cfg.awake(4.0), cfg.night_owls) and cfg.awake(6.5) > cfg.night_owls,
+		"windows: all on in the evening, fewer after midnight, a few after 3 (%.2f / %.2f / %.2f)" % [cfg.awake(22.0), cfg.awake(1.5), cfg.awake(4.0)])
+	var glows: Array = map.find_children("*", "NightGlow", true, false)
+	var lit := {}
+	for aw in [1.0, cfg.night_owls]:
+		var homes := 0
+		var shops := 0
+		for g in glows:
+			var keep_awake: float = g.awake
+			var keep_night: float = g.night
+			g.night = 1.0
+			g.awake = aw
+			for r in g.rects:
+				if g.window_level(r) > 0.5:
+					if float(r[1]) > g.ALWAYS_ON:
+						homes += 1
+					else:
+						shops += 1
+			g.night = keep_night
+			g.awake = keep_awake
+		lit[aw] = [homes, shops]
+	_check(lit[cfg.night_owls][0] < lit[1.0][0] * 0.3 and lit[cfg.night_owls][1] == lit[1.0][1],
+		"at 3 at night %d of %d home windows still lit; shops and neon stay on (%d)" % [lit[cfg.night_owls][0], lit[1.0][0], lit[1.0][1]])
 
 
 func _test_road_block() -> void:

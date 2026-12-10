@@ -34,6 +34,11 @@ const PATH := "res://resources/config/day_config.tres"
 @export_range(0.0, 24.0, 0.25) var lights_dim_from := 5.5   ## morning: they start going off
 @export_range(0.0, 24.0, 0.25) var lights_off_at := 7.0     ## ...all off
 @export_range(0.0, 1.0) var night_windows := 0.55           ## share of windows lit deep in the night
+@export_range(0.0, 24.0, 0.25) var bedtime_from := 0.0      ## after midnight the windows go dark one by one...
+@export_range(0.0, 24.0, 0.25) var bedtime_until := 3.0     ## ...until only the night owls are up
+@export_range(0.0, 1.0) var night_owls := 0.15               ## share of the evening's lit windows still on after bedtime_until
+@export_range(0.0, 24.0, 0.25) var early_risers_from := 5.0 ## the first early risers switch a light on...
+@export_range(0.0, 1.0) var early_risers := 0.45             ## ...up to this share by lights_off_at
 
 @export_group("Colours (left = 00:00, middle = 12:00, right = 24:00)")
 @export var world_tint: Gradient            ## multiplies the whole street (white = daylight)
@@ -95,6 +100,21 @@ func night(hour: float) -> float:
 	if _between(hour, lights_dim_from, lights_off_at):
 		return 1.0 - smoothstep(0.0, 1.0, fposmod(hour - lights_dim_from, 24.0) / maxf(fposmod(lights_off_at - lights_dim_from, 24.0), 0.01))
 	return 0.0
+
+
+## Share of the evening's lit windows (homes, not shops or neon) still on:
+## 1 in the evening, fewer after bedtime_from, night_owls after bedtime_until,
+## then the early risers.
+func awake(hour: float) -> float:
+	if _between(hour, bedtime_from, bedtime_until):
+		var k := fposmod(hour - bedtime_from, 24.0) / maxf(fposmod(bedtime_until - bedtime_from, 24.0), 0.01)
+		return lerpf(1.0, night_owls, smoothstep(0.0, 1.0, k))
+	if _between(hour, bedtime_until, early_risers_from):
+		return night_owls
+	if _between(hour, early_risers_from, lights_off_at):
+		var k := fposmod(hour - early_risers_from, 24.0) / maxf(fposmod(lights_off_at - early_risers_from, 24.0), 0.01)
+		return lerpf(night_owls, early_risers, smoothstep(0.0, 1.0, k))
+	return 1.0
 
 
 func _between(h: float, a: float, b: float) -> bool:

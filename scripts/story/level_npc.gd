@@ -2,7 +2,9 @@
 class_name LevelNpc
 extends Interactable
 ## A person in a level you can talk to (E): says `lines` one at a time. Can
-## hand over an item once (`gives_item`, Game flag `given_flag`), and can want
+## hand over an item (`gives_item`, Game flag `given_flag`): once, unless it's
+## lost (a restart, or out to the map and back in) while a locked door in the
+## level still needs it, then again (`again_line`). Can want
 ## one (`wants_item`: taken from whoever brings it, `thanks_line`, plus
 ## `reward_coins`; flag `<wants_item>_given`). `counting`: mutters numbers to
 ## herself while nobody talks to her (Beth and her t-shirts).
@@ -20,6 +22,7 @@ extends Interactable
 @export var gives_item: ItemData
 @export var given_flag: StringName
 @export_multiline var given_line := ""      ## said when handing the item over
+@export_multiline var again_line := "Lost it already? Here, the spare."
 @export var wants_item: StringName
 @export_multiline var thanks_line := ""
 @export var reward_coins := 0
@@ -60,18 +63,37 @@ func interact(member: BandMember, level: Node) -> void:
 	var d := get_node_or_null(dock)
 	if d and d.has_method("talk") and d.talk(member, level, self):
 		return
-	if gives_item and not Game.get_flag(given_flag):
+	var again: bool = gives_item != null and Game.get_flag(given_flag) and _lost(level)
+	if gives_item and (not Game.get_flag(given_flag) or again):
 		if member.inventory.is_full():
 			say("Your hands are full, love.", 2.0)
 			return
 		member.add_item(gives_item)
 		Game.set_flag(given_flag)
-		say(given_line if given_line != "" else "Here you go.", 2.8)
+		say(again_line if again else (given_line if given_line != "" else "Here you go."), 2.8)
 		return
 	if lines.is_empty():
 		return
 	say(lines[mini(_line, lines.size() - 1)], 2.6)
 	_line = (_line + 1) % lines.size()
+
+
+## The item's gone (nobody carries it, it isn't lying about) and a locked door
+## in the level still needs it: without it the level can't be finished.
+func _lost(level: Node) -> bool:
+	if level == null:
+		return false
+	var id := gives_item.id
+	for m in level.band.members:
+		if m.inventory.has(id):
+			return false
+	for p in level.find_children("*", "ItemPickup", true, false):
+		if not p.collected and p.item and p.item.id == id:
+			return false
+	for d in level.find_children("*", "Door", true, false):
+		if d.locked and d.key_id == id:
+			return true
+	return false
 
 
 func _process(delta: float) -> void:

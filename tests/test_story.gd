@@ -10,7 +10,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 57
+const EXPECTED_CHECKS := 66
 const GY := 288.0
 const STEP := 1200.0
 const T := 24.0
@@ -39,6 +39,7 @@ func _run() -> void:
 	await _test_gate()
 	await _test_storage()
 	await _test_off_to_the_gig()
+	await _test_lost_key()
 	if checks != EXPECTED_CHECKS:
 		print("  FAIL ran %d of %d checks (script error?)" % [checks, EXPECTED_CHECKS])
 		failures += 1
@@ -122,9 +123,22 @@ func _test_intro() -> void:
 	await _seconds(5.0)
 	_check(jay.global_position.x > x0 + 200.0 and map.riding_sprite(jay) and map.zoom < 2.0 and map.zoom > 1.5,
 		"Jay cycles in, the camera eases out from close up (zoom %.2f)" % map.zoom)
+	var cam_x: float = map.band.camera.get_screen_center_position().x
+	_check(absf(jay.global_position.x - cam_x) < 30.0,
+		"the camera keeps Jay in the middle (%.0f px off)" % (jay.global_position.x - cam_x))
+	var joep = _member(&"joep")
+	var nikki = _member(&"nikki")
+	_check(joep.sprite.animation == nikki.sprite.animation and joep.sprite.frame != nikki.sprite.frame,
+		"Joep and Nikki walk out of step (frames %d, %d)" % [joep.sprite.frame, nikki.sprite.frame])
+	var back_lane: Array = map.find_children("*", "WorldTraffic", true, false).filter(
+		func(t): return t.lane == 0)   # Lane.BACK: westbound, the van's lane
+	_check(not back_lane.is_empty() and back_lane.all(func(t): return t.quiet),
+		"no new cars down the van's lane during the film")
 	await _tap("interact")                  # skip
-	await _frames(10)
+	await _frames(40)
 	_check(map.dialogue.is_open, "skipped: straight to Geordie's mission")
+	_check(map.zoom * game.view_zoom >= 2.25, "the conversation in close-up (%.0f%% of the street view)"
+		% (map.zoom * game.view_zoom / map.cam_cfg.zoom_walk * 100.0))
 	await _finish_talk()
 	var gate = map.get_node("Places/Storage/StorageGate")
 	var bikes = null
@@ -139,6 +153,18 @@ func _test_intro() -> void:
 	_check(absf(bikes.global_position.x - gate.global_position.x) < 100.0 and absf(van.global_position.x - gate.global_position.x) < 260.0
 		and map.get_node("Places/Storage/Geordie").visible, "the bikes by the gate, the van parked, Geordie there")
 	_check(map.hud._objective.text.contains("International"), "objective: %s" % map.hud._objective.text)
+	# Traffic again, and it drives past the parked van (at the kerb) instead of queueing behind it.
+	_check(back_lane.all(func(t): return not t.quiet), "the traffic comes back after the film")
+	var tr = back_lane[0]
+	var cx: float = van.global_position.x - tr.global_position.x + 70.0
+	tr._cars = [[cx, -1.0, 40.0, 0, Color.WHITE, 0.0, 7, 0, 40.0, 1.0]]   # a car, westbound, left lane
+	for i in 30:
+		tr._follow(0.05)
+	_check(not van.occupied and tr._cars[0][2] > 35.0, "a car drives past the parked van (%.0f px/s)" % tr._cars[0][2])
+	tr._cars.clear()
+	_check(map.radio.play_title("Drums Motif") and map.radio.now_playing().contains("Drums Motif"),
+		"the van's radio plays the band's Drums Motif (%s)" % map.radio.now_playing())
+	map.radio.power(false)
 
 
 # --- Chapter B: the code and the keypad -------------------------------------
@@ -425,6 +451,23 @@ func _test_off_to_the_gig() -> void:
 	_check(not dock.get_node("VanDock").visible and dock.get_node("GarageSign").visible,
 		"the storage afterwards: the van's gone, the garage is coming")
 	again.queue_free()
+	await _frames(3)
+
+
+## Beth's key is lost with the level (restart level, or out and back in) but
+## her flag stays: she hands over the spare, or unit 13 could never be opened.
+func _test_lost_key() -> void:
+	game.set_flag(&"beth_key")              # she gave it on an earlier try
+	var lv = load("res://scenes/levels/storage.tscn").instantiate()
+	root.add_child(lv)
+	await _frames(8)
+	var joep = lv.band.member_by_id(&"joep")
+	var beth = lv.get_node("Rooms/BethRoom/Beth")
+	beth.interact(joep, lv)
+	_check(joep.inventory.has(&"storage_key"), "the key lost on a restart: Beth hands over the spare")
+	beth.interact(joep, lv)
+	_check(joep.inventory.count(&"storage_key") == 1, "but only one while somebody has it")
+	lv.queue_free()
 	await _frames(3)
 
 

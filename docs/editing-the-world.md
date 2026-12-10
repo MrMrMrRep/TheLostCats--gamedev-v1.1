@@ -251,6 +251,9 @@ top right under the coins. A full day now takes 15 real minutes.
 | lights_on_from / lights_full_at | 19 / 21 | Street lights and windows come on one by one |
 | lights_dim_from / lights_off_at | 5.5 / 7 | ...and go off again in the morning |
 | night_windows | 0.55 | How many windows are lit deep in the night |
+| bedtime_from / bedtime_until | 0 / 3 | After midnight the homes' windows go dark one by one... |
+| night_owls | 0.15 | ...until only this share of them is still lit (shops, neon and the red windows stay on) |
+| early_risers_from / early_risers | 5 / 0.45 | Towards morning the first early risers switch a light on again |
 | world_tint, sky_top/mid/low | | The colours over the day (click a gradient to edit: left = midnight, middle = noon) |
 
 Click (or tap) the clock: a little panel opens with **-1 h** and **+1 h**
