@@ -6,7 +6,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 34
+const EXPECTED_CHECKS := 38
 # Every action the game reads, with the keys the controls screen promises.
 const BINDINGS := {
 	"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT], "move_up": [KEY_W, KEY_UP],
@@ -37,6 +37,7 @@ func _run() -> void:
 	await _test_band_keys()
 	await _test_e_uses_item()
 	await _test_pause()
+	await _test_title()
 
 	if checks != EXPECTED_CHECKS:
 		print("  FAIL ran %d of %d checks (script error?)" % [checks, EXPECTED_CHECKS])
@@ -220,6 +221,28 @@ func _press(code: int) -> void:
 	await physics_frame
 	_key(code, false)
 	await _frames(3)
+
+
+## The title screen: the five of them (Geoff too) in their order, each on
+## their own idle; at INSTRUMENT_AT they all play together; no picking.
+func _test_title() -> void:
+	level.queue_free()
+	var title = load("res://scenes/ui/title.tscn").instantiate()
+	root.add_child(title)
+	await _frames(5)
+	var names: Array = Array(title._names)
+	_check(names == ["Nikki", "Joep", "Geoff", "The Germ", "Jay"], "title: the band in line, Geoff too %s" % [names])
+	var idles := ["idle_breathing", "idle_drinking", "idle_smoking", "idle_smoking_in", "idle_smoking_loop", "idle_smoking_out"]
+	_check(title._sprites.all(func(s): return String(s.animation) in idles) and not title.playing,
+		"title: each of them breathes, drinks or smokes %s" % [title._sprites.map(func(s): return s.animation)])
+	title._t = title.INSTRUMENT_AT          # (headless frames are short: jump the clock)
+	for k in 3:
+		await process_frame
+	_check(title.playing and title._sprites.all(func(s): return String(s.animation).begins_with("idle_instrument")),
+		"title: at %.0f s they all play their instruments together" % title.INSTRUMENT_AT)
+	_check(not title.has_method("_select") and not title.has_method("_hit"), "title: nobody to pick (for now)")
+	title.queue_free()
+	await _frames(2)
 
 
 func _frames(n: int) -> void:

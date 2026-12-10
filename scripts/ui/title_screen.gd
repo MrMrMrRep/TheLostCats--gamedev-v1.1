@@ -1,19 +1,20 @@
 extends Node2D
 ## The title screen: sky, the band lined up, the name, and a small menu
 ## (start the tour on the world map, go to the base, quit).
-## Click a cat, or press 1-5 / left-right, to pick who leads the tour.
-## The picked cat plays their instrument; the others idle or smoke.
+## The five of them hang about, each on their own: breathing, a drink, a
+## smoke, picked at random. At INSTRUMENT_AT seconds (the song's drop) they
+## all pick up their instruments at the same moment and play.
+## (Picking who leads is off for now: the tour starts with Joep.)
 
 const MAP := "res://scenes/world/world_map.tscn"
 const BASE := "res://scenes/levels/base.tscn"
-const PROFILES := ["joep", "jay", "nikki", "germ", "geoff"]
-## Jay, The Germ and Geoff smoke while they wait; Joep and Nikki just idle.
-const SMOKE := [false, true, false, true, true]
+const PROFILES := ["nikki", "joep", "geoff", "germ", "jay"]   # left to right
+const INSTRUMENT_AT := 36.0                 # seconds: everyone starts playing together
+const HOLD := Vector2(3.0, 7.0)             # seconds a looping idle (breathing, a smoke) lasts
 const STEP := 108.0
 const FEET_Y := 250.0
 const CENTER_X := 320.0
 const NAME_COLOR := Color("ffd36b")
-const NAME_DIM := Color(1, 1, 1, 0.55)
 const INK := Color("1d2838")
 ## Commit time of this build (day/month and 24h), so a browser load can be checked.
 ## The deploy workflow (.github/workflows/web.yml) writes it before exporting.
@@ -22,7 +23,9 @@ const BUILT := "dev"
 var _menu: MenuList
 var _sprites: Array[AnimatedSprite2D] = []
 var _names: PackedStringArray = []
-var _picked := 0
+var _left: Array[float] = []                # per cat: seconds left in a looping idle (INF: until it ends)
+var _t := 0.0
+var playing := false                        # the band plays (from INSTRUMENT_AT)
 
 
 func _ready() -> void:
@@ -37,7 +40,6 @@ func _ready() -> void:
 	add_child(ui)
 	ui.add_child(_text("THE LOST CATS", Vector2(0, 30), 32, Color("f2bc58")))
 	ui.add_child(_text("Nine Lives on the Road", Vector2(0, 70), 16, Color("fff7df")))
-	ui.add_child(_text("Click a cat    ·    1-5", Vector2(0, 98), 8, Color(1, 1, 1, 0.75)))
 	ui.add_child(_built_stamp())
 	_menu = MenuList.new()
 	_menu.position = Vector2(170, 282)
@@ -48,11 +50,10 @@ func _ready() -> void:
 	ScreenFit.pin(_menu, 0.5)
 	_menu.set_options(["Start the tour", "Go to the base", "Quit"])
 	_menu.chosen.connect(_on_chosen)
-	_select(0)
+	queue_redraw()
 
 
-## The five cats, feet on the quay. Spread so a click lands on one of them
-## and an instrument doesn't sit inside the next cat.
+## The five of them, feet on the quay, each starting on a random idle.
 func _line_up() -> void:
 	for i in PROFILES.size():
 		var prof: MovementProfile = load("res://resources/profiles/%s.tres" % PROFILES[i])
@@ -65,116 +66,101 @@ func _line_up() -> void:
 		add_child(s)
 		_sprites.append(s)
 		_names.append(prof.display_name)
+		_left.append(0.0)
+		_idle(i)
+		_left[i] *= randf()                 # not all in step
+		if s.sprite_frames and s.sprite_frames.has_animation(s.animation):
+			s.frame = randi() % maxi(s.sprite_frames.get_frame_count(s.animation), 1)
 
 
 func _slot(i: int) -> Vector2:
 	return Vector2(CENTER_X + (i - 2) * STEP, FEET_Y)
 
 
-func _select(i: int) -> void:
-	var n := wrapi(i, 0, PROFILES.size())
-	if Game.missing(StringName(PROFILES[n])):   # lost (Geoff, at the start): step over him
-		n = wrapi(n + (1 if i >= _picked else -1), 0, PROFILES.size())
-	_picked = n
-	for k in _sprites.size():
-		var s := _sprites[k]
-		var on := k == _picked
-		s.z_index = 1 if on else 0
-		s.modulate = Color.WHITE if on else Color(0.82, 0.82, 0.86)
-		if Game.missing(StringName(PROFILES[k])):
-			s.modulate = Color(0.45, 0.45, 0.55, 0.55)
-		s.position = _slot(k)                   # feet stay on the quay, picked or not
-		if on:
-			_play_instrument(s)
-		else:
-			_play_rest(s, k)
-	queue_redraw()
-
-
-## Pick up the instrument, then hold the playing loop (the sheet's _in is one shot).
-func _play_instrument(s: AnimatedSprite2D) -> void:
-	var frames := s.sprite_frames
-	if frames == null:
+## A random idle for cat `i`: breathing, a drink, or a smoke (lighting up
+## first where the sheet has it).
+func _idle(i: int) -> void:
+	var s := _sprites[i]
+	var f := s.sprite_frames
+	if f == null:
 		return
-	if frames.has_animation(&"idle_instrument_in"):
-		s.play(&"idle_instrument_in")
-	elif frames.has_animation(&"idle_instrument_loop"):
-		s.play(&"idle_instrument_loop")
-	elif frames.has_animation(&"idle_instrument"):
-		s.play(&"idle_instrument")
+	var pool: Array[StringName] = [&"idle_breathing"]
+	if f.has_animation(&"idle_drinking"):
+		pool.append(&"idle_drinking")
+	if f.has_animation(&"idle_smoking_in") or f.has_animation(&"idle_smoking"):
+		pool.append(&"idle_smoking")
+	var pick: StringName = pool[randi() % pool.size()]
+	if pick == &"idle_smoking" and f.has_animation(&"idle_smoking_in"):
+		pick = &"idle_smoking_in"
+	_play(i, pick)
 
 
-## Waiting: breathe, or smoke when this cat's sheet has a smoking loop.
-func _play_rest(s: AnimatedSprite2D, i: int) -> void:
-	var frames := s.sprite_frames
-	if frames == null:
-		return
-	var anim := &"idle"
-	if i < SMOKE.size() and SMOKE[i]:
-		if frames.has_animation(&"idle_smoking_loop"):
-			anim = &"idle_smoking_loop"
-		elif frames.has_animation(&"idle_smoking"):
-			anim = &"idle_smoking"
-		elif frames.has_animation(&"idle_breathing"):
-			anim = &"idle_breathing"
-	elif frames.has_animation(&"idle_breathing"):
+## Play `anim` on cat `i`: a loop runs for a while (HOLD), a one-shot to its end.
+func _play(i: int, anim: StringName) -> void:
+	var s := _sprites[i]
+	if not s.sprite_frames.has_animation(anim):
 		anim = &"idle_breathing"
-	if not frames.has_animation(anim):
-		return
-	if s.animation == anim and s.is_playing():
-		return
 	s.play(anim)
+	_left[i] = randf_range(HOLD.x, HOLD.y) if s.sprite_frames.get_animation_loop(anim) else INF
+
+
+## What comes after an animation: the smoke goes in -> loop -> out, the
+## instrument in -> loop; anything else, a new random idle.
+func _next(i: int) -> void:
+	var s := _sprites[i]
+	if playing and not String(s.animation).begins_with("idle_instrument"):
+		_play_instrument(i)                 # (a one-shot that ended after the band started)
+		return
+	match s.animation:
+		&"idle_smoking_in":
+			_play(i, &"idle_smoking_loop")
+		&"idle_smoking_loop":
+			_play(i, &"idle_smoking_out")
+		&"idle_instrument_in":
+			_play(i, &"idle_instrument_loop")
+			_left[i] = INF
+		_:
+			if playing:
+				_play_instrument(i)
+			else:
+				_idle(i)
+
+
+## Everybody picks up their instrument at once.
+func start_playing() -> void:
+	playing = true
+	for i in _sprites.size():
+		_play_instrument(i)
+
+
+func _play_instrument(i: int) -> void:
+	var f := _sprites[i].sprite_frames
+	if f.has_animation(&"idle_instrument_in"):
+		_play(i, &"idle_instrument_in")
+	else:
+		_play(i, &"idle_instrument_loop")
+		_left[i] = INF
 
 
 func _on_anim_finished(s: AnimatedSprite2D) -> void:
 	var i := _sprites.find(s)
-	if i < 0 or s.sprite_frames == null:
-		return
-	if i == _picked and s.animation == &"idle_instrument_in":
-		if s.sprite_frames.has_animation(&"idle_instrument_loop"):
-			s.play(&"idle_instrument_loop")
-		return
-	# Switched away mid-intro: the one-shot ended, so drop back to waiting.
-	if i != _picked and not s.sprite_frames.get_animation_loop(s.animation):
-		_play_rest(s, i)
+	if i >= 0 and s.sprite_frames != null:
+		_next(i)
 
 
-func _process(_delta: float) -> void:
-	if not is_visible_in_tree() or _sprites.is_empty():
-		return
-	if Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("ui_left"):
-		_select(_picked - 1)
-	elif Input.is_action_just_pressed("move_right") or Input.is_action_just_pressed("ui_right"):
-		_select(_picked + 1)
-	else:
-		for i in PROFILES.size():
-			if Input.is_action_just_pressed("select_%d" % (i + 1)):
-				_select(i)
-				return
-
-
-func _unhandled_input(event: InputEvent) -> void:
+func _process(delta: float) -> void:
 	if _sprites.is_empty():
 		return
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var hit := _hit(get_global_mouse_position())
-		if hit >= 0:
-			_select(hit)
-			get_viewport().set_input_as_handled()
-
-
-## A column around each cat, from the head down through the name.
-func _hit(at: Vector2) -> int:
-	if at.y < FEET_Y - 104.0 or at.y > FEET_Y + 20.0:
-		return -1
-	var best := -1
-	var best_dx := STEP * 0.5 + 1.0
+	_t += delta
+	if not playing and _t >= INSTRUMENT_AT:
+		start_playing()
 	for i in _sprites.size():
-		var dx := absf(at.x - _slot(i).x)
-		if dx < best_dx:
-			best = i
-			best_dx = dx
-	return best
+		if _left[i] == INF:
+			continue
+		_left[i] -= delta
+		if _left[i] <= 0.0:
+			_left[i] = INF
+			_next(i)
 
 
 func _draw() -> void:
@@ -182,14 +168,10 @@ func _draw() -> void:
 		return
 	var font := UiFont.font()
 	for i in _names.size():
-		var on := i == _picked
 		var x := _sprites[i].position.x
 		var y := FEET_Y + 14.0
-		var label := _names[i] + ("?" if Game.missing(StringName(PROFILES[i])) else "")
-		draw_string(font, Vector2(x - 46, y + 1), label, HORIZONTAL_ALIGNMENT_CENTER, 92, 8, INK)
-		draw_string(font, Vector2(x - 46, y), label, HORIZONTAL_ALIGNMENT_CENTER, 92, 8, NAME_COLOR if on else NAME_DIM)
-		if on:
-			draw_rect(Rect2(x - 12, y + 3, 24, 1), NAME_COLOR)
+		draw_string(font, Vector2(x - 46, y + 1), _names[i], HORIZONTAL_ALIGNMENT_CENTER, 92, 8, INK)
+		draw_string(font, Vector2(x - 46, y), _names[i], HORIZONTAL_ALIGNMENT_CENTER, 92, 8, NAME_COLOR)
 
 
 ## The world map's look behind the band: hazy skyline and canal houses, the
@@ -267,7 +249,7 @@ func _built_stamp() -> Label:
 func _on_chosen(i: int) -> void:
 	match i:
 		0:
-			Game.active_member = _picked
+			Game.active_member = 0          # Joep leads (picking is off for now)
 			if not Game.get_flag(&"intro_seen"):
 				# The story starts: the band meets up at the storage (WorldIntro).
 				Game.party.assign(Game.MEMBERS)
