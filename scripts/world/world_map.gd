@@ -113,6 +113,11 @@ func _ready() -> void:
 	details.map = self
 	add_child(details)
 	move_child(details, $Buildings.get_index() + 1)
+	var city := WorldCityLife.new()         # terraces, kiosks, ads, light strings (over the buildings, behind the street furniture)
+	city.name = "CityLife"
+	city.position = Vector2(0, GROUND_Y)
+	add_child(city)
+	move_child(city, details.get_index() + 1)
 	Audio.music(&"map_calm")
 	_read_markers()
 	zoom = cam_cfg.zoom_walk

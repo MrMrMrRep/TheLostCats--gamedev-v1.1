@@ -3,6 +3,7 @@ class_name RedLightNight
 extends Node2D
 ## The red light district (the zones with `red_light`) after dark:
 ## - neon signs on the Wallen houses (hearts, a cocktail glass, BAR, a leaf,
+##   and on the bars of the city centre round it, fewer further out,
 ##   a guitar, a star) that buzz on at dusk and live at night: the hearts
 ##   beat, the star twinkles, the odd tube flickers; some have a ring of
 ##   chasing bulbs, like a fairground,
@@ -30,6 +31,8 @@ const OFFERS := ["Psst... want something?", "Hey man, need anything?", "You look
 const NIGHT_FROM := 0.35                    # the night people come out (WorldDayCycle.night_now)
 const PEOPLE_EVERY := Vector2(70, 130)      # world px between two of them
 const SIGN_SHARE := 0.55                    # share of the Wallen houses with a neon sign
+const CENTRE_SIGN_SHARE := 0.5              # ... of the city centre's houses next to the district, fewer further out (CanalRow.CENTRE_EDGE)
+const CENTRE_SIGNS: Array[StringName] = [&"neon_cocktail", &"neon_bar", &"neon_guitar", &"neon_star"]   # no hearts or leaves outside the Wallen
 const OFFER_RANGE := 30.0                   # world px: a seller speaks when the leader comes this close
 const OFFER_COOLDOWN := 14.0                # seconds before the same one asks again
 const BUBBLE_TIME := 2.4
@@ -76,20 +79,31 @@ func _setup() -> void:
 	swags.clear()
 	var root: Node = owner if owner else get_tree().current_scene
 	if root:
+		var centre := NAN
+		for sp in spans:
+			centre = (sp.x + sp.y) * 0.5
 		for n in root.find_children("*", "CityBlock", true, false):
 			var b := n as CityBlock
-			if not b.kit or b.district != &"wallen":
+			var wallen := b.district == &"wallen"
+			if not b.kit or not CanalRow.CENTRE_DISTRICTS.has(b.district):
 				continue
 			for it: Array in b.kit_row():
 				var left: float = b.global_position.x + it[1] * 0.5 - global_position.x
-				swags.append([left + 2.0, left + CanalRow.width(it[0]) * 0.5 - 2.0])
-				if rng.randf() > SIGN_SHARE:
-					continue
 				var w := CanalRow.width(it[0])
+				var share := SIGN_SHARE
+				if wallen:
+					swags.append([left + 2.0, left + w * 0.5 - 2.0])
+				elif is_nan(centre):
+					continue
+				else:                       # the city centre: fewer and fewer signs away from the red light
+					share = CENTRE_SIGN_SHARE * clampf(1.0 - absf(left + global_position.x - centre) / CanalRow.CENTRE_EDGE, 0.0, 1.0)
+				if share <= 0.0 or rng.randf() > share:
+					continue
 				var ax: float = it[1] + w * rng.randf_range(0.3, 0.7)
 				var ground := 96.0 + rng.randf_range(0.0, 20.0)   # art px above the pavement: over the ground floor
 				var pos := Vector2(b.global_position.x + ax * 0.5 - global_position.x, -(CanalRow.LIFT + ground) * 0.5)
-				signs.append([pos, SIGNS[rng.randi_range(0, SIGNS.size() - 1)], rng.randf() * 100.0, rng.randf() < MARQUEE_SHARE])
+				var kinds: Array[StringName] = SIGNS if wallen else CENTRE_SIGNS
+				signs.append([pos, kinds[rng.randi_range(0, kinds.size() - 1)], rng.randf() * 100.0, rng.randf() < MARQUEE_SHARE])
 	people.clear()
 	for sp in spans:
 		var x := sp.x + rng.randf_range(20, 60)

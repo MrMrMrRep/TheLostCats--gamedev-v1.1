@@ -690,5 +690,90 @@
     "asset_id": "4d3664e0-da80-40cf-9c25-d9aaace89f86",
     "label": "Geordie rocking out: devil horns up, headbanging, 12 x 80 px (pixel-engine-v1.5) (tools/spritecook/geordie_src/rock_out.png)",
     "sha12": "b71bac21448a"
+  },
+  "heights_can1a": {
+    "asset_id": "d79e6753-efd3-43f1-823b-a663be9be5b4",
+    "label": "canal-belt houses of five heights (sheet hc_a), raw 1024 render (gemini-nano-banana-2.1) (tools/spritecook/heights_src/can1a.png)",
+    "sha12": "ef71398bfb11"
+  },
+  "heights_can1b": {
+    "asset_id": "08c4fb43-a783-40db-97f6-c4204940b01a",
+    "label": "canal-belt houses, second set (sheet hc_b), raw 1024 render (gemini-nano-banana-2.1) (tools/spritecook/heights_src/can1b.png)",
+    "sha12": "d1cd5d55e598"
+  },
+  "heights_can2b": {
+    "asset_id": "3f0313d7-9182-4e83-9b2c-8ed99c65381f",
+    "label": "canal-belt shops: cheese, flowers, bakery, cafe (sheet hc_c), raw 1024 render (gemini-nano-banana-2.1) (tools/spritecook/heights_src/can2b.png)",
+    "sha12": "7be6926c4840"
+  },
+  "heights_ctr1b": {
+    "asset_id": "9f3d1c6d-1b90-4660-ba38-d861b3b94ec8",
+    "label": "city centre: Italian, cocktail bar, souvenirs, casino, pizza (sheet ctr_a), raw 1024 render (gemini-nano-banana-2.1) (tools/spritecook/heights_src/ctr1b.png)",
+    "sha12": "ed251d59c648"
+  },
+  "heights_trd1a": {
+    "asset_id": "b81fbc63-21ce-4db4-87e0-17fe1ae1bfc6",
+    "label": "trendy spots: coffee, vinyl, vintage, news (sheet trd_a), raw 1024 render (gemini-nano-banana-2.1) (tools/spritecook/heights_src/trd1a.png)",
+    "sha12": "47d2204882e2"
+  },
+  "heights_trd1b": {
+    "asset_id": "04c1ed4c-e54a-4294-90df-43bd142180cd",
+    "label": "trendy spots: plants, records, ramen, kiosk (sheet trd_b), raw 1024 render (gemini-nano-banana-2.1) (tools/spritecook/heights_src/trd1b.png)",
+    "sha12": "4027a9b115b3"
+  },
+  "heights_flt1b": {
+    "asset_id": "4fdb4c5e-4962-44a7-b5ac-b30ea95bbab2",
+    "label": "flats: grocery, corner shop, salon, night shop (sheet flt_h), raw 1024 render (gemini-nano-banana-2.1) (tools/spritecook/heights_src/flt1b.png)",
+    "sha12": "b40958971269"
+  },
+  "heights_hot1a": {
+    "asset_id": "116572de-3400-4359-983a-dd8341a3feff",
+    "label": "hotels: grand hotel, casino, flags, brasserie (sheet hot_h_a), raw 1024 render (gemini-nano-banana-2.1) (tools/spritecook/heights_src/hot1a.png)",
+    "sha12": "e6a9ee83b954"
+  },
+  "heights_hot1b": {
+    "asset_id": "2d785625-cd35-4f12-b0ff-d2bf5b6bacaa",
+    "label": "hotels: second grand hotel, theatre, flags, awning (sheet hot_h_b), raw 1024 render (gemini-nano-banana-2.1) (tools/spritecook/heights_src/hot1b.png)",
+    "sha12": "7e71362fce9f"
+  },
+  "heights_wal1a": {
+    "asset_id": "6a8d9d45-b1aa-4cbd-abed-f030677fbd73",
+    "label": "Wallen: brown bar, red windows, cabaret, fries (sheet wal_h_a), raw 1024 render (gemini-nano-banana-2.1) (tools/spritecook/heights_src/wal1a.png)",
+    "sha12": "9fa044b44d7b"
+  },
+  "heights_wal_t1": {
+    "asset_id": "5ee7bd69-9f08-4b48-9a23-a24d7a5614f8",
+    "label": "Wallen: brown cafe, coffeeshop (sheet wal_h_b), raw 1024 render (gemini-nano-banana-2.1) (tools/spritecook/heights_src/wal_t1.png)",
+    "sha12": "66b709d1fb0a"
+  },
+  "heights_ot1a": {
+    "asset_id": "1b487d7d-9499-4786-848c-84277fb7c1b3",
+    "label": "old town: Chinese, tea, cafe, shutters (sheet ot_h_a), raw 1024 render (gemini-nano-banana-2.1) (tools/spritecook/heights_src/ot1a.png)",
+    "sha12": "a206062f624f"
+  },
+  "heights_ot1b": {
+    "asset_id": "cf0fb657-fd29-49b5-b41a-dc8a15a520a8",
+    "label": "old town: lanterns, antiques, brown cafe, graffiti (sheet ot_h_b), raw 1024 render (gemini-nano-banana-2.1) (tools/spritecook/heights_src/ot1b.png)",
+    "sha12": "09fdad0ee30e"
+  },
+  "props_street_a": {
+    "asset_id": "fb434726-68fc-4eab-a83e-397d18479798",
+    "label": "street props: kiosk, vending machines, ad column, carts (gemini-nano-banana-2.1) (tools/spritecook/props_src/street_a.png)",
+    "sha12": "9dbe05f8cfaa"
+  },
+  "props_terrace_a": {
+    "asset_id": "de26c8e5-ed80-4972-91ad-d558682675f9",
+    "label": "terrace sets: parasols, heaters, menu boards, olive trees, beer table (gemini-nano-banana-2.1) (tools/spritecook/props_src/terrace_a.png)",
+    "sha12": "533d65a73b05"
+  },
+  "props_patrons_a": {
+    "asset_id": "33c5d0c8-cb38-44f0-811d-28618ab57476",
+    "label": "seated terrace patrons (gemini-nano-banana-2.1) (tools/spritecook/props_src/patrons_a.png)",
+    "sha12": "48e61ca165f9"
+  },
+  "props_ads_a": {
+    "asset_id": "10d923dc-ec2d-488a-864a-071ac2b101b7",
+    "label": "poster ads and billboards (gemini-nano-banana-2.1) (tools/spritecook/props_src/ads_a.png)",
+    "sha12": "8276470cc549"
   }
 }

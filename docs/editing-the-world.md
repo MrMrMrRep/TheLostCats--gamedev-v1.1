@@ -150,6 +150,13 @@ Made by code every frame, so you can't place them one by one:
   traffic/people config files.
 - **Birds:** fly over outside town (TownWest/TownEast).
 - **Water reflection:** the water strips reflect what's above them.
+- **The row behind each kit row:** another mix of the same district, darker,
+  peeking over the lower houses (`seed_value` changes it too).
+- **Terraces, kiosks, vending machines, carts, ads, light strings
+  (CityLife):** placed along the kit rows by district and by how close they
+  are to the red light district; they keep clear of doors and NPCs, so
+  moving a WorldDoor or an NPC moves them out of the way. Numbers: the
+  constants at the top of `scripts/world/city_life.gd`.
 
 ---
 

@@ -45,6 +45,23 @@ FACADE_SHEETS = {
     "flats_b": ["flat_shop2", "flat_cafe2", "flat_laund2"],
     # The hotel street (west): boutique hotel, hostel, café.
     "hst_a": ["hot_boutique", "hot_hostel", "hot_cafe"],
+    # Varied heights (2026-12-10, made from raw renders by raw_sheet.py): low
+    # two-storey houses up to six storeys. "_" = not used (a seam that cut badly).
+    "hc_a": ["hc_green", "hc_cream", "hc_brown", "hc_blue", "hc_ochre"],
+    "hc_b": ["hc_red", "_", "_", "_", "hc_slate"],
+    "hc_c": ["hc_cheese", "hc_flowers", "hc_bakery", "hc_cafe"],
+    # The busy centre around the red light district: restaurants, bars, a casino.
+    "ctr_a": ["ctr_italian", "ctr_cocktail", "ctr_souvenir", "ctr_casino", "ctr_pizza"],
+    # The trendy edges of the centre: coffee, records, vintage, ramen, magazines.
+    "trd_a": ["trd_coffee", "trd_vinyl", "trd_vintage", "trd_news"],
+    "trd_b": ["trd_plants", "trd_records", "trd_ramen", "trd_kiosk"],
+    "flt_h": ["flt_grocery", "flt_corner", "flt_salon", "flt_night"],
+    "hot_h_a": ["hot_grand", "hot_casino", "hot_flags", "hot_brasserie"],
+    "hot_h_b": ["hot_grand2", "hot_theatre", "hot_flags2", "hot_awning"],
+    "wal_h_a": ["wal_h_kroeg", "wal_h_red", "wal_h_cabaret", "wal_h_fries"],
+    "wal_h_b": ["_", "_", "wal_h_brown", "wal_h_coffee"],
+    "ot_h_a": ["ot_h_chinese", "ot_h_tea", "ot_h_cafe", "ot_h_shutter"],
+    "ot_h_b": ["ot_h_lantern", "ot_h_antique", "ot_h_brown", "ot_h_graffiti"],
 }
 # Sheets cut by their empty columns (pieces that aren't wall-to-wall facades:
 # park fence, gate and pond, sheds), optionally one band of rows. Pool items
@@ -99,6 +116,9 @@ GABLES = {
     "park_fence": 20, "park_gate": 21, "park_pond": 22,
     "ind_workshop": 30, "ind_shed": 31, "ind_office": 32, "ind_warehouse": 33,
 }
+# The varied heights: every house its own silhouette (40 and up).
+for _i, _n in enumerate(n for names in list(FACADE_SHEETS.values())[13:] for n in names if n != "_"):
+    GABLES[_n] = 40 + _i
 # Landmarks: one building each, a row anchor like an opening (KitLandmark).
 LANDMARKS = {"waag_a": "lm_waag", "church_n1": "lm_church", "church_oude": "lm_oude_kerk",
              "th_c": "lm_theatre", "th_b": "lm_grand_hotel", "bs_c": "lm_band_storage", "tw_a": "lm_tower",
@@ -254,6 +274,8 @@ def main():
     for src, names in FACADE_SHEETS.items():
         sheet = Image.open(SRC / (src + ".png"))
         for name, piece in cut_facades(sheet, names):
+            if name == "_":
+                continue
             piece = clean(piece)
             piece.save(OUT / (name + ".png"))
             facades[name] = (piece.size, windows(piece))
