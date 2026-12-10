@@ -69,6 +69,8 @@ var _lane_y := 0.0                          # the van's tyre line (world px belo
 var _van_side: int = RoadLanes.Side.LEFT    # the motorway lane it's in
 var _overtaking := false                    # in the other lane, passing something
 const VAN_HALF := 40.0                      # world px from the van's middle to its bumper
+const TILT_LIFT := 34.0                     # world px the farthest layer rises at the widest zoom (70%)
+const TILT_WATER := 22.0                    # ... and how much more water shows
 const VAN_Z := 2                            # traffic behind the van draws at 1, in front of it at 3 (WorldTraffic)
 var _drift := 0.0                           # current sideways drift of the shot
 var jamming := false                        # standing still a long while: lined up, playing together
@@ -335,7 +337,13 @@ func _apply_zoom() -> void:
 	cam.zoom = Vector2(z, z)
 	var view_h := 360.0 / z
 	var c := cam_cfg
-	var water_visible := clampf(view_h * c.water_share, c.water_min, c.water_max)   # a strip of canal; facades get the rest
+	# Zoomed out, the view tilts a little: the far layers rise (we see over the
+	# roofs, further away) and the camera dips (more water). Zoomed in, the other way, half as much.
+	var tilt := clampf((1.0 - Game.view_zoom) / 0.3, -1.0, 1.0)
+	if tilt < 0.0:
+		tilt *= 0.5
+	WorldParallax.tilt = tilt * TILT_LIFT
+	var water_visible := clampf(view_h * c.water_share, c.water_min, c.water_max) + tilt * TILT_WATER   # a strip of canal; facades get the rest
 	cam.fixed_y = WATER_LINE + water_visible - view_h / 2.0
 
 
