@@ -27,11 +27,23 @@ var _blend := 1.0
 var _tween: Tween
 
 
+var _base_zoom := Vector2.ONE              # the scene's zoom, before the player's (Game.view_zoom)
+
+
 func _ready() -> void:
 	process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	position_smoothing_enabled = true
 	position_smoothing_speed = 8.0
 	get_viewport().size_changed.connect(_apply_limits)
+	_base_zoom = zoom
+	_view_zoom(Game.view_zoom)
+	Game.view_zoom_changed.connect(_view_zoom)
+
+
+## The pause menu's zoom (on the world map the map sets the zoom every frame itself).
+func _view_zoom(z: float) -> void:
+	zoom = _base_zoom * z
+	_apply_limits()
 
 
 func follow(new_target: Node2D, instant := false) -> void:

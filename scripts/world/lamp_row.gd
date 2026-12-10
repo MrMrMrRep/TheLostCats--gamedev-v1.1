@@ -39,9 +39,11 @@ func _rebuild() -> void:
 		for side in [-1.0, 1.0]:
 			var head := Vector2(x + side * ARM, -height + 1.5)
 			var t := 0.03 + NightGlow.spot_hash(global_position.x + x, side) * 0.1
-			_glow.add_halo(head, 14.0, t, Color(1.0, 0.92, 0.72, 0.6))
+			var lc := NightGlow.lamp_colour(global_position.x + head.x)
+			_glow.add_halo(head, 14.0, t, Color(lc.lerp(Color.WHITE, 0.25), 0.6))
+			_glow.add_cone(head, 11.0 if side > 0.0 else -6.0, 14.0, t, Color(lc, 0.5))
 			# Pools on the carriageways: ours (in front, east-bound side) and the far one.
-			_glow.add_halo(Vector2(head.x + side * 6.0, 11.0 if side > 0.0 else -6.0), 30.0, t, Color(1.0, 0.88, 0.6, 0.28), 0.18)
+			_glow.add_halo(Vector2(head.x + side * 6.0, 11.0 if side > 0.0 else -6.0), 30.0, t, Color(lc, 0.28), 0.18)
 		x += spacing
 	_glow.queue_redraw()
 

@@ -83,7 +83,7 @@ func _select(i: int) -> void:
 		s.modulate = Color.WHITE if on else Color(0.82, 0.82, 0.86)
 		if Game.missing(StringName(PROFILES[k])):
 			s.modulate = Color(0.45, 0.45, 0.55, 0.55)
-		s.position = _slot(k) + Vector2(0, -4 if on else 0)
+		s.position = _slot(k)                   # feet stay on the quay, picked or not
 		if on:
 			_play_instrument(s)
 		else:
@@ -223,11 +223,15 @@ func _backdrop() -> void:
 	water.street_gap = WorldStreet.EDGE_H
 	water.position = Vector2(-640, 250 + WorldStreet.EDGE_H)
 	water.size = Vector2(1920, 160)
+	water.wobble = 1.5                           # a little livelier than the map's canal: it's the first thing you see
+	water.glints = 0.38
+	water.z_index = 2                            # after the cats (z 0, the picked one 1): the water mirrors them, as they move
 	add_child(water)
 	var shine := ColorRect.new()                 # the dark line along the quay
 	shine.color = WorldPalette.T0
 	shine.position = water.position
 	shine.size = Vector2(1280, 1)
+	shine.z_index = 2
 	add_child(shine)
 	preload("res://scripts/world/color_grade.gd").attach(self)
 

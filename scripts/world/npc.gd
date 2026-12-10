@@ -133,6 +133,7 @@ func interact(_member: BandMember, map: Node) -> void:
 
 
 func _draw() -> void:
+	SoftShadow.ellipse(self, Vector2(0, 1), 15.0)
 	var m := marker()
 	if m != "":
 		var bob := sin(Time.get_ticks_msec() / 250.0) * 1.5 if not Engine.is_editor_hint() else 0.0
@@ -143,3 +144,5 @@ func _process(delta: float) -> void:
 	super(delta)
 	if marker() != "":
 		queue_redraw()
+	if _sprite and not Engine.is_editor_hint():   # under a street lamp at night: lit by it
+		_sprite.modulate = tint * NightGlow.light_at(global_position)

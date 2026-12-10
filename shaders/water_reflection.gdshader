@@ -1,7 +1,11 @@
 // Canal / ditch water, Kingdom-style: a soft mirror of the street side in
 // its own colours (a little blurred, darker and tinted toward the water with
-// distance), slow rolling ripples, soft glints and troughs that fade in and
-// out, the sky mirrored above the top of the screen, a dark line at the quay;
+// distance). The mirror starts at the quay's coping, so what's near (the road,
+// the van, the traffic) is reflected first, then the pavement and the band,
+// the houses, the sky. Ripples: the mirror sways sideways and stretches up and
+// down in slow rolling waves (calm by the quay, livelier out on the water),
+// and thin glints and troughs drift along the surface and shimmer. The sky is
+// mirrored above the top of the screen, a dark line runs along the quay;
 // at night warm lights stay gold. Everything is anchored to the world and
 // moves smoothly (no pixel snapping, no palette snap), so it never flickers
 // when the camera moves. The mirror starts at the street line (skip_rows).
@@ -30,7 +34,13 @@ uniform float depth_rows = 160.0;         // world rows over which the water dar
 uniform float tint_near = 0.22;             // a light teal wash by the quay; the houses stay visible
 uniform float tint_far = 0.5;               // ...a little more colour further out
 uniform float squash = 1.0;                 // 1 = the canal is a straight mirror of the street
-uniform float ripple = 0.08;                // almost still: a few lines, not a smear
+uniform float ripple = 0.08;                // (old, unused) almost still: a few lines, not a smear
+uniform float wobble = 1.1;                 // world px the mirror sways sideways, out on the water
+uniform float stretch = 0.9;                // world rows it stretches up and down, out on the water
+uniform float glints = 0.3;                 // strength of the drifting light glints
+uniform float moon_x = -1.0;                // the moon's screen x (0..1) at night, < 0: none
+uniform float moon = 0.0;                   // how strong its reflection is (night, the moon up)
+uniform float rain = 0.0;                   // rain: rings on the water, a duller mirror
 uniform float world_left = 0.0;           // world x of the screen's left edge (keeps ripples in place)
 uniform float skip_rows = 22.0;             // world rows between the waterline and the street (the mirror shows what stands on it)
 
@@ -66,12 +76,16 @@ void fragment() {
 	float wxf = SCREEN_UV.x / px.x / px_per_world + world_left;   // world x, anchored to the world
 	float depth = clamp(row / depth_rows, 0.0, 1.0);
 	float t = TIME;
-	// Slow rolling ripples, smooth (sub-pixel) and anchored to the world, so
-	// nothing swims or pops when the camera moves.
-	float w1 = sin(row * 0.45 + t * 1.1);
-	float w2 = sin(row * 0.19 - t * 0.7 + 1.7);
-	float sway = (w1 * 0.6 + w2 * 0.4) * (0.3 + depth * 1.8) * ripple;
-	float src_row = floor(row * squash) + skip_rows;             // a straight flip of the street
+	// Rolling ripples, smooth (sub-pixel) and anchored to the world, so
+	// nothing swims or pops when the camera moves: the mirror sways sideways
+	// and stretches up and down, calm by the quay, livelier further out.
+	float calm = mix(0.25, 1.0, depth);
+	float w1 = sin(row * 0.9 + wxf * 0.045 + t * 1.6);
+	float w2 = sin(row * 0.37 - wxf * 0.021 - t * 1.1 + 2.3);
+	float w3 = sin(row * 2.1 + wxf * 0.11 + t * 2.7);
+	float sway = (w1 * 0.5 + w2 * 0.35 + w3 * 0.15) * calm * wobble;           // world px
+	float lift = sin(wxf * 0.07 + row * 0.6 - t * 1.3) * stretch * calm;      // world rows
+	float src_row = max(row * squash + skip_rows + lift, skip_rows);         // a flip of the street side
 	vec2 ruv = vec2(SCREEN_UV.x + sway * px_per_world * px.x, water_top_uv - (src_row + 0.5) * px_per_world * px.y);
 	ruv.y = max(ruv.y, px.y * 0.5);                               // above the screen: the sky's top row
 	// A calm mirror: three samples across (just enough to soften the pixels),
@@ -83,12 +97,25 @@ void fragment() {
 	vec3 tint = world_tint.rgb;
 	vec3 water = mix(water_color.rgb, deep_color.rgb, depth) * tint;
 	vec3 c = mix(s * 0.92, water, mix(tint_near, tint_far, depth) * (1.0 - night_clear * night));
-	// A few thin ripples across the whole canal, not broken dashes.
-	float band = fract(row / 8.0);
-	if (row > 3.0 && band < 0.1) {
-		c = mix(c, highlight.rgb * tint, 0.28);
-	} else if (row > 3.0 && band > 0.55 && band < 0.62) {
-		c = mix(c, deep_color.rgb * tint, 0.18);
+	// The waves catch the light: a soft brighter/darker roll with the ripple...
+	c *= 1.0 + 0.06 * w1 * calm;
+	// ...and thin glints (light) and troughs (dark) drift along the surface,
+	// each lane of rows its own way and speed, and shimmer in and out.
+	if (row > 3.0) {
+		float lane = floor(row / 3.0);
+		float on_row = step(mod(row, 3.0), 0.5);
+		float dir = mod(lane, 2.0) * 2.0 - 1.0;
+		float speed = 4.0 + hash(vec2(lane, 1.0)) * 7.0;
+		float len = 8.0 + hash(vec2(lane, 2.0)) * 16.0;
+		float seg = floor((wxf + t * speed * dir) / len);
+		float h = hash(vec2(seg, lane));
+		float shimmer = 0.5 + 0.5 * sin(t * 2.2 + h * 6.283);
+		float fade = 1.0 - depth * 0.45;
+		if (h > 0.74) {
+			c = mix(c, highlight.rgb * tint, glints * on_row * shimmer * fade);
+		} else if (h < 0.12) {
+			c = mix(c, deep_color.rgb * tint, 0.22 * on_row * shimmer);
+		}
 	}
 	// At night warm lights (windows, lamps) stay gold and bright.
 	float lum = dot(s, vec3(0.30, 0.59, 0.11));
@@ -115,6 +142,29 @@ void fragment() {
 		float broken = wave * mix(0.35, 1.0, step(0.3, dash));
 		float fade = 1.0 - depth * 0.6;
 		c = mix(c, mix(O2, O3, 0.4), clamp(best * broken * fade * streak * night, 0.0, 0.3));
+	}
+	// The moon: a pale column of broken, shimmering light straight below it.
+	if (moon > 0.01 && moon_x >= 0.0 && row > 2.0) {
+		float dxm = abs(SCREEN_UV.x - moon_x) / px.x / px_per_world;     // world px from the column
+		float width = 2.5 + depth * 9.0;
+		float col = 1.0 - smoothstep(width * 0.5, width, dxm + sway * 1.5);
+		float dashm = hash(vec2(floor((wxf + t * 2.0 * (mod(row, 2.0) * 2.0 - 1.0)) / 2.0), floor(row / 2.0)));
+		float shim = (0.55 + 0.45 * sin(row * 1.7 + t * 2.3)) * mix(0.4, 1.0, step(0.35, dashm));
+		c = mix(c, vec3(0.86, 0.88, 0.78) * tint * 1.6, clamp(col * shim * moon * 0.55, 0.0, 0.55));
+	}
+	// Rain: the mirror goes dull and rings spread where the drops fall.
+	if (rain > 0.01 && row > 2.0) {
+		c = mix(c, water_color.rgb * tint, 0.25 * rain);
+		vec2 cell = vec2(14.0, 6.0);
+		vec2 p = vec2(wxf, row);
+		vec2 id = floor(p / cell);
+		float h = hash(id);
+		float age = fract(t * 0.9 + h * 7.0);
+		vec2 centre = (id + vec2(0.2 + 0.6 * hash(id + 3.1), 0.5)) * cell;
+		vec2 d = (p - centre) * vec2(1.0, 3.2);                       // flat rings: we see the water at a low angle
+		float ring = abs(length(d) - age * 7.0);
+		float on = step(0.45, h) * (1.0 - age) * (1.0 - smoothstep(0.4, 1.0, ring));
+		c = mix(c, highlight.rgb * tint, on * 0.5 * rain);
 	}
 	// The dark line along the quay.
 	if (row < 1.0) {

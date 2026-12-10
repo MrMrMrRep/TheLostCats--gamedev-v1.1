@@ -440,7 +440,7 @@ func _market(rng: RandomNumberGenerator) -> void:
 		draw_rect(Rect2(lx, -50, 2, 50), p.IRON)
 		draw_rect(Rect2(lx - 3, -54, 8, 4), p.LIT)
 		if _glow:
-			_glow.add_lamp(Vector2(lx + 1, -52), 14.0, 0.0, 0.05)
+			_glow.add_lamp(Vector2(lx + 1, -52), 14.0, 0.0, 0.05, NightGlow.lamp_colour(global_position.x + lx))
 	draw_rect(Rect2(w / 2 - 26, -64, 52, 12), p.NAVY)
 	_text(w / 2 - 26, -55, 52, sign_text if sign_text != "" else "MARKT", 8, p.LIT)
 	draw_rect(Rect2(w / 2 - 1, -52, 2, 12), p.IRON)
@@ -471,7 +471,7 @@ func _park(rng: RandomNumberGenerator) -> void:
 		draw_rect(Rect2(lx, -44, 2, 44), p.IRON)
 		draw_rect(Rect2(lx - 3, -48, 8, 4), p.LIT)
 		if _glow:
-			_glow.add_lamp(Vector2(lx + 1, -46), 14.0, 0.0, 0.05)
+			_glow.add_lamp(Vector2(lx + 1, -46), 14.0, 0.0, 0.05, NightGlow.lamp_colour(global_position.x + lx))
 	var rx := 0.0
 	while rx < w:
 		draw_rect(Rect2(rx, -12, 1, 12), p.IRON)

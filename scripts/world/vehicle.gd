@@ -188,6 +188,7 @@ func _draw_van() -> void:
 		var a := to_local(Vector2(sk[0], global_position.y)).x
 		var b := to_local(Vector2(sk[1], global_position.y)).x
 		draw_rect(Rect2(minf(a, b), -1.5, absf(b - a), 1.5), Color(0.08, 0.08, 0.09, 0.55 * (1.0 - sk[2] / cfg().skid_marks_last)))
+	SoftShadow.ellipse(self, Vector2(0, 0.5), VAN_FRAME.x * VAN_SCALE * 0.95)   # on the road under it
 	var frame := int(_odometer / 3.0) % VAN_FRAMES
 	var src := Rect2(Vector2(frame * VAN_FRAME.x, 0), VAN_FRAME)
 	# Pitch around the axle under load: rear axle when the nose lifts, front when it dips.

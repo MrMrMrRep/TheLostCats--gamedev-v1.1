@@ -19,6 +19,14 @@ const SHADER := preload("res://shaders/water_reflection.gdshader")
 	set(value):
 		street_gap = value
 		_apply()
+@export var wobble := 1.1:                  ## world px the mirror sways sideways out on the water (the ripples)
+	set(value):
+		wobble = value
+		_apply()
+@export var glints := 0.3:                  ## strength of the light glints drifting on the water
+	set(value):
+		glints = value
+		_apply()
 
 var _mat: ShaderMaterial
 
@@ -39,6 +47,8 @@ func _apply() -> void:
 		_mat.set_shader_parameter("deep_color", deep_color)
 		_mat.set_shader_parameter("highlight", WorldPalette.WATER_HI)
 		_mat.set_shader_parameter("skip_rows", street_gap)
+		_mat.set_shader_parameter("wobble", wobble)
+		_mat.set_shader_parameter("glints", glints)
 
 
 func _process(_delta: float) -> void:
@@ -55,3 +65,6 @@ func _process(_delta: float) -> void:
 	_mat.set_shader_parameter("px_per_world", maxf(final.get_scale().y * canvas.get_scale().y, 0.25))
 	_mat.set_shader_parameter("night", WorldDayCycle.night_now)
 	_mat.set_shader_parameter("world_tint", WorldDayCycle.tint_now)
+	_mat.set_shader_parameter("moon_x", WorldSky.moon_uv_x)
+	_mat.set_shader_parameter("moon", WorldSky.moon_amount)
+	_mat.set_shader_parameter("rain", WorldWeather.rain_now)

@@ -6,7 +6,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 97
+const EXPECTED_CHECKS := 102
 const GY := 288.0
 const WALK_SPEED := 180.0                   # Joep, px/s
 const ACTIONS := ["move_left", "move_right", "jump", "interact"]
@@ -34,6 +34,7 @@ func _run() -> void:
 	_test_lanes()
 	await _test_zoom_walking()
 	await _test_day_night()
+	await _test_graphics()
 	await _test_band_line()
 	await _test_road_block()
 	await _test_geordie_quest()
@@ -118,6 +119,22 @@ func _test_canal_kit() -> void:
 	_check(parked_bad.is_empty() and clear.any(func(r): return geordie.global_position.x > r.x and geordie.global_position.x < r.y)
 		and clear.any(func(r): return storage_gate.global_position.x > r.x and storage_gate.global_position.x < r.y),
 		"no cars parked at the storage, on the P spots or in front of doors and Geordie %s" % [parked_bad])
+	# The water mirrors the screen as it is when it's drawn: it comes after the
+	# van, the traffic and the quay trees (so they're reflected) and before the
+	# front layers; what floats on it comes after it.
+	var water = map.get_node("Water")
+	var wz: int = water.z_index
+	var order_ok: bool = wz > map.VAN_Z and wz > 3 and map.get_node("QuayTrees").z_index <= wz \
+		and map.get_node("QuayTrees").get_index() < water.get_index()
+	for n in ["FrontGround", "Canopies", "Foreground", "Houseboats", "WaterLife5", "WaterLife9"]:
+		var node = map.get_node(n)
+		var z: int = node.z_index
+		for c in node.get_children():       # FrontGround and Canopies put their z on their pieces
+			if c is CanvasItem:
+				z = maxi(z, node.z_index + c.z_index)
+		order_ok = order_ok and z >= wz and node.get_index() > water.get_index()
+	_check(order_ok and absf(map.get_node("Water/Canal").street_gap - 24.0) < 0.1,
+		"the canal mirrors the van, the traffic and the quay trees, near things first (water z %d)" % wz)
 	# The outer districts' doors stay where they were, on their buildings' own doors.
 	var station = map.get_node("Buildings/Industry/ServiceStation")
 	var store = map.get_node("Buildings/Storage/BandStorage")
@@ -353,6 +370,36 @@ func _test_band_line() -> void:
 	Input.action_release("move_right")
 	_check(not map.jamming and not leader.playing_instrument(), "moving ends the jam")
 	map.band_cfg.jam_after = jam_after
+
+
+## The graphics on top: bloom, the air, the weather, canal life, street
+## details; the street light's colour per area; shadows; lamps light people.
+func _test_graphics() -> void:
+	var dc = load("res://scripts/world/day_cycle.gd")
+	var ng = load("res://scripts/world/night_glow.gd")
+	var have := true
+	for n in ["ColorGrade", "Atmosphere", "Weather", "CanalLife", "StreetDetails"]:
+		have = have and map.get_node_or_null(n) != null
+	_check(have and load("res://shaders/color_grade_bloom.gdshader").code.contains("BLOOM"),
+		"the colour grade (with the night bloom), atmosphere, weather, canal life and street details are on the map")
+	_check(ng.lamp_colour(18400.0).g < 0.7 and ng.lamp_colour(12000.0).g > 0.8 and ng.lamp_colour(19500.0).b > 0.95,
+		"street light: orange sodium by the storage, warm white in town, cool white at the airport")
+	_check(map.leader.get_node_or_null("Shadow") != null and map.leader.get_child(0).name == "Shadow",
+		"the band casts a soft shadow (behind their sprite)")
+	var was: float = dc.night_now
+	dc.night_now = 1.0
+	var lamp := Vector2.INF
+	for list in ng._lamps.values():
+		for l in list:
+			if l[3] < 0.5:
+				lamp = l[0]
+	var under: Color = ng.light_at(lamp + Vector2(0, 60)) if lamp != Vector2.INF else Color.WHITE
+	var above: Color = ng.light_at(lamp + Vector2(0, -10)) if lamp != Vector2.INF else Color.RED
+	dc.night_now = 0.0
+	var day: Color = ng.light_at(lamp + Vector2(0, 60)) if lamp != Vector2.INF else Color.RED
+	dc.night_now = was
+	_check(under.r > 1.3 and above == Color.WHITE and day == Color.WHITE,
+		"at night a lamp lights whoever stands under it (%s), not by day" % under)
 
 
 func _test_road_block() -> void:

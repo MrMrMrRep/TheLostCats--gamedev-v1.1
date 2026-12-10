@@ -6,7 +6,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 32
+const EXPECTED_CHECKS := 34
 # Every action the game reads, with the keys the controls screen promises.
 const BINDINGS := {
 	"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT], "move_up": [KEY_W, KEY_UP],
@@ -148,8 +148,25 @@ func _test_pause() -> void:
 	_check(not paused, "P again: back to the game")
 	# The menu in a level: restart the room, restart the level.
 	await _press(KEY_ESCAPE)
-	_check(pause._actions == [&"resume", &"restart", &"restart_level", &"map", &"title"],
-		"in a level: Resume, Restart room, Restart level, Back to the map, Title screen (%s)" % [pause._actions])
+	_check(pause._actions == [&"resume", &"restart", &"restart_level", &"map", &"zoom_in", &"zoom_out", &"title"],
+		"in a level: Resume, Restart room, Restart level, Back to the map, Zoom in / out, Title screen (%s)" % [pause._actions])
+	var game = root.get_node("Game")
+	var cam = band.camera
+	var z0: Vector2 = cam.zoom
+	pause.choose(pause._actions.find(&"zoom_in"))
+	var z_in: Vector2 = cam.zoom
+	pause.choose(pause._actions.find(&"zoom_out"))
+	pause.choose(pause._actions.find(&"zoom_out"))
+	pause.choose(pause._actions.find(&"zoom_out"))
+	var z_out: Vector2 = cam.zoom
+	pause.choose(pause._actions.find(&"zoom_out"))
+	var z_min: Vector2 = cam.zoom
+	_check(pause.is_open and is_equal_approx(z_in.x, z0.x * 1.5) and is_equal_approx(z_out.x, z0.x * 0.5)
+		and is_equal_approx(z_min.x, z0.x * 0.5),
+		"Zoom in / out: x1.5 and x2 either way, the menu stays open (%.2f -> %.2f / %.2f)" % [z0.x, z_in.x, z_out.x])
+	game.zoom_view(1)
+	game.zoom_view(1)
+	_check(is_equal_approx(cam.zoom.x, z0.x) and is_equal_approx(game.view_zoom, 1.0), "back to normal zoom")
 	await _press(KEY_ESCAPE)
 	var m = band.active
 	var start: Vector2 = level._checkpoints[level.room_of_member(m)].position

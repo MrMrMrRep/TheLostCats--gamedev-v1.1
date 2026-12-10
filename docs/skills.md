@@ -23,6 +23,7 @@ end). Tests: `tests/test_abilities.gd` (69 checks).
 | Use item (a beer is drunk) | R | (B with nothing near) | hold the character box: the inventory, USE |
 | Next item / give / drop | T / F / V | R3 / LT / — | the inventory: tap a slot, GIVE / DROP |
 | Next member | Tab / Q, 1-5 | — | tap the character box (in a level: tap a member's card) |
+| Zoom in / out (x1.5, x2 either way) | + / - | — | the pause menu: Zoom in / Zoom out |
 
 The phone pad only shows the buttons that do something there (`TouchPad.set_context`):
 in a level JUMP, PUNCH, the two skills, E, GATHER and pause; on the world map JUMP, E

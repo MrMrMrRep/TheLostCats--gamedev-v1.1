@@ -73,9 +73,11 @@ func _draw() -> void:
 		if _glow:                           # lamp light at night (art px -> world px)
 			for it: Array in items:
 				if it[0] == "lamp":
-					_glow.add_lamp(Vector2(it[1] * 0.5, -66.0), 20.0, 0.0, 0.03 + NightGlow.spot_hash(it[1], 1.0) * 0.1)
+					_glow.add_lamp(Vector2(it[1] * 0.5, -66.0), 20.0, 0.0, 0.03 + NightGlow.spot_hash(it[1], 1.0) * 0.1,
+						NightGlow.lamp_colour(global_position.x + it[1] * 0.5))
 				elif it[0] == "tall_lamp":
-					_glow.add_lamp(Vector2(it[1] * 0.5 + 15.0, -78.0), 26.0, 0.0, 0.03 + NightGlow.spot_hash(it[1], 2.0) * 0.1, Color(1.0, 0.9, 0.7, 0.5))
+					_glow.add_lamp(Vector2(it[1] * 0.5 + 15.5, -76.0), 26.0, 0.0, 0.03 + NightGlow.spot_hash(it[1], 2.0) * 0.1,
+						NightGlow.lamp_colour(global_position.x + it[1] * 0.5, 0.5))
 			_glow.queue_redraw()
 		return
 	_draw_life()
@@ -260,7 +262,8 @@ func _lamp(x: float) -> void:
 	draw_rect(Rect2(x - 6, -82, 13, 2), post)
 	draw_rect(Rect2(x - 1, -100, 3, 4), post)
 	if _glow:                               # art px -> world px
-		_glow.add_lamp(Vector2(x * 0.5, -44.0), 20.0, 0.0, 0.03 + NightGlow.spot_hash(x, 1.0) * 0.1)
+		_glow.add_lamp(Vector2(x * 0.5, -44.0), 20.0, 0.0, 0.03 + NightGlow.spot_hash(x, 1.0) * 0.1,
+			NightGlow.lamp_colour(global_position.x + x * 0.5))
 
 
 func _tall_lamp(x: float) -> void:
@@ -270,7 +273,8 @@ func _tall_lamp(x: float) -> void:
 	draw_rect(Rect2(x - 2, -150, 26, 3), post)
 	draw_rect(Rect2(x + 16, -148, 12, 4), WorldPalette.W4)
 	if _glow:
-		_glow.add_lamp(Vector2(x * 0.5 + 11.0, -72.0), 26.0, 0.0, 0.03 + NightGlow.spot_hash(x, 2.0) * 0.1, Color(1.0, 0.9, 0.7, 0.5))
+		_glow.add_lamp(Vector2(x * 0.5 + 11.0, -72.0), 26.0, 0.0, 0.03 + NightGlow.spot_hash(x, 2.0) * 0.1,
+			NightGlow.lamp_colour(global_position.x + x * 0.5, 0.5))
 
 
 func _bollards(x: float, n: int) -> void:
