@@ -38,8 +38,11 @@ const END_JOINT := 2                        # and at either end of a stretch
 const OVERLAP := 4                          # art px a facade may stand over its neighbour's edge (the rows close up)
 const STRETCH := 16                         # a short stretch whole houses can't fill: up to this per seam, either way
 const TRIES := 600
-const NEON_RED := Color(1.0, 0.12, 0.22, 0.85)
-const NEON_HALO := Color(1.0, 0.1, 0.25, 0.4)
+const NEON_RED := Color(1.0, 0.04, 0.1, 0.6)     # deep red: over the lit glass it still reads red, not pink
+const NEON_HALO := Color(1.0, 0.06, 0.16, 0.4)
+const NEON_TUBE := Color(1.0, 0.3, 0.42, 0.95)   # the red tube light over a red window
+const RED_FLOOR := Vector2i(145, 200)       # art px from the top: the first floor (the rooms above the bars)
+const RED_SHARE := 0.75                     # ... of which this share has red curtains in the red light district
 const LIFT := 16                            # art px: the facades stand at the back of the pavement, the band walks on it
 
 static var _tex := {}
@@ -188,18 +191,33 @@ static func _stands_apart(n: StringName) -> bool:
 	return false
 
 
-## Its windows into a NightGlow (world px, relative to the row's origin).
-static func add_glow(glow: NightGlow, row: Array, at := Vector2.ZERO) -> void:
+## Its windows into a NightGlow (world px, relative to the row's origin). In
+## the red light district (`red_light`) most first-floor windows of the
+## houses without red windows of their own get red curtains too.
+static func add_glow(glow: NightGlow, row: Array, at := Vector2.ZERO, red_light := false) -> void:
 	if glow == null:
 		return
 	for it: Array in row:
 		var n: StringName = it[0]
 		var x: int = it[1]
 		var top := -height(n) - LIFT
+		var own_neon: Array = CanalKit.NEON.get(n, [])
 		for r: Rect2i in CanalKit.WINDOWS.get(n, []):
 			var rr := Rect2(at + Vector2(x + r.position.x, top + r.position.y) * 0.5, Vector2(r.size) * 0.5)
-			glow.add_window(rr.grow(-0.5), NightGlow.window_threshold(rr.position.x, rr.position.y, false))
-		for r: Rect2i in CanalKit.NEON.get(n, []):   # red light district: the red windows come on first, with a halo
-			var rr := Rect2(at + Vector2(x + r.position.x, top + r.position.y) * 0.5, Vector2(r.size) * 0.5)
-			glow.add_window(rr, 0.02, NEON_RED)
-			glow.add_halo(rr.get_center(), maxf(rr.size.x, rr.size.y) * 1.6, 0.02, NEON_HALO)
+			if red_light and own_neon.is_empty() and r.position.y >= RED_FLOOR.x and r.position.y < RED_FLOOR.y \
+					and NightGlow.spot_hash(rr.position.x + 3.1, rr.position.y) < RED_SHARE:
+				_red_window(glow, rr.grow(-0.5), at.y)
+			else:
+				glow.add_window(rr.grow(-0.5), NightGlow.window_threshold(rr.position.x, rr.position.y, false))
+		for r: Rect2i in own_neon:          # red light district: the red windows come on first, with a halo
+			_red_window(glow, Rect2(at + Vector2(x + r.position.x, top + r.position.y) * 0.5, Vector2(r.size) * 0.5), at.y)
+
+
+## A red window: the curtains glowing red, the tube light along its top, the
+## red halo, and its light on the wet pavement below (`street_y`).
+static func _red_window(glow: NightGlow, rr: Rect2, street_y: float) -> void:
+	glow.add_window(rr, 0.02, NEON_RED)
+	glow.add_window(Rect2(rr.position.x - 0.5, rr.position.y - 1.0, rr.size.x + 1.0, 0.5), 0.02, NEON_TUBE)
+	glow.add_halo(rr.get_center(), maxf(rr.size.x, rr.size.y) * 1.6, 0.02, NEON_HALO)
+	if street_y - rr.end.y < 40.0:          # a ground-floor window: a red sheen on the pavement
+		glow.add_halo(Vector2(rr.get_center().x, street_y - 1.0), rr.size.x * 1.5, 0.02, Color(NEON_HALO, 0.3), 0.22)

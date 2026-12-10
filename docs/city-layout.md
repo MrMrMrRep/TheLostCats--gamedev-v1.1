@@ -134,8 +134,9 @@ The same kit system now runs from the old town (x 7822) to the end of the flats 
 | 16436–17276 | **Flats** (the ring) | 19th-century blocks with balconies: supermarket, café with awning, launderette | a ring side street with trees; asphalt road with a centre line in front (`Street.kit_roads`), parked cars |
 
 **The red light district at night** (`RedLightNight`, `scripts/world/red_light.gd`):
-- Every red-curtain window glows red with a halo (`CanalKit.NEON`, found by the slicer), and a red haze hangs over the street.
-- Neon signs on about half the Wallen houses (heart, cocktail, BAR, leaf, guitar, star) buzz on at dusk and flicker now and then.
+- Every red-curtain window glows deep red with a halo and a red tube light along its top (`CanalKit.NEON`, found by the slicer); most first-floor windows over the bars get red curtains too (`CanalRow.RED_FLOOR` / `RED_SHARE`); the ground-floor ones throw a red sheen on the pavement. A red haze hangs over the street, and the canal mirrors it all. The red windows stay on all night.
+- Neon signs on about half the Wallen houses (heart, cocktail, BAR, leaf, guitar, star) buzz on at dusk and flicker now and then; the hearts beat, the star twinkles, and about half of them have a ring of chasing bulbs.
+- Strings of little red and pink bulbs are swagged along the house fronts over the bars' signboards (dark bulbs by day), twinkling, with a slow wave of light running along them.
 - Night people come out (from `night_now` 0.35): a hoodie, a woman in a leather jacket, a man in a long coat, a man in a cap, a tourist with a beer. They stand around and the smokers' cigarettes glow and smoke; the daytime walkers thin out to a quarter there.
 - Some of them are sellers: when the band's leader walks past (30 px) one leans in, "Psst... want something?", with a little sound and a speech bubble. It never stops the game and there is nothing to buy yet; the same one waits 14 s before asking again. Tuning: the constants at the top of `red_light.gd`.
 

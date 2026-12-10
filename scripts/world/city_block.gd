@@ -379,7 +379,7 @@ func _draw_kit() -> void:
 		var board := Rect2((door[1] + sign.position.x) * 0.5, (top + sign.position.y) * 0.5, sign.size.x * 0.5, sign.size.y * 0.5)
 		PixelFont.draw_string(self, Vector2(board.position.x, board.position.y + 5.0), sign_text,
 			HORIZONTAL_ALIGNMENT_CENTER, board.size.x, 5, WorldPalette.O2)
-	CanalRow.add_glow(_glow, row)
+	CanalRow.add_glow(_glow, row, Vector2.ZERO, district == &"wallen")
 	if _glow:
 		_glow.queue_redraw()
 

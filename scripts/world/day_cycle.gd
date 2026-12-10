@@ -13,6 +13,7 @@ signal hour_changed(hour: float)
 
 static var night_now := 0.0                 # 0 by day .. 1 at night (new glows read it)
 static var tint_now := Color.WHITE          # the street's tint right now (the unshaded water copies it)
+static var awake_now := 1.0                 # share of the homes' lit windows still on (DayConfig.awake)
 
 var paused := false                         # e.g. during a conversation
 var sleeping := false                       # fading through a sleep()
@@ -105,6 +106,10 @@ func apply() -> void:
 	if absf(night - night_now) > 0.003 or (night == 0.0 and night_now != 0.0) or (night == 1.0 and night_now != 1.0):
 		night_now = night
 		get_tree().call_group(&"night_glow", &"set_night", night)
+	var awake := cfg.awake(h)
+	if absf(awake - awake_now) > 0.003 or (awake == 1.0 and awake_now != 1.0):
+		awake_now = awake
+		get_tree().call_group(&"night_glow", &"set_awake", awake)
 	var minute := int(h * 60.0)
 	if minute != _shown_minute:
 		_shown_minute = minute
