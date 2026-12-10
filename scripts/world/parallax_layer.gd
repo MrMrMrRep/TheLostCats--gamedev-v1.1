@@ -29,6 +29,7 @@ var _base_y := NAN
 
 func _ready() -> void:
 	_base_y = position.y
+	process_priority = 100                  # after the camera has moved this frame
 
 
 func _process(_delta: float) -> void:
@@ -55,10 +56,20 @@ func _shift() -> void:
 		if cam == null:
 			return
 		cx = cam.get_screen_center_position().x
-	var x := roundf(cx * (1.0 - factor))
+	# Snapped to whole screen px (not world px: at the map's zoom one world px
+	# is 2-4 screen px, and the layers then stepped while the street glided).
+	var k := _screen_px()
+	var x := roundf(cx * (1.0 - factor) * k) / k
 	if position.x != x:
 		position.x = x
 	if not Engine.is_editor_hint() and not is_nan(_base_y):
-		var y := _base_y - roundf(tilt * (1.0 - factor))
+		var y := _base_y - roundf(tilt * (1.0 - factor) * k) / k
 		if position.y != y:
 			position.y = y
+
+
+## Screen px per world px (the camera's zoom times the window's stretch).
+func _screen_px() -> float:
+	var vp := get_viewport()
+	var k := vp.get_final_transform().get_scale().x * vp.canvas_transform.get_scale().x
+	return maxf(k, 1.0)

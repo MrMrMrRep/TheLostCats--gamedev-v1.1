@@ -29,3 +29,14 @@ static func stale(ci: Node2D, drawn: Vector2) -> bool:
 
 static func overlaps(win: Vector2, x: float, w := 0.0) -> bool:
 	return x + w >= win.x and x <= win.y
+
+
+## Slow movers (boats, rotors, flapping wings) needn't redraw every frame: on a
+## 60-144 Hz screen this redraws them `hz` times a second instead. `clock` is the
+## caller's own accumulator: [seconds]. Returns true when a redraw is due.
+static func due(clock: Array, delta: float, hz: float) -> bool:
+	clock[0] += delta
+	if clock[0] < 1.0 / hz:
+		return false
+	clock[0] = fmod(clock[0], 1.0 / hz)
+	return true

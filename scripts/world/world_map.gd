@@ -397,6 +397,7 @@ func _update_zoom(delta: float) -> void:
 	_apply_zoom()
 	if birds:
 		birds.active = not in_town(x)
+		birds.focus_x = x
 
 
 ## Camera zoom + view height: the street sits low, with a band of canal below.

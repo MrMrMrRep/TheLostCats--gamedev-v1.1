@@ -19,26 +19,53 @@ var _panel: Panel
 var _name_label: Label
 var _text_label: Label
 var _next_label: Label
+var _plate: PanelContainer                  # the speaker's name plate
+var _next: HBoxContainer                    # "[E] v" when the line is done
+var _arrow: _Arrow
 
 
 func _ready() -> void:
 	layer = 50
+	# A navy frame: a gold outer line, a teal inner line (UiStyle), the speaker
+	# on a gold plate over the top edge, the text in cream, a bouncing arrow
+	# and the key when the line is done.
 	_panel = Panel.new()
-	_panel.position = Vector2(40, 270)
-	_panel.size = Vector2(560, 76)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.06, 0.1, 0.92)
-	style.border_color = Color("ffd36b")
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(3)
+	_panel.position = Vector2(48, 266)
+	_panel.size = Vector2(544, 78)
+	var style := UiStyle.box(Color(UiStyle.NAVY, 0.95), UiStyle.GOLD, 1, 3)
+	style.shadow_size = 2
+	style.shadow_offset = Vector2(0, 2)
 	_panel.add_theme_stylebox_override("panel", style)
 	add_child(_panel)
 	ScreenFit.pin(_panel, 0.5)
-	_name_label = _label(Vector2(10, 4), Vector2(300, 12), 9, Color("ffd36b"))
-	_text_label = _label(Vector2(10, 20), Vector2(540, 48), 9, Color.WHITE)
+	var inner := Panel.new()
+	inner.position = Vector2(2, 2)
+	inner.size = _panel.size - Vector2(4, 4)
+	var ist := UiStyle.box(Color(0, 0, 0, 0), Color(UiStyle.EDGE, 0.8), 1, 2)
+	ist.shadow_size = 0
+	inner.add_theme_stylebox_override("panel", ist)
+	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.add_child(inner)
+	_plate = PanelContainer.new()
+	_plate.add_theme_stylebox_override("panel", UiStyle.box(UiStyle.GOLD, UiStyle.NAVY, 1, 2, Vector4(5, 1, 5, 1)))
+	_plate.position = Vector2(10, -7)
+	_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.add_child(_plate)
+	_name_label = UiStyle.label(UiStyle.NAVY, false)
+	_plate.add_child(_name_label)
+	_text_label = _label(Vector2(12, 14), Vector2(520, 52), 9, UiStyle.INK)
 	_text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_next_label = _label(Vector2(526, 58), Vector2(30, 12), 8, Color(1, 1, 1, 0.7))
-	_next_label.text = "E ▸"
+	_text_label.add_theme_constant_override("line_spacing", 2)
+	_next_label = _label(Vector2(0, 0), Vector2(0, 0), 8, UiStyle.DIM)    # kept for the API: the key + arrow below
+	_next_label.visible = false
+	_next = HBoxContainer.new()
+	_next.add_theme_constant_override("separation", 3)
+	_next.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_next.add_child(UiStyle.key_cap("E"))
+	_arrow = _Arrow.new()
+	_next.add_child(_arrow)
+	_next.position = Vector2(_panel.size.x - 30, _panel.size.y - 15)
+	_panel.add_child(_next)
 	_panel.visible = false
 
 
@@ -46,6 +73,8 @@ func play(speaker: String, lines: Array[String]) -> void:
 	_lines = lines
 	_index = 0
 	_name_label.text = speaker
+	_plate.visible = speaker != ""
+	_plate.size = Vector2.ZERO
 	is_open = true
 	_opened_frame = Engine.get_process_frames()
 	_panel.visible = true
@@ -60,7 +89,12 @@ func _process(delta: float) -> void:
 	if _shown < line.length():
 		_shown = minf(_shown + CHARS_PER_SECOND * delta, line.length())
 		_text_label.visible_characters = int(_shown)
-	_next_label.visible = _shown >= line.length()
+	_next.visible = _shown >= line.length()
+	if _next.visible:
+		var bob := roundf(absf(sin(Time.get_ticks_msec() / 160.0)) * 2.0)
+		if bob != _arrow.bob:
+			_arrow.bob = bob
+			_arrow.queue_redraw()
 	if _advance_pressed() and Engine.get_process_frames() > _opened_frame + 1:
 		if _shown < line.length():
 			_shown = line.length()          # finish the line first
@@ -100,3 +134,18 @@ func _label(pos: Vector2, size_px: Vector2, font_size: int, color: Color) -> Lab
 	l.add_theme_color_override("font_color", color)
 	_panel.add_child(l)
 	return l
+
+
+## The "more" arrow: a small cream triangle pointing down, pixel by pixel.
+class _Arrow extends Control:
+	var bob := 0.0
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(5, 8)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var c := UiStyle.INK
+		draw_rect(Rect2(0, 1 + bob, 5, 1), c)
+		draw_rect(Rect2(1, 2 + bob, 3, 1), c)
+		draw_rect(Rect2(2, 3 + bob, 1, 1), c)

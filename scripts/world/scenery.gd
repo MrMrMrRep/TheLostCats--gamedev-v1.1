@@ -111,6 +111,9 @@ func _plan() -> void:
 			x += rng.randf_range(520, 820)  # a mill now and then, not a row of them
 
 
+var _clock := [0.0]
+
+
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
@@ -123,7 +126,8 @@ func _process(delta: float) -> void:
 				c[0] = _x0()
 			elif c[0] < _x0():
 				c[0] = _local(map_width) + 320.0
-		queue_redraw()                      # rotors / sails / cars move
+		if ViewWindow.due(_clock, delta, 30.0) or ViewWindow.stale(self, _win):
+			queue_redraw()                  # rotors / sails / cars move
 	elif ViewWindow.stale(self, _win):      # the rest is still: redraw when the camera nears the drawn range's edge
 		queue_redraw()
 
@@ -522,6 +526,10 @@ const V3_SPRITES := ["farm", "mill", "cow0", "cow1", "sheep", "poplar0", "poplar
 	"tree0", "tree1", "tree2", "treeh0", "treeh1", "treeh2", "bigtree", "willow", "fields", "jet", "jet_air"]
 
 
+const BIG_TREE := preload("res://assets/sprites/world/scenery/big_tree.png")
+const BIG_TREE_SHADE := Color(0.9, 0.93, 0.9)   # the near tree a touch in its own shade
+
+
 static func v3_sprite(name: String) -> V3Art:
 	return V3Cache.art("scenery_%s_t2" % name, func() -> V3Art: return V3Painter.scenery(name))
 
@@ -685,10 +693,15 @@ func _v3_foreground(rng: RandomNumberGenerator) -> void:
 		return
 	var x := _local(foreground.x)
 	var end := _local(foreground.y)
-	var tree := v3_sprite("bigtree")
+	# A big old lime tree right in front of the camera (SpriteCook, one world px
+	# a pixel: it's close), in shade, standing in the ditch bank below the road.
+	var size := BIG_TREE.get_size()
 	while x < end:
 		rng.randf_range(80, 120)
-		rng.randf_range(-8, 8)
+		var flip := rng.randf_range(-8, 8) < 0.0
 		if ViewWindow.overlaps(_win, x - 200.0, 400.0):
-			tree.draw(self, Vector2(x, STREET_Y + 150.0), 1.0)
+			var r := Rect2(Vector2(x - roundf(size.x / 2.0), STREET_Y + 150.0 - size.y), size)
+			if flip:
+				r = Rect2(r.position + Vector2(size.x, 0), Vector2(-size.x, size.y))
+			draw_texture_rect(BIG_TREE, r, false, BIG_TREE_SHADE)
 		x += rng.randf_range(700, 1300)

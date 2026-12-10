@@ -2,7 +2,8 @@
 class_name WorldPedestrians
 extends Node2D
 ## People walking along the street, at band scale (an adult is ~27 world px,
-## like Joep; kids ~19), drawn at the band sprites' density. Kept around the
+## like Joep; kids ~19). Adults are the SpriteCook passers-by (PeopleKit: eight
+## walk cycles, no two the same in a row); kids and the odd dog are drawn here. Kept around the
 ## camera only. Two sides of the street, for depth:
 ##   BACK   the pavement by the facades: behind the band, 0.94 size, a touch hazy
 ##   FRONT  the quay side: in front of the band (they walk past/through us);
@@ -23,8 +24,12 @@ const PANTS := [WorldPalette.T0, WorldPalette.W0, WorldPalette.P0, WorldPalette.
 var busy: Array[Vector3] = []               # (x0, x1, people per screen width), from the zones
 var red_light: Array[Vector2] = []          # world x ranges of the red light district: at night its own people (RedLightNight)
 
-var _people: Array = []                     # dictionaries: x, dir, speed, look, phase, kid, extra
+const STRIDE := 3.2                         # world px walked per walk frame (8 frames = two steps)
+const STAND_FRAME := 2                      # the walk frame with the feet together: standing still
+
+var _people: Array = []                     # dictionaries: x, dir, speed, look, phase, kid, extra, sprite
 var _rng := RandomNumberGenerator.new()
+var _last_sprite := ""
 
 
 func _ready() -> void:
@@ -96,8 +101,19 @@ func _spawn(view: Vector2) -> void:
 		"phase": _rng.randf() * 10.0, "pause": 0.0, "kid": kid,
 		"skin": SKIN[_rng.randi_range(0, SKIN.size() - 1)], "hair": HAIR[_rng.randi_range(0, HAIR.size() - 1)],
 		"shirt": SHIRTS[_rng.randi_range(0, SHIRTS.size() - 1)], "pants": PANTS[_rng.randi_range(0, PANTS.size() - 1)],
-		"long_hair": _rng.randf() < 0.4, "extra": _rng.randi_range(0, 5),
+		"long_hair": _rng.randf() < 0.4, "extra": _rng.randi_range(0, 5), "sprite": "" if kid else _pick_sprite(),
 	})
+
+
+## A walk cycle, never the same as the one before (eight looks, so a crowd
+## doesn't read as twins).
+func _pick_sprite() -> String:
+	var names: Array = PeopleKit.WALKERS.keys()
+	var n: String = names[_rng.randi_range(0, names.size() - 1)]
+	if n == _last_sprite:
+		n = names[(names.find(n) + 1 + _rng.randi_range(0, names.size() - 2)) % names.size()]
+	_last_sprite = n
+	return n
 
 
 func _draw() -> void:
@@ -106,10 +122,43 @@ func _draw() -> void:
 	var s := (0.94 if back else 1.0) * 0.5
 	for p in _people:
 		var k: float = 0.7 if p.kid else 1.0
+		var lit := NightGlow.light_at(global_position + Vector2(p.x, y))
 		SoftShadow.ellipse(self, Vector2(p.x, y + 0.5), 14.0 * k)
-		draw_set_transform(Vector2(p.x, y), 0.0, Vector2(p.dir * s * k, s * k))
-		_person(p, back, NightGlow.light_at(global_position + Vector2(p.x, y)))
+		if p.sprite != "":
+			var fx := roundf(p.x * 2.0) * 0.5         # on the art px grid: the sprite's pixels don't swim
+			draw_set_transform(Vector2(fx, y), 0.0, Vector2(p.dir * 0.5, 0.5))
+			_walker(p, back, lit)
+		else:
+			draw_set_transform(Vector2(p.x, y), 0.0, Vector2(p.dir * s * k, s * k))
+			_person(p, back, lit)
 	draw_set_transform(Vector2.ZERO)
+
+
+## A PeopleKit walk cycle in art px, facing right, feet on y 0. The far
+## pavement is a touch hazy; at night the street lamps light them (`lit`).
+func _walker(p: Dictionary, back: bool, lit: Color) -> void:
+	var w: Array = PeopleKit.WALKERS[p.sprite]
+	var tex: Texture2D = w[0]
+	var size: Vector2 = Vector2(w[1])
+	var f := STAND_FRAME if p.pause > 0.0 else int(p.phase / STRIDE) % PeopleKit.FRAMES
+	var tint := lit
+	if back:
+		tint = Color(lit.r * 0.93 + 0.03, lit.g * 0.93 + 0.035, lit.b * 0.93 + 0.05)   # ~12% towards the haze
+	draw_texture_rect_region(tex, Rect2(Vector2(-roundf(size.x / 2.0), -size.y), size),
+		Rect2(Vector2(f * size.x, 0.0), size), tint)
+	if int(p.extra) == 3:                   # now and then a dog on a lead
+		var o := PixelArt.OUTLINE * lit
+		var dog: Color = WorldPalette.W1 * lit
+		var dx := 20.0
+		var trot := 1.0 if (int(p.phase / STRIDE) % 4) < 2 and p.pause <= 0.0 else 0.0
+		draw_line(Vector2(6, -24), Vector2(dx + 12, -15), o, 1.0)
+		draw_rect(Rect2(dx - 1, -13, 16, 8), o)
+		draw_rect(Rect2(dx, -12, 14, 6), dog)
+		draw_rect(Rect2(dx + 10, -17, 7, 7), o)
+		draw_rect(Rect2(dx + 11, -16, 5, 5), dog)
+		draw_rect(Rect2(dx + 16, -14, 2, 2), o)  # nose
+		draw_rect(Rect2(dx - 3, -13, 3, 2), dog)  # tail
+		draw_rect(Rect2(dx + trot, -6, 2, 6), o); draw_rect(Rect2(dx + 11 - trot, -6, 2, 6), o)
 
 
 ## A walking person in art px, ~54 tall, facing right, feet on y 0.

@@ -30,8 +30,12 @@ func _ready() -> void:
 		x += rng.randf_range(260.0, 620.0)
 
 
-func _process(_delta: float) -> void:
-	queue_redraw()
+var _clock := [0.0]
+
+
+func _process(delta: float) -> void:
+	if ViewWindow.due(_clock, delta, 30.0):   # slow movers: 30 redraws a second is plenty
+		queue_redraw()
 
 
 func _draw() -> void:

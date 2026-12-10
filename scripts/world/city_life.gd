@@ -25,6 +25,11 @@ const TERRACE_EXTRAS: Array[StringName] = [&"heater", &"heater2", &"olive", &"ol
 const SOLO: Array[StringName] = [&"q_wine", &"q_cap", &"q_laptop", &"q_pastry", &"q_phone", &"q_rain"]
 const SOLO_SHARE := 0.8                     # of the high tables
 const NO_FLIP := ["ad_", "vend", "atm", "mailbox", "paper_rack"]
+## Against the wall, at the party wall between two houses (not in a doorway):
+const WALL_PROPS := ["vend", "atm", "kiosk", "paper_rack"]
+const FRONT := 9.0                          # world px the other props stand out on the pavement
+const TERRACE_FRONT := 6.0                  # the terraces: their chairs out on the pavement
+const SHADOW := Color(0.12, 0.14, 0.2, 0.28)
 const SEATS := [0.16, 0.84]                 # across a parasol set: its two chairs
 const TERRACE_SHARE := 0.6                  # of the cafés and restaurants
 const PATRON_SHARE := 0.75                  # of the chairs
@@ -58,7 +63,7 @@ const STREET := {                           # district -> [share of the facades,
 	&"industry": [0.4, [&"food_truck", &"bottle_bank", &"vend_blue"]],
 }
 const LIGHTBOX := Color(1.0, 0.92, 0.78)
-const VEND_GLOW := {&"vend_red": Color(1.0, 0.5, 0.45), &"vend_blue": Color(0.6, 0.8, 1.0)}
+const VEND_GLOW := {&"vend_red": Color(1.0, 0.5, 0.45), &"vend_blue": Color(0.6, 0.8, 1.0), &"atm": Color(0.55, 0.8, 1.0)}
 const HEAT := Color(1.0, 0.45, 0.15)
 
 @export var seed_value := 17
@@ -189,6 +194,8 @@ func _street_prop(kind: StringName, x0: float, w: float, last_end: float, clear:
 	var pn: StringName = _pick(spec[1], rng)
 	var hw: float = PropKit.SIZES[pn].x * 0.25
 	var px := x0 + rng.randf_range(hw, maxf(w - hw, hw))
+	if is_wall(pn):                         # against the party wall, left or right
+		px = x0 + hw + 1.0 if rng.randf() < 0.5 else x0 + w - hw - 1.0
 	if px - hw <= last_end + STREET_GAP or not _free(px, hw, clear):
 		return false
 	props.append([px, pn, rng.randf() < 0.5 and NO_FLIP.all(func(k): return not String(pn).begins_with(k))])
@@ -205,6 +212,22 @@ func _pick(pool: Array, rng: RandomNumberGenerator) -> StringName:
 	if ok.is_empty():
 		ok = pool
 	return ok[rng.randi_range(0, ok.size() - 1)]
+
+
+## Stands against the wall (true) or out on the pavement.
+static func is_wall(n: StringName) -> bool:
+	var s := String(n)
+	return WALL_PROPS.any(func(k): return s.begins_with(k))
+
+
+## World px a prop stands in front of the facades.
+static func front_of(n: StringName) -> float:
+	var s := String(n)
+	if is_wall(n):
+		return 0.0
+	if s.begins_with("parasol") or s.begins_with("q_") or TERRACE_EXTRAS.has(n):
+		return TERRACE_FRONT
+	return FRONT
 
 
 ## parasol_red2 -> parasol_red: two of those side by side look the same.
@@ -290,18 +313,25 @@ func _draw() -> void:
 			draw_line(pts[i], pts[i + 1], Color(WorldPalette.T0, 0.8), 0.5)
 		for b: Vector2 in _bulbs(l):
 			draw_rect(Rect2(b - Vector2(0.5, 0.0), Vector2(1, 1)), WorldPalette.W3)
-	for pr: Array in props:
-		var tex := PropKit.texture(pr[1])
-		var hw := tex.get_width() * 0.25
-		if not ViewWindow.overlaps(win, pr[0] - hw, hw * 2.0):
-			continue
-		_tex(tex, Vector2(pr[0] - hw, -tex.get_height() * 0.5 - 1.0), pr[2])
+	for wall: bool in [true, false]:        # against the walls first, then out on the pavement
+		for pr: Array in props:
+			if is_wall(pr[1]) != wall:
+				continue
+			var tex := PropKit.texture(pr[1])
+			var hw := tex.get_width() * 0.25
+			if not ViewWindow.overlaps(win, pr[0] - hw, hw * 2.0):
+				continue
+			var f := front_of(pr[1])
+			if f > 0.0:                     # its shadow on the pavement
+				draw_rect(Rect2(pr[0] - hw * 0.85, f - 1.5, hw * 1.7, 1.5), SHADOW)
+				draw_rect(Rect2(pr[0] - hw * 0.6, f - 1.0, hw * 1.2, 1.5), SHADOW)
+			_tex(tex, Vector2(pr[0] - hw, -tex.get_height() * 0.5 - 1.0 + f), pr[2])
 	for p: Array in patrons:
 		if not ViewWindow.overlaps(win, p[0] - 6.0, 12.0):
 			continue
 		var tex := PropKit.texture(p[1])
 		var sip := 1.0 if fposmod(_t * 0.18 + p[3], 1.0) < 0.12 else 0.0   # a sip, a laugh: now and then
-		_tex(tex, Vector2(p[0] - tex.get_width() * 0.25, -tex.get_height() * 0.5 - 2.0 - sip * 0.5), p[2])
+		_tex(tex, Vector2(p[0] - tex.get_width() * 0.25, -tex.get_height() * 0.5 - 2.0 - sip * 0.5 + TERRACE_FRONT), p[2])
 
 
 ## A prop texture at world px `pos` (its top-left), at 1 texel = 1 art px.
@@ -364,7 +394,7 @@ func _draw_glow() -> void:
 			continue
 		var n: StringName = pr[1]
 		var size := Vector2(PropKit.SIZES[n]) * 0.5
-		var base := Vector2(pr[0], -1.0)
+		var base := Vector2(pr[0], -1.0 + front_of(n))
 		if VEND_GLOW.has(n):                # a lit machine: its front glows, light on the pavement
 			_glow.draw_texture_rect(halo, Rect2(base - Vector2(size.x * 1.2, size.y * 1.5), Vector2(size.x * 2.4, size.y * 2.0)), false, Color(VEND_GLOW[n], 0.35 * on))
 			_glow.draw_set_transform(base - Vector2(size.x * 0.5, size.y), 0.0, Vector2(0.5, 0.5))

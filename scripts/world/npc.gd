@@ -187,9 +187,32 @@ func interact(_member: BandMember, map: Node) -> void:
 func _draw() -> void:
 	SoftShadow.ellipse(self, Vector2(0, 1), 15.0)
 	var m := marker()
-	if m != "":
-		var bob := sin(Time.get_ticks_msec() / 250.0) * 1.5 if not Engine.is_editor_hint() else 0.0
-		draw_string(ThemeDB.fallback_font, Vector2(-3, -48 + bob), m, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, MARKER_COLOR)
+	if m != "" and not (_prompt and _prompt.visible):   # the "[E] talk" pill takes its place
+		var bob := roundf(sin(Time.get_ticks_msec() / 250.0) * 1.5) if not Engine.is_editor_hint() else 0.0
+		_badge(Vector2(0, -50 + bob), m)
+
+
+## The quest mark: a little gold plate with a navy "!" or "?", pixel by pixel.
+func _badge(at: Vector2, m: String) -> void:
+	var o := WorldPalette.T0
+	var r := Rect2(at.x - 4, at.y - 11, 9, 11)
+	draw_rect(r.grow(1), o)
+	draw_rect(r, MARKER_COLOR)
+	draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), MARKER_COLOR.lightened(0.35))
+	draw_rect(Rect2(at.x - 2, at.y + 1, 5, 1), o)  # a little point under it, at the speaker
+	draw_rect(Rect2(at.x - 1, at.y + 2, 3, 1), o)
+	draw_rect(Rect2(at.x, at.y + 3, 1, 1), o)
+	draw_rect(Rect2(at.x - 1, at.y, 3, 1), MARKER_COLOR)
+	draw_rect(Rect2(at.x, at.y + 1, 1, 1), MARKER_COLOR)
+	if m == "!":
+		draw_rect(Rect2(at.x - 1, at.y - 9, 3, 5), o)
+		draw_rect(Rect2(at.x - 1, at.y - 3, 3, 2), o)
+	else:                                   # "?"
+		draw_rect(Rect2(at.x - 2, at.y - 9, 5, 1), o)
+		draw_rect(Rect2(at.x + 2, at.y - 8, 1, 2), o)
+		draw_rect(Rect2(at.x, at.y - 6, 2, 1), o)
+		draw_rect(Rect2(at.x, at.y - 5, 1, 1), o)
+		draw_rect(Rect2(at.x, at.y - 3, 1, 2), o)
 
 
 func _process(delta: float) -> void:

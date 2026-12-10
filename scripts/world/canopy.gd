@@ -33,6 +33,26 @@ static var _cache := {}
 
 var _tex: ImageTexture
 
+const SEE_THROUGH := 0.45                   # alpha of the crowns over the road while the band is behind them
+const FADE_ROWS := TOP_PAD + 24             # art px from the top that fade (the road edge and a bit below)
+
+var _fade := 1.0
+
+
+## The crowns lap over the road edge: when the camera (the band) is behind
+## them they turn half see-through, so nobody gets lost in the leaves.
+func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
+	var cam := get_viewport().get_camera_2d()
+	if cam == null:
+		return
+	var behind := absf(cam.get_screen_center_position().x - global_position.x) < width / 2.0 + 10.0
+	var want := SEE_THROUGH if behind else 1.0
+	if _fade != want:
+		_fade = move_toward(_fade, want, delta * 2.5)
+		queue_redraw()
+
 
 func _draw() -> void:
 	if _tex == null:
@@ -41,7 +61,15 @@ func _draw() -> void:
 			_cache[key] = _render()
 		_tex = _cache[key]
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(0.5, 0.5))
-	draw_texture(_tex, Vector2(-_tex.get_width() / 2.0, -TOP_PAD))
+	var at := Vector2(-_tex.get_width() / 2.0, -TOP_PAD)
+	if _fade >= 1.0:
+		draw_texture(_tex, at)
+	else:                                   # only the crowns over the road fade: what they hide below stays hidden
+		var w := float(_tex.get_width())
+		var h := float(_tex.get_height())
+		draw_texture_rect_region(_tex, Rect2(at, Vector2(w, FADE_ROWS)), Rect2(0, 0, w, FADE_ROWS), Color(1, 1, 1, _fade))
+		draw_texture_rect_region(_tex, Rect2(at + Vector2(0, FADE_ROWS), Vector2(w, h - FADE_ROWS)),
+			Rect2(0, FADE_ROWS, w, h - FADE_ROWS))
 	draw_set_transform(Vector2.ZERO)
 
 
