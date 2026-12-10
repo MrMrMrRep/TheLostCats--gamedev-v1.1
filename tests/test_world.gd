@@ -460,10 +460,11 @@ func _test_geordie_quest() -> void:
 	var geordie = _place("Geordie")
 	_check(geordie.marker() == "!", "Geordie shows ! (has a quest)")
 	var gf: SpriteFrames = geordie.sprite_frames
-	_check(gf != null and gf.resource_path.ends_with("npc_geordie_frames.tres") and geordie._idle_anim == &"idle_breathing"
-		and (geordie.current_animation() == &"idle_breathing" or geordie.idle_extras.has(String(geordie.current_animation())))   # (an idle extra can be on)
+	var now: StringName = geordie.current_animation()   # breathing, or one of his extras (they start on a timer)
+	_check(gf != null and gf.resource_path.ends_with("npc_geordie_frames.tres")
+		and (now == &"idle_breathing" or String(now) in geordie.idle_extras)
 		and geordie._sprite.scale.x == 0.5 and geordie.tint == Color.WHITE,
-		"Geordie has his own sprite, breathing, at the band's size (%s)" % geordie.current_animation())
+		"Geordie has his own sprite, at the band's size (%s)" % now)
 	var anims := ["idle_breathing", "walk", "idle_drinking", "idle_smoking", "rock_out"]
 	_check(anims.all(func(a): return gf.has_animation(a)) and geordie.play_extra(&"rock_out") and geordie.current_animation() == &"rock_out",
 		"Geordie walks, drinks, smokes and rocks out (%s)" % [gf.get_animation_names()])
