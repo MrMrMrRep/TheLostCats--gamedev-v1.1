@@ -2,7 +2,7 @@
 
 Side-view pixel game about a band on tour: Lost Vikings co-op puzzles, Celeste controls, Kingdom Eighties look. GDScript on **Summer Engine 0.7.3 = Godot 4.7** (Linux/cloud: official Godot 4.7.2 as `godot` / `Summer`).
 
-Start with `docs/project-plan.md` (status, issues, next steps) and `docs/skills.md` (what each member can do, the gating matrix), then `docs/v1-plan.md` (milestones), `docs/gdd-review.md` (design rules), `docs/art-style.md` + `docs/city-layout.md` (look), `docs/editing-the-world.md` (map editing, config values).
+Start with `docs/project-plan.md` (status, issues, next steps) and `docs/skills.md` (what each member can do, the gating matrix), `docs/story.md` (the chapters and their flags), then `docs/v1-plan.md` (milestones), `docs/gdd-review.md` (design rules), `docs/art-style.md` + `docs/city-layout.md` (look), `docs/editing-the-world.md` (map editing, config values).
 
 ## Commands
 ```bash

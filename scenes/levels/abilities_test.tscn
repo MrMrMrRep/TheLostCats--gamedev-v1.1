@@ -17,9 +17,7 @@
 [ext_resource type="Script" path="res://scripts/props/amp.gd" id="15_1fuus"]
 [ext_resource type="Script" path="res://scripts/props/breakable.gd" id="16_3p2er"]
 [ext_resource type="Script" path="res://scripts/props/flight_case.gd" id="17_dwwc2"]
-[ext_resource type="Script" path="res://scripts/props/timed_gate.gd" id="18_7dcle"]
 [ext_resource type="Script" path="res://scripts/props/moving_platform.gd" id="19_y81fw"]
-[ext_resource type="Script" path="res://scripts/props/grapple_hook.gd" id="20_yppcr"]
 [ext_resource type="Script" path="res://scripts/enemies/bouncer.gd" id="21_yms81"]
 [ext_resource type="Script" path="res://scripts/props/coin_pickup.gd" id="22_u7rvq"]
 [ext_resource type="Script" path="res://scripts/props/vendor.gd" id="23_lv3i5"]
@@ -125,9 +123,8 @@ position = Vector2(720, 150)
 script = ExtResource("6_fxn7p")
 title = "JOEP"
 hint = "Special (K): hack what's in reach, even
-through a wall plug. Instrument (L): a
-shockwave that knocks out rats and hacks
-every device around (the camera!)."
+through a wall plug: the panel up there,
+and the camera (its plug's by the floor)."
 
 [node name="ElectricFloor" type="Area2D" parent="Rooms/Hall" unique_id=1508057933]
 position = Vector2(1044, 288)
@@ -158,6 +155,11 @@ script = ExtResource("13_jmbjo")
 view = Vector2(120, 96)
 targets = Array[NodePath]([NodePath("../CameraGate")])
 
+[node name="CameraPlug" type="Node2D" parent="Rooms/Hall"]
+position = Vector2(1164, 276)
+script = ExtResource("12_afbtb")
+target = NodePath("../Camera")
+
 [node name="Block56_0" type="Node2D" parent="Rooms/Hall" unique_id=1196618223]
 position = Vector2(1344, 0)
 script = ExtResource("5_lp31x")
@@ -179,8 +181,8 @@ script = ExtResource("6_fxn7p")
 title = "JAY"
 hint = "Special (K): lift the flight case and
 throw it (K again), or throw a mate up.
-Instrument (L): slap bass: glass breaks,
-cases fly, everyone near gets a bubble."
+The glass: only The Germ's rage punch
+breaks it."
 
 [node name="GlassWall" type="StaticBody2D" parent="Rooms/Hall" unique_id=1366616552]
 position = Vector2(1548, 288)
@@ -221,10 +223,9 @@ script = ExtResource("10_dynl7")
 position = Vector2(2160, 150)
 script = ExtResource("6_fxn7p")
 title = "THE GERM"
-hint = "Special (K): rage punch, through rats and
-crates (in the air: a slam). Instrument (L):
-Drumbeat Master. L stops time, L again
-rewinds, L once more plays. Beat the gate!"
+hint = "Special (K): rage punch, through rats,
+crates and glass (in the air: a slam).
+The lever opens the gate."
 
 [node name="Crates" type="StaticBody2D" parent="Rooms/Hall" unique_id=1309851954]
 position = Vector2(2268, 288)
@@ -263,8 +264,7 @@ size = Vector2(24, 168)
 
 [node name="TimedGate" type="StaticBody2D" parent="Rooms/Hall" unique_id=1270004925]
 position = Vector2(2820, 288)
-script = ExtResource("18_7dcle")
-open_time = 0.6
+script = ExtResource("14_ofcga")
 size = Vector2(24, 120)
 
 [node name="MovingPlatform" type="AnimatableBody2D" parent="Rooms/Hall" unique_id=6812332]
@@ -275,32 +275,22 @@ script = ExtResource("19_y81fw")
 position = Vector2(3072, 150)
 script = ExtResource("6_fxn7p")
 title = "NIKKI"
-hint = "Special (K): grapple the hook and swing
-(jump lets go). Instrument (L): a guitar
-solo bridge for everyone; hold up for
+hint = "Special (K): a bridge of notes for
+everyone across the pit; hold up for
 stairs over the wall."
-
-[node name="PitHook" type="Node2D" parent="Rooms/Hall" unique_id=696852088]
-position = Vector2(3288, 120)
-script = ExtResource("20_yppcr")
 
 [node name="Block150_7" type="Node2D" parent="Rooms/Hall" unique_id=469697068]
 position = Vector2(3600, 168)
 script = ExtResource("5_lp31x")
 size = Vector2(48, 120)
 
-[node name="WallHook" type="Node2D" parent="Rooms/Hall" unique_id=155439926]
-position = Vector2(3576, 48)
-script = ExtResource("20_yppcr")
-
 [node name="SignGEOFF" type="Node2D" parent="Rooms/Hall" unique_id=371247867]
 position = Vector2(3744, 150)
 script = ExtResource("6_fxn7p")
 title = "GEOFF"
-hint = "Special (K): bubbles. Security can't look
-away. Instrument (L): the voice and the
-charm: bouncers, sound guys, staff doors.
-Not rats. And Geoff buys cheaper."
+hint = "Special (K): the voice and the charm:
+bouncers, security, sound guys, staff
+doors. Not rats. And Geoff buys cheaper."
 
 [node name="Rat" type="CharacterBody2D" parent="Rooms/Hall" unique_id=1500435331]
 position = Vector2(3840, 288)
@@ -344,8 +334,8 @@ charm_lock = true
 [node name="Exit" type="Area2D" parent="Rooms/Hall" unique_id=2035149095]
 position = Vector2(4728, 288)
 script = ExtResource("24_tlq83")
-target_scene = "res://scenes/world/world_map.tscn"
-target_spawn = &"StudioDoor"
+target_scene = "res://scenes/levels/base.tscn"
+target_spawn = &"PracticeDoor"
 
 [node name="GreenRoom" type="Node2D" parent="Rooms" unique_id=1381692274]
 script = ExtResource("4_woex1")

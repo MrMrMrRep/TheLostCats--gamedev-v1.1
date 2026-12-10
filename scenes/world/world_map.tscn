@@ -771,7 +771,8 @@ collision_layer = 32
 collision_mask = 4
 monitorable = false
 script = ExtResource("20_j1unl")
-target_scene = "res://scenes/levels/abilities_test.tscn"
+target_scene = "res://scenes/levels/base.tscn"
+target_spawn = &"BaseEntry"
 area_size = Vector2(30, 40)
 draw_door = false
 
@@ -846,8 +847,8 @@ collision_layer = 32
 collision_mask = 4
 monitorable = false
 script = ExtResource("21_2aoi7")
-target_scene = "res://scenes/levels/base.tscn"
-target_spawn = &"BaseEntry"
+target_scene = "res://scenes/levels/storage.tscn"
+target_spawn = &"FromGate"
 width = 64.0
 area_size = Vector2(72, 40)
 

@@ -7,8 +7,8 @@ extends CharacterBody2D
 ## fast fall and drop-through on one-way platforms (down + jump).
 ## Moves everyone has: walk, run (hold Shift: faster, costs stamina), crouch
 ## (hold down on the ground: half height, slow, fits under 1-tile gaps) and
-## wall-slide (push into a wall while falling: slow slide). Punch, the special
-## skill (B) and the instrument skill (L) live in the MemberAbility, which hooks
+## wall-slide (push into a wall while falling: slow slide). Punch, the one
+## special skill (K) and playing the instrument (L) live in the MemberAbility, which hooks
 ## in at fixed points: air jump, gravity, horizontal lock, full movement
 ## takeover, after-move and damage blocking. Only the active member reads player
 ## input; the Band steers inactive members through `ai_dir` / ai_jump() (gather,
@@ -760,6 +760,19 @@ func _update_idle() -> void:
 		return
 	var loop := StringName(_fidget + "_loop")
 	_play_raw(loop if _has_part(loop, "") else _fidget)
+
+
+## Light a cigarette now (a cutscene): smokes for a good while, then puts it out.
+func light_up() -> void:
+	if not (_has_part(&"idle_smoking", "") or _has_part(&"idle_smoking", "_in")):
+		return
+	_fidget = &"idle_smoking"
+	_fidget_time = -25.0                    # SNACK_LENGTH + 25 s
+	_idle_time = maxf(_idle_time, 1.0)
+	if _has_part(&"idle_smoking", "_in"):
+		_play_raw_once(&"idle_smoking_in")
+	else:
+		_play_raw(&"idle_smoking")
 
 
 ## Get the instrument out now and play it until moving (the band's jam on the map).

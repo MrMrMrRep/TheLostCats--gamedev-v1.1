@@ -4,9 +4,9 @@ extends Node2D
 ## crouch and wall-slide live in BandMember):
 ##   A (J)  punch: knocks rats back; with a weapon selected (mic stand) it
 ##          swings that instead, reaches further and knocks rats out
-##   B (K)  special(): the member's own skill
-##   L      instrument(): the member's instrument skill. Costs stamina
-##          (instrument_cost()) and has a shared cooldown.
+##   B (K)  special(): the member's own (and only) skill
+##   L      the instrument: no skill for now, it just gets the instrument out
+##          and plays it (the animation); L again (or moving) puts it away.
 ## BandMember calls the hooks below each physics frame; override what you need.
 ## Input comes from member.in_*.
 
@@ -88,34 +88,18 @@ func special_label() -> String:
 
 
 func instrument_label() -> String:
-	return "INST"
+	return "PLAY"
 
 
-## L: checks the cooldown and stamina, then plays instrument().
+## L: get the instrument out and play (just the animation, no skill), or put it away.
 func play_instrument() -> bool:
-	if _instrument_cooldown > 0.0:
-		member.show_text("Not yet...", Color(0.75, 0.8, 1.0))
+	if not member.is_on_floor():
 		return false
-	if not member.stamina.try_spend(instrument_cost()):
-		member.show_text("Too tired", Color(0.75, 0.8, 1.0))
-		return false
-	_instrument_cooldown = config.instrument_cooldown if config else 0.0
-	member.play_action(&"instrument")
-	instrument()
+	if member.playing_instrument():
+		member.stop_instrument()
+	else:
+		member.start_instrument()
 	return true
-
-
-func instrument() -> void:
-	pass
-
-
-func instrument_cost() -> float:
-	return 0.0
-
-
-## Ready to play again (tests and the HUD).
-func instrument_ready() -> bool:
-	return _instrument_cooldown <= 0.0
 
 
 # --- Movement hooks ----------------------------------------------------------

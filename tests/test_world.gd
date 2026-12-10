@@ -442,15 +442,18 @@ func _test_geordie_quest() -> void:
 	ids = map.party.map(func(m): return m.profile.id)
 	_check(ids.size() == 5 and absf(map.leader.global_position.x - _place("InternationalDoor").global_position.x) < 1.0,
 		"back out with Geoff: all five at the International's door")
-	_check(map.hud._objective.text.contains("Load the van"), "HUD objective: %s" % map.hud._objective.text)
+	_check(map.hud._objective.text.contains("Geordie"), "HUD objective: %s" % map.hud._objective.text)
 	geordie = _place("Geordie")
 	_check(geordie.marker() == "?", "Geordie shows ? (Geoff found)")
 	await _place_leader(geordie.global_position.x)
 	await _tap("interact")
 	await _finish_talk()
-	_check(game.get_flag(&"quest_geoff", "") == "done" and game.get_flag(&"quest_cafe", "") == "active",
-		"the van's loaded, all five together: on to the gig")
-	_check(map.hud._objective.text.contains("Café De Kat"), "HUD objective: %s" % map.hud._objective.text)
+	_check(game.get_flag(&"gate_code") and game.get_flag(&"quest_geoff", "") == "searching",
+		"all five back: Geordie gives the gate code (chapter B; the loading is tests/test_story.gd)")
+	_check(map.hud._objective.text.contains("keypad"), "HUD objective: %s" % map.hud._objective.text)
+	game.set_flag(&"storage_gate_open")     # (as if the van got loaded: test_story)
+	load("res://scripts/story/story.gd").finish_loading()
+	_check(map.hud._objective.text.contains("Café De Kat"), "chapter C: %s" % map.hud._objective.text)
 
 
 func _finish_talk() -> void:
@@ -648,7 +651,7 @@ func _test_studio_door() -> void:
 	router.transition_started.connect(func(p): target[0] = p, CONNECT_ONE_SHOT)
 	await _place_leader(door.global_position.x)
 	await _tap("interact")
-	_check(target[0] == "res://scenes/levels/abilities_test.tscn", "the studio door leads into the abilities level")
+	_check(target[0] == "res://scenes/levels/base.tscn", "the studio door leads into the band's base")
 	await _frames(60)
 	# The transition loads the level on top in --script mode; start fresh.
 	for n in root.get_children():
@@ -661,31 +664,24 @@ func _test_studio_door() -> void:
 func _test_storage_gate() -> void:
 	var gate = _place("StorageGate")
 	_check(absf(_place("Geordie").global_position.x - gate.global_position.x) < 160.0, "Geordie waits in front of the storage")
+	_check(gate.is_open(), "after chapter B the gate stays open")
 	var target := [""]
 	router.transition_started.connect(func(p): target[0] = p, CONNECT_ONE_SHOT)
 	await _place_leader(gate.global_position.x)
 	await _tap("interact")
-	_check(not gate.is_open() and map.talking and target[0] == "", "locked gate: Joep hacks the keypad instead of entering")
-	var n := 0
-	while map.talking and n < 400:
-		await physics_frame
-		n += 1
-	_check(gate.is_open() and not map.talking, "hack complete: the gate is open (%d frames)" % n)
-	await _frames(25)
-	await _tap("interact")
-	_check(target[0] == "res://scenes/levels/base.tscn", "the open gate leads into the band's base")
+	_check(target[0] == "res://scenes/levels/storage.tscn", "the open gate leads into the storage (the garage-to-be)")
 	await _frames(60)
 	for node in root.get_children():
 		if node.name != "Game" and node.name != "SceneRouter" and node.name != "Audio" and node != map:
 			node.queue_free()
 	router.is_transitioning = false
-	# The base's door leads back out to the storage gate.
+	# The storage's yard door leads back out to the storage gate.
 	map.queue_free()
 	await _frames(2)
 	router.pending_spawn = &"StorageGate"
 	map = await _load_map()
 	gate = _place("StorageGate")
-	_check(absf(map.leader.global_position.x - gate.global_position.x) < 1.0, "back out of the base: at the storage gate")
+	_check(absf(map.leader.global_position.x - gate.global_position.x) < 1.0, "back out of the storage: at the gate")
 
 
 func _test_venue_door() -> void:

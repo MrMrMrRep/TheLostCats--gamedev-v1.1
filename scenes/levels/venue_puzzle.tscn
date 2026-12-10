@@ -87,7 +87,7 @@ position = Vector2(72, 288)
 position = Vector2(100, 168)
 script = ExtResource("6_enbc3")
 title = "BACK ENTRANCE"
-hint = "Over the wall: Nikki plays a ramp of notes (up + L) onto the shelf,
+hint = "Over the wall: Nikki plays a ramp of notes (up + K) onto the shelf,
 then jump on up, or Jay throws someone. Pull the lever to open the gate."
 
 [node name="Block14_8" type="Node2D" parent="Rooms/BackEntrance" unique_id=1489256110]
@@ -250,8 +250,8 @@ target_door = NodePath("../../Storage/ToBar")
 position = Vector2(2500, 168)
 script = ExtResource("6_enbc3")
 title = "BAR"
-hint = "Joep hacks the fuse box (K). Jay's slap bass (L) breaks the glass.
-Geoff charms the bouncer (L). Give the keycard to whoever's at the door."
+hint = "Joep hacks the fuse box (K). The Germ's rage punch (K) breaks the glass.
+Geoff talks the bouncer round (K). Give the keycard to whoever's at the door."
 
 [node name="FuseBox" type="Area2D" parent="Rooms/Bar" unique_id=298602384]
 position = Vector2(2550, 288)

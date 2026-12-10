@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"drum_case"
+display_name = "Snare"
+description = "The Germ's snare and sticks. Into the van with them."
+shape = 3
+color = Color(0.95, 0.74, 0.35, 1)
+only_for = &"germ"

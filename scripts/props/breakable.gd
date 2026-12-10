@@ -1,9 +1,9 @@
 @tool
 class_name Breakable
 extends StaticBody2D
-## Solid thing that one member can break. Which attack breaks which substance:
-##   GLASS, FRAGILE_WALL -> "resonance" (Jay's slap bass)
-##   WOOD, CRACKED_FLOOR -> "impact" (The Germ's rage punch / slam)
+## Solid thing that only The Germ can break: glass, fragile walls, wooden
+## crates and cracked floors all give way to his rage punch or slam ("impact";
+## glass and fragile walls used to need Jay's slap bass, now gone).
 ## Ordinary punches break nothing.
 ## Origin = bottom centre. Resets on death. Placeholder art drawn in code.
 
@@ -12,8 +12,8 @@ signal broken
 enum Mat { GLASS, FRAGILE_WALL, WOOD, CRACKED_FLOOR }
 
 const BREAKS_WITH := {
-	Mat.GLASS: &"resonance",
-	Mat.FRAGILE_WALL: &"resonance",
+	Mat.GLASS: &"impact",
+	Mat.FRAGILE_WALL: &"impact",
 	Mat.WOOD: &"impact",
 	Mat.CRACKED_FLOOR: &"impact",
 }
