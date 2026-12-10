@@ -45,9 +45,9 @@ const PATH := "res://resources/config/map_camera_config.tres"
 @export var drift_ease := 0.8
 
 @export_group("Water strip")
-@export_range(0.0, 0.5) var water_share := 0.13  ## part of the screen height showing canal under the street
-@export var water_min := 22.0               ## px, at least this much water
-@export var water_max := 160.0              ## px, at most this much water
+@export_range(0.0, 0.5) var water_share := 0.26  ## part of the screen height showing canal under the street
+@export var water_min := 30.0               ## px, at least this much water
+@export var water_max := 230.0              ## px, at most this much water
 
 
 static func current() -> MapCameraConfig:

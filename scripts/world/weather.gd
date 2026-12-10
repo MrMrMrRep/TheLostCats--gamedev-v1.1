@@ -11,6 +11,7 @@ const DRY := Vector2(300.0, 840.0)          # seconds between showers
 const FADE := 12.0                          # seconds to come and go
 
 static var rain_now := 0.0                  # 0 dry .. 1 pouring
+const MIST_HOURS := Vector4(4.0, 5.0, 6.0, 7.0)   # the morning mist rises 04:00-05:00 and is gone by 07:00
 static var mist_now := 0.0                  # 0 clear .. 1 thick morning mist
 static var sunset_now := 0.0                # 0 .. 1 the low sun's warm glow (evening, a little in the morning)
 
@@ -53,7 +54,7 @@ func set_rain(on: bool) -> void:
 
 func _update_light() -> void:
 	var h := Game.time_of_day
-	var morning := smoothstep(4.6, 6.0, h) * (1.0 - smoothstep(8.0, 9.6, h))
+	var morning := smoothstep(MIST_HOURS.x, MIST_HOURS.y, h) * (1.0 - smoothstep(MIST_HOURS.z, MIST_HOURS.w, h))
 	mist_now = 1.0 if _forced == "mist" else maxf(morning * 0.8, rain_now * 0.25)
 	var evening := smoothstep(17.4, 19.2, h) * (1.0 - smoothstep(20.0, 21.2, h))
 	var dawn := smoothstep(5.4, 6.4, h) * (1.0 - smoothstep(7.0, 8.0, h)) * 0.6

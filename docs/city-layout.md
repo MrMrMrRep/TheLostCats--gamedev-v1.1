@@ -290,3 +290,23 @@ storage zone's `parked_cars` off).
   lit at night; strings of warm white bulbs from house to house in the
   centre. They keep `KEEP_CLEAR` (24 world px) from doors and the people you
   talk to. The numbers are the constants at the top of `city_life.gd`.
+
+## 15. More props, more water, no morning haze after 07:00 (2026-12-10)
+
+- **Props.** A second SpriteCook round (`props_street_b`, `props_street_c`,
+  `props_terrace_b`, `props_patrons_b` in `spritecook-assets.json`, cut by
+  `props_kit.py`): ice cream and stroopwafel carts, a herring stand, a paper
+  rack, a mailbox, a bench, a tulip box, a bottle bank, a food truck, a flower
+  stand, a cash machine, a planter tree; navy, cream and yellow parasols, high
+  tables (with someone on their own chair: `SOLO`), hedges and easels. Each
+  district has its own pool (`STREET`: the share of facades, the props), the
+  park and the industry strip included; a pavement prop keeps `STREET_GAP`
+  from the one before. **Never two of a kind side by side**: a pick skips the
+  family (the name without its number: `parasol_red2` is a `parasol_red`) of
+  the last two props (`WorldCityLife._pick`); tested in `test_world`.
+- **Zoom**: 55% to 145% (`Game.VIEW_ZOOMS`); at 55% the view tilts the most.
+- **Mist** rises from 04:00 to 05:00 and is gone by 07:00 (`WorldWeather.MIST_HOURS`).
+- **Water** (after the reference shots of reflections on a city lake): about
+  twice the water strip (`MapCameraConfig.water_share` 0.26), the mirror broken
+  into rows that slide apart (`band_shift`), ripple troughs that hide part of it
+  (`trough_hide`), more glints, darker towards the bottom of the view (`deep_dark`).

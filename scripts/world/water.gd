@@ -23,7 +23,7 @@ const SHADER := preload("res://shaders/water_reflection.gdshader")
 	set(value):
 		wobble = value
 		_apply()
-@export var glints := 0.3:                  ## strength of the light glints drifting on the water
+@export var glints := 0.5:                  ## strength of the light glints drifting on the water
 	set(value):
 		glints = value
 		_apply()

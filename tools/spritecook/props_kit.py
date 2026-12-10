@@ -26,13 +26,22 @@ NAVY = (0x1e, 0x24, 0x33)
 
 # sheet: (names row by row, left to right ("" = not used, "+" = part of the
 # one before: a bench of the beer table), reference index,
-# "h" or "w", its size in art px). A door is 76 art px high.
+# "h" or "w", its size in art px[, {name: height in art px} for the ones
+# drawn out of scale]). A door is 76 art px high.
 SHEETS = {
     "street_a": (["kiosk", "vend_red", "vend_blue", "ad_column", "flower_cart", "fries_cart"], 0, "h", 92),
     "terrace_a": (["parasol_red", "parasol_green", "heater", "menu_board", "olive",
                    "parasol_red2", "heater2", "menu_board2", "beer_table", "+", "+", "olive2"], 0, "h", 84),
     "patrons_a": (["p_wine", "p_beer", "p_coffee", "p_laugh", "p_paper", "p_tourist"], 1, "h", 34),
     "ads_a": (["ad_cola", "ad_stroop", "ad_live", "ad_casino", "ad_friet", "ad_hotel"], 0, "w", 62),
+    # the second round (2026-12-10): more variety, so no two the same stand side by side
+    "street_b": (["icecream_cart", "stroop_cart", "herring_stand", "paper_rack", "mailbox", "bench"], 2, "h", 90,
+                 {"icecream_cart": 96, "stroop_cart": 84, "paper_rack": 44, "mailbox": 48, "bench": 32}),
+    "street_c": (["tulip_box", "bottle_bank", "food_truck", "flower_stand", "atm", "planter_tree"], 4, "h", 74,
+                 {"tulip_box": 44, "bottle_bank": 56, "food_truck": 92, "flower_stand": 80, "planter_tree": 78}),
+    "terrace_b": (["parasol_navy", "parasol_cream", "bar_table", "+", "hedge", "easel",
+                   "", "parasol_yellow", "bar_table2", "hedge2", "easel2"], 0, "h", 84),
+    "patrons_b": (["q_wine", "q_cap", "q_laptop", "q_pastry", "q_phone", "q_rain"], 0, "h", 44),
 }
 
 
@@ -104,7 +113,9 @@ def clean(img, colours=40):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     sizes = {}
-    for sheet, (names, ref, axis, size) in SHEETS.items():
+    for sheet, spec in SHEETS.items():
+        names, ref, axis, size = spec[:4]
+        heights = spec[4] if len(spec) > 4 else {}  # art px high: SpriteCook drew these out of scale
         img = Image.open(SRC / (sheet + ".png")).convert("RGBA")
         mask = np.array(img)[:, :, 3] >= 128
         boxes, kept = objects(mask, sheet != "ads_a")   # the boards hang close above each other
@@ -124,7 +135,8 @@ def main():
             if not name:
                 continue
             piece = src.crop(tuple(b))
-            piece = piece.resize((max(1, round(piece.width * scale)), max(1, round(piece.height * scale))), Image.BOX)
+            sc = heights[name] / piece.height if name in heights else scale
+            piece = piece.resize((max(1, round(piece.width * sc)), max(1, round(piece.height * sc))), Image.BOX)
             piece = clean(piece)
             bb = piece.getchannel("A").getbbox()
             piece = piece.crop(bb)

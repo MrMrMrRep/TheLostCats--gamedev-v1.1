@@ -775,5 +775,25 @@
     "asset_id": "10d923dc-ec2d-488a-864a-071ac2b101b7",
     "label": "poster ads and billboards (gemini-nano-banana-2.1) (tools/spritecook/props_src/ads_a.png)",
     "sha12": "8276470cc549"
+  },
+  "props_street_b": {
+    "asset_id": "3988fa78-3636-49d0-a28e-3b669f495695",
+    "label": "street props: ice cream and stroopwafel carts, herring stand, paper rack, mailbox, bench (gemini-nano-banana-2.1) (tools/spritecook/props_src/street_b.png)",
+    "sha12": "9b44916e1274"
+  },
+  "props_street_c": {
+    "asset_id": "50eba54a-fd1a-40aa-b0a2-df090ff6c9b0",
+    "label": "street props: tulip box, bottle bank, food truck, flower stand, cash machine, planter tree (gemini-nano-banana-2.1) (tools/spritecook/props_src/street_c.png)",
+    "sha12": "8323e75aff71"
+  },
+  "props_terrace_b": {
+    "asset_id": "207bde84-873f-4a08-aaa2-c3e0fd9669de",
+    "label": "terrace sets: navy, cream and yellow parasols, high tables, hedges, easels (gemini-nano-banana-2.1) (tools/spritecook/props_src/terrace_b.png)",
+    "sha12": "4bbe348263f4"
+  },
+  "props_patrons_b": {
+    "asset_id": "6a401f7b-b0c7-492e-b4d7-fc392a7790bd",
+    "label": "terrace patrons on their own chairs (gemini-nano-banana-2.1) (tools/spritecook/props_src/patrons_b.png)",
+    "sha12": "bca9b9a69e30"
   }
 }
