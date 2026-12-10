@@ -636,7 +636,7 @@ func _test_studio_door() -> void:
 	router.transition_started.connect(func(p): target[0] = p, CONNECT_ONE_SHOT)
 	await _place_leader(door.global_position.x)
 	await _tap("interact")
-	_check(target[0] == "res://scenes/levels/abilities_test.tscn", "the studio door leads into the abilities level")
+	_check(target[0] == "res://scenes/levels/base.tscn", "the studio door leads into the band's base")
 	await _frames(60)
 	# The transition loads the level on top in --script mode; start fresh.
 	for n in root.get_children():

@@ -3,18 +3,22 @@ extends SceneTree
 ## scenes/levels/the_international.tscn, "The International": the band (all
 ## but Geoff) searches Hotel-Café International on the Warmoesstraat for him.
 ## Four rooms, each 24 tiles wide on a painting of the real bar and hotel
-## (assets/sprites/levels/international/, tools/spritecook/international.py):
-##   BAR       start at the bar. The spare key to the hotel stairs is on the
-##             barrel shelf: Nikki jumps onto the counter and plays a ramp of
-##             notes up to it. Door marked HOTEL (locked, the key).
+## (assets/sprites/levels/international/, tools/spritecook/international.py).
+## Chapter A (2026-12-10): Geoff is at the bar, without his flip-flop. The
+## others go up through the hotel to find it in the attic, bring it back to
+## him, and then all five leave by the front door.
+##   BAR       start at the bar, Geoff waiting by it (SleepingMember: wakes up
+##             when someone brings the flip-flop). The spare key to the hotel
+##             stairs is on the barrel shelf: Nikki jumps onto the counter and
+##             plays a ramp of notes up to it (up + K). Door marked HOTEL
+##             (locked, the key); the front door out (all five, FinaleExit).
 ##   STAIRS    up the steep stairs; the guests' luggage piles up on the landing
 ##             to the ceiling beam: The Germ's rage punch.
 ##   CORRIDOR  a camera watches the way to the lift: its alarm slams the fire
 ##             door, so Joep hacks it off through its wall plug by the door. The
-##             old cage lift's gate shuts in 0.6 s: The Germ's Drumbeat Master.
-##   ATTIC     Geoff, fast asleep on the bed (SleepingMember.from_start): Joep
-##             or Nikki jump up, or Jay pushes the suitcase over as a step.
-##             Awake, everybody out together (FinaleExit, flag geoff_found).
+##             old cage lift's button is up on a ledge: Jay throws a mate up.
+##   ATTIC     the flip-flop, on the bed: Joep or Nikki jump up, or Jay pushes
+##             the suitcase over as a step.
 ## Run: godot --headless --path . --script res://tools/scene_edits/2026_11_02_make_the_international.gd
 ## It overwrites the level: after that, edit it in the editor.
 
@@ -42,11 +46,11 @@ func _initialize() -> void:
 	_add(scene, tm, "Ground")
 	var rooms := _add(scene, Node2D.new(), "Rooms")
 	_bar(_room(rooms, backs, "Bar", 0, "bar", S.MOSAIC,
-		PackedVector3Array([95, 93, 22, 208, 93, 22, 20, 111, 15, 294, 122, 15, 460, 127, 15, 518, 100, 14])))
-	_stairs(_room(rooms, backs, "Stairs", STEP, "stairs", S.BOARDS, PackedVector3Array([287, 55, 26, 287, 97, 15])))
+		_lights([95, 93, 22, 208, 93, 22, 20, 111, 15, 294, 122, 15, 460, 127, 15, 518, 100, 14])))
+	_stairs(_room(rooms, backs, "Stairs", STEP, "stairs", S.BOARDS, _lights([287, 55, 26, 287, 97, 15])))
 	_corridor(_room(rooms, backs, "Corridor", STEP * 2, "corridor", S.CARPET,
-		PackedVector3Array([22, 143, 16, 298, 143, 16, 451, 145, 16])))
-	_attic(_room(rooms, backs, "Attic", STEP * 3, "attic", S.BOARDS, PackedVector3Array([160, 46, 22]), Rect2(22, 86, 60, 110)))
+		_lights([22, 143, 16, 298, 143, 16, 451, 145, 16])))
+	_attic(_room(rooms, backs, "Attic", STEP * 3, "attic", S.BOARDS, _lights([160, 46, 22]), Rect2(22, 86, 60, 110)))
 	scene.set("start_room", NodePath("Rooms/Bar"))
 	scene.set("start_spawn", NodePath("Rooms/Bar/Start"))
 	scene.set("party_only", false)          # the whole band searches (Geoff is up in the attic)
@@ -67,8 +71,19 @@ func _initialize() -> void:
 
 func _bar(room: Node2D) -> void:
 	var ox := 0
-	_marker(room, "Start", Vector2(ox + 372, GY))
-	_sign(room, ox + 226, 150, "CAFE INTERNATIONAL", "\"Geoff? Went up to the attic, mate.\"\nThe key's on the barrel shelf. Nikki:\nonto the bar, then notes up (up + L).")
+	_marker(room, "Start", Vector2(ox + 408, GY))
+	_sign(room, ox + 226, 150, "CAFE INTERNATIONAL", "Geoff lost his flip-flop upstairs. The\nHOTEL key's on the barrel shelf. Nikki:\nonto the bar, then notes up (up + K).")
+	var geoff := _node(room, "res://scripts/venue/sleeping_member.gd", "Geoff", Vector2(ox + 338, GY), Node2D)
+	geoff.set("from_start", true)
+	geoff.set("wake_item", &"flip_flop")
+	geoff.set("take_item", true)
+	geoff.set("idle_line", "My flip-flop... it's upstairs somewhere.")
+	geoff.set("wake_line", "My flip-flop! Legend. Right, to the storage!")
+	var exit := _node(room, "res://scripts/venue/finale_exit.gd", "Exit", Vector2(ox + 462, GY), Area2D)
+	exit.set("sleeper", NodePath("../Geoff"))
+	exit.set("target_scene", "res://scenes/world/world_map.tscn")
+	exit.set("target_spawn", &"InternationalDoor")
+	exit.set("set_flag", &"geoff_found")
 	_solid(room, ox, 1, 9, 12, 11, S.HIDDEN)      # the bar counter (painted)
 	_solid(room, ox, 13, 5, 17, 5, S.MAHOGANY)    # the barrel shelf
 	var key := _node(room, "res://scripts/props/item_pickup.gd", "HotelKey", Vector2(ox + 15 * T + 12, 5 * T), Area2D)
@@ -97,7 +112,7 @@ func _stairs(room: Node2D) -> void:
 func _corridor(room: Node2D) -> void:
 	var ox := STEP * 2
 	_door(room, "FromStairs", Vector2(ox + 60, GY), "../../Stairs/ToCorridor")
-	_sign(room, ox + 60, 150, "FIRST FLOOR", "Seen by the camera? The fire door\nslams. Joep: hack its wall plug (K).\nThe lift gate: The Germ's beat (L).")
+	_sign(room, ox + 60, 150, "FIRST FLOOR", "Seen by the camera? The fire door\nslams. Joep: hack its wall plug (K).\nLift button: Jay throws a mate up (K).")
 	var cam := _node(room, "res://scripts/props/security_camera.gd", "Camera", Vector2(ox + 164, 38), Node2D)
 	cam.set("view", Vector2(168, 260))
 	cam.set("facing", 1.0)
@@ -110,32 +125,25 @@ func _corridor(room: Node2D) -> void:
 	fire.set("solid", false)
 	var rat := _node(room, "res://scripts/enemies/rat.gd", "Rat", Vector2(ox + 10 * T, GY), CharacterBody2D)
 	rat.set("start_dir", -1.0)
-	var lever := _node(room, "res://scripts/props/switch_panel.gd", "LiftButton", Vector2(ox + 17 * T + 12, GY), Area2D)
+	_solid(room, ox, 17, 8, 19, 8, S.MAHOGANY)    # a ledge by the lift, 4 tiles up: Jay throws a mate up
+	var lever := _node(room, "res://scripts/props/switch_panel.gd", "LiftButton", Vector2(ox + 18 * T + 12, 8 * T), Area2D)
 	lever.set("targets", _paths(["../LiftGate"]))
 	_solid(room, ox, 20, 0, 20, 6, S.HIDDEN)      # the lift's frame (painted)
-	var gate := _node(room, "res://scripts/props/timed_gate.gd", "LiftGate", Vector2(ox + 20 * T + 12, GY), StaticBody2D)
+	var gate := _node(room, "res://scripts/props/gate.gd", "LiftGate", Vector2(ox + 20 * T + 12, GY), StaticBody2D)
 	gate.set("size", Vector2(24, 120))
-	gate.set("open_time", 0.6)
 	_door(room, "ToAttic", Vector2(ox + 22 * T, GY), "../../Attic/FromLift")
 
 
 func _attic(room: Node2D) -> void:
 	var ox := STEP * 3
 	_door(room, "FromLift", Vector2(ox + 60, GY), "../../Corridor/ToAttic")
-	_sign(room, ox + 110, 150, "TOP FLOOR", "Geoff! Get up on the bed to wake him\n(Jay: push the suitcase over as a step).\nThen all out together, Geoff too.")
+	_sign(room, ox + 110, 150, "TOP FLOOR", "Geoff's flip-flop is on the bed. Up you\ngo (Jay: push the suitcase over as a\nstep), then take it down to him.")
 	_solid(room, ox, 17, 9, 22, 11, S.HIDDEN)     # the bed (painted)
-	var sleeper := _node(room, "res://scripts/venue/sleeping_member.gd", "Geoff", Vector2(ox + 20 * T, 9 * T), Node2D)
-	sleeper.set("from_start", true)
-	sleeper.set("wake_item", &"")
-	sleeper.set("wake_line", "Closing time already? ...The van! Let's go.")
+	var ff := _node(room, "res://scripts/props/item_pickup.gd", "FlipFlop", Vector2(ox + 20 * T, 9 * T), Area2D)
+	ff.set("item", load("res://resources/items/flip_flop.tres"))
 	_node(room, "res://scripts/props/flight_case.gd", "Suitcase", Vector2(ox + 9 * T, GY), CharacterBody2D)
 	_node(room, "res://scripts/enemies/rat.gd", "Rat", Vector2(ox + 15 * T, GY), CharacterBody2D)
 	_node(room, "res://scripts/props/item_pickup.gd", "Pint", Vector2(ox + 11 * T, GY), Area2D)
-	var exit := _node(room, "res://scripts/venue/finale_exit.gd", "Exit", Vector2(ox + 13 * T + 12, GY), Area2D)
-	exit.set("sleeper", NodePath("../Geoff"))
-	exit.set("target_scene", "res://scenes/world/world_map.tscn")
-	exit.set("target_spawn", &"InternationalDoor")
-	exit.set("set_flag", &"geoff_found")
 
 
 # --- helpers ------------------------------------------------------------------
@@ -208,6 +216,14 @@ func _sign(room: Node, x: float, y: float, title: String, hint: String) -> void:
 	var s := _node(room, "res://scripts/venue/venue_sign.gd", "Sign", Vector2(x, y), Node2D)
 	s.set("title", title)
 	s.set("hint", hint)
+
+
+## (x, y, reach) triples, flat, as painted lamps for PaintedRoomArt.lights.
+func _lights(flat: Array) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for i in range(0, flat.size(), 3):
+		out.append(Vector3(flat[i], flat[i + 1], flat[i + 2]))
+	return out
 
 
 func _paths(list: Array) -> Array[NodePath]:

@@ -28,8 +28,10 @@ func _run() -> void:
 	var base = await _load("res://scenes/levels/base.tscn")
 	_check(base.band.members.size() == 5, "Geoff found: everyone hangs out at the base (%d)" % base.band.members.size())
 	var exit = base.find_child("BaseExit", true, false)
-	_check(exit.target_scene == "res://scenes/world/world_map.tscn" and exit.target_spawn == &"StorageGate",
-		"the base door leads back out to the storage gate")
+	var practice = base.find_child("PracticeDoor", true, false)
+	_check(exit.target_scene == "res://scenes/world/world_map.tscn" and exit.target_spawn == &"StudioDoor"
+		and practice.target_scene == "res://scenes/levels/abilities_test.tscn",
+		"the base is the studio: out to the studio door, or on into the practice hall")
 	_check(not base.find_child("PosterTour", true, false).visible and base.find_child("Couch", true, false).visible,
 		"base level 1: couch, fridge, instruments; upgrades hidden")
 

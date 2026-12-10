@@ -82,12 +82,15 @@ func _test_member_keys() -> void:
 		_check(m.get(k[1]), "%s -> %s" % [OS.get_keycode_string(k[0]), k[1]])
 		_key(k[0], false)
 		await _frames(6)
-	# L plays the instrument: Joep's shockwave costs stamina.
+	# L just gets the instrument out (no skill on it any more).
 	m.stamina.refill()
 	await _press(KEY_L)
 	_key(KEY_L, false)
 	await _frames(2)
-	_check(m.stamina.current_stamina < m.stamina.max_stamina, "L -> instrument skill")
+	_check(m.playing_instrument() and m.stamina.current_stamina == m.stamina.max_stamina, "L -> plays the instrument (free)")
+	await _press(KEY_L)
+	_key(KEY_L, false)
+	await _frames(2)
 
 
 func _test_band_keys() -> void:

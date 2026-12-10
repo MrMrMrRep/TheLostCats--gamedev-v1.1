@@ -7,8 +7,8 @@ extends CharacterBody2D
 ## fast fall and drop-through on one-way platforms (down + jump).
 ## Moves everyone has: walk, run (hold Shift: faster, costs stamina), crouch
 ## (hold down on the ground: half height, slow, fits under 1-tile gaps) and
-## wall-slide (push into a wall while falling: slow slide). Punch, the special
-## skill (B) and the instrument skill (L) live in the MemberAbility, which hooks
+## wall-slide (push into a wall while falling: slow slide). Punch, the one
+## special skill (K) and playing the instrument (L) live in the MemberAbility, which hooks
 ## in at fixed points: air jump, gravity, horizontal lock, full movement
 ## takeover, after-move and damage blocking. Only the active member reads player
 ## input; the Band steers inactive members through `ai_dir` / ai_jump() (gather,

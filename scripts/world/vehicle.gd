@@ -214,7 +214,6 @@ func _draw_riders(frame_at: Vector2) -> void:
 	var origin := Vector2(-VAN_FRAME.x / 2.0, -VAN_GROUND)
 	for i in mini(riders.size(), VAN_SEATS.size()):
 		var frames := riders[i]
-		print("DBG i ", i, " ", frames, " ", frames.has_animation(&"idle_breathing") if frames else null)
 		if frames == null or not frames.has_animation(&"idle_breathing"):
 			continue
 		var n := frames.get_frame_count(&"idle_breathing")

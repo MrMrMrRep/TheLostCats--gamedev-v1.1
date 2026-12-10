@@ -3,12 +3,10 @@ extends MemberAbility
 ## The Germ (drums).
 ## Special (B): the big punch with rage and fire. On the ground he charges
 ## forward through everything: rats are knocked out, wooden crates and cracked
-## floors in his way burst, and it ends in a shockwave that stuns rats around
-## him. In the air it's a slam straight down that does the same where he lands
-## (cracked floors!). People stop the charge. Costs stamina.
-## Instrument (L): Drumbeat Master. He starts a beat that stops time for
-## everything but the band (rats, cases, timed gates, moving platforms); L
-## again rewinds the last seconds, L once more plays on (TimeControl).
+## floors, glass and fragile walls in his way burst, and it ends in a
+## shockwave that stuns rats around him. In the air it's a slam straight down
+## that does the same where he lands (cracked floors!). People stop the
+## charge. Costs stamina.
 
 const DASH_SPEED := 460.0
 const DASH_TIME := 0.24
@@ -79,25 +77,6 @@ func custom_physics(delta: float) -> bool:
 	return false
 
 
-func instrument_cost() -> float:
-	return config.beat_cost if config else 0.0
-
-
-## L: start the beat, or step it on (stop -> rewind -> play). Stepping an
-## running beat is free.
-func play_instrument() -> bool:
-	var tc := TimeControl.of(member)
-	if tc.is_running():
-		_announce(tc.step())
-		return true
-	return super()
-
-
-func instrument() -> void:
-	var tc := TimeControl.of(member)
-	_announce(tc.step())
-
-
 func reset() -> void:
 	super()
 	dashing = false
@@ -105,12 +84,6 @@ func reset() -> void:
 	_dash_left = 0.0
 	_fire = 0.0
 	queue_redraw()
-
-
-func _announce(mode: int) -> void:
-	Audio.sfx(&"pound", 0.0)
-	var text: String = {TimeControl.Mode.STOP: "STOP", TimeControl.Mode.REWIND: "REWIND", TimeControl.Mode.PLAY: "PLAY"}[mode]
-	member.show_text(text, Color("ffd36b"))
 
 
 ## Hit what's right in front of the charge. True if a person stops him.
@@ -165,7 +138,3 @@ func _draw() -> void:
 
 func special_label() -> String:
 	return "RAGE"
-
-
-func instrument_label() -> String:
-	return "BEAT"
