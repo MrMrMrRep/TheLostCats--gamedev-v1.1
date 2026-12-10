@@ -26,7 +26,7 @@ Design decisions come from [`gdd-review.md`](gdd-review.md) (§2 fixes, §4 valu
 - **Camera:** deadzone, look-ahead, room bounds, zoom 1× (map) / 2× (rooms), tween on switch and door.
 - **Pace & juice:** two music loops with crossfade, dust, squash/stretch, hit-stop, screen shake, placeholder SFX.
 - **End-of-level screen:** Finished / Completed (NPCs talked to x/y).
-- **Pause menu** (resume, restart room, quit) and a simple title screen.
+- **Pause menu** (resume, restart room, restart level, quit) and a simple title screen.
 
 ### Not in v1 (later versions)
 Procedural map, day/night and police, money/fans/merch economy, studio and van upgrades, shops that sell, festival/stadium/harbor, Whiskey/Joint rage modes, traps (Joep), cable bridge (Nikki), Karl/Beth/Frank/Gwinny, hard mode, save system, final band sprites, controller rebinding.
@@ -160,7 +160,7 @@ Reworked after the first playtests; full reference in [`skills.md`](skills.md).
 - [x] **City detail + scale pass** (`docs/city-layout.md`): city drawn at the band sprites' pixel density, people-based scale for doors/windows/cars, pedestrians at band scale, real-size traffic (car-free centre, parked cars on the ring), houseboats, airport with hotels at the east end
 - [x] **Feel pass**: eased sticky camera (no bounce), walk 85 / bikes 150 / van 320 (190 in town, eased), locking brakes with skid marks, zoom in when slow, delayed zoom-out on the road; overpass + sign gantries you drive under; cow meadow west; foreground trees; lock, water life, construction site, round hotel
 - [x] **Temp sprites** for The Germ, Nikki and Geoff (old 64 px sheets in `assets/sprites/characters/_temp/`, 0.75 scale) until the real sheets come from the sprite session
-- [x] **Van radio** (R): dummy synth songs on 3 Dutch stations (German ones are ready for Germany), static between channels, station in the HUD
+- [x] **Van radio** (R): dummy synth songs on 3 Dutch stations (German ones are ready for Germany), static between channels, station in the HUD; the band's own recorded song "Drums Motif" (`audio/music/drums_motif.wav`) is on Kat FM, and it's the title screen's music
 - [x] **Controls review**: E uses the selected item when nothing is near, Esc/P pause with a controls screen, hint bars fixed (abilities are J/K, not A/B). `tests/test_controls.gd` (27 checks) presses the real keys
 
 Not in M8: day/night and police, studio interior and upgrades, shops that sell, fans/merch, procedural map, music (M10).
@@ -180,7 +180,7 @@ Blockout with grey tiles first, then dress with the amwoods tileset. One new ide
 - [ ] Zoom tween 1× ↔ 2× on world ↔ level transitions (doors fade; no zoom tween yet)
 - [x] Landing dust, jump puff, squash/stretch on jump/land, hit-stop on hits, screen shake on ground-pound/break/hurt (`scripts/fx/`)
 - [x] Placeholder SFX (`audio/sfx/`, made by `tools/make_audio.py`): jump, land, hit, death, pickup, coin, door, switch, bass, hack, lever, break, pound, punch, squeak, talk, sleep, gwinny
-- [x] Title screen + pause menu (resume / restart room / back to the map)
+- [x] Title screen + pause menu (resume / restart room / restart level / back to the map)
 
 ### M11 — Playtest, tune & balance
 - [ ] Run the full slice start → finish without errors in the console

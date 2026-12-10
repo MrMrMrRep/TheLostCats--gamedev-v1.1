@@ -7,7 +7,9 @@ extends Node
 ## tools/make_radio.py (audio/radio/radio_<channel>_<song>.wav): playing a file
 ## costs nothing per frame and never stutters (it used to be synthesised live,
 ## sample by sample). Changing channel crackles (static.wav).
-## Give a song a "stream" to play a real track instead.
+## Give a song a "file" (a recorded track, played on a loop) to play it instead,
+## with "seconds" for how long it stays on before the next song (default
+## SONG_SECONDS): "Drums Motif", the band's own song, is on Kat FM.
 
 signal tuned(text: String)
 
@@ -19,7 +21,8 @@ const CHANNELS := [
 	{"name": "Kat FM", "region": "NL", "songs": [
 		{"title": "Grachtengordel Groove", "bpm": 112, "root": 57, "prog": [0, 7, 9, 5], "minor": false, "lead": 0, "seed": 11},
 		{"title": "Nine Lives", "bpm": 128, "root": 52, "prog": [0, 5, 7, 5], "minor": true, "lead": 1, "seed": 23},
-		{"title": "Bikes in the Rain", "bpm": 96, "root": 60, "prog": [0, 9, 5, 7], "minor": false, "lead": 2, "seed": 5}]},
+		{"title": "Bikes in the Rain", "bpm": 96, "root": 60, "prog": [0, 9, 5, 7], "minor": false, "lead": 2, "seed": 5},
+		{"title": "The Lost Cats - Drums Motif", "file": "res://audio/music/drums_motif.wav", "seconds": 61.0}]},
 	{"name": "Polder Pop", "region": "NL", "songs": [
 		{"title": "Windmolen", "bpm": 120, "root": 55, "prog": [0, 5, 9, 7], "minor": false, "lead": 1, "seed": 31},
 		{"title": "Dijk Disco", "bpm": 124, "root": 53, "prog": [0, 0, 5, 7], "minor": false, "lead": 0, "seed": 47},
@@ -110,14 +113,12 @@ func _channels_here() -> Array:
 	return out
 
 
-## The song's looping stream: its own "stream", or the rendered loop.
+## The song's looping stream: its own "file", or the rendered loop.
 func _stream_for(ch: int, index: int) -> AudioStream:
 	var key := "%d_%d" % [ch, index]
 	if not _streams.has(key):
-		var s: AudioStream = CHANNELS[ch].songs[index].get("stream")
-		var path := DIR + "radio_%s.wav" % key
-		if s == null and ResourceLoader.exists(path):
-			s = load(path)
+		var path: String = CHANNELS[ch].songs[index].get("file", DIR + "radio_%s.wav" % key)
+		var s: AudioStream = load(path) if ResourceLoader.exists(path) else null
 		if s is AudioStreamWAV and s.loop_mode == AudioStreamWAV.LOOP_DISABLED:
 			s.loop_mode = AudioStreamWAV.LOOP_FORWARD
 			s.loop_begin = 0
@@ -147,5 +148,5 @@ func _process(delta: float) -> void:
 		if _static <= 0.0 and _player.stream:
 			_player.play()
 	_song_time += delta
-	if _song_time >= SONG_SECONDS:
+	if _song_time >= _song.get("seconds", SONG_SECONDS):
 		_start_song(song + 1, false)

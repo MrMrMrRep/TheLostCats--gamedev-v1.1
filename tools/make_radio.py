@@ -20,7 +20,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "audio/radio")
 MAJOR = [0, 2, 4, 7, 9]
 MINOR = [0, 3, 5, 7, 10]
-# (channel index, song index, bpm, root, prog, minor, lead, seed): keep in step with VanRadio.CHANNELS.
+# (channel index, song index, bpm, root, prog, minor, lead, seed): keep in step with VanRadio.CHANNELS
+# (songs there with a "file", a recorded track like "Drums Motif", are not rendered here).
 SONGS = [
     (0, 0, 112, 57, [0, 7, 9, 5], False, 0, 11), (0, 1, 128, 52, [0, 5, 7, 5], True, 1, 23), (0, 2, 96, 60, [0, 9, 5, 7], False, 2, 5),
     (1, 0, 120, 55, [0, 5, 9, 7], False, 1, 31), (1, 1, 124, 53, [0, 0, 5, 7], False, 0, 47), (1, 2, 88, 58, [0, 7, 5, 5], False, 2, 9),

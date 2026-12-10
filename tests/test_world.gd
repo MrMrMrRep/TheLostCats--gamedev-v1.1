@@ -6,7 +6,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 95
+const EXPECTED_CHECKS := 96
 const GY := 288.0
 const WALK_SPEED := 180.0                   # Joep, px/s
 const ACTIONS := ["move_left", "move_right", "jump", "interact"]
@@ -473,6 +473,12 @@ func _test_van() -> void:
 	var station: int = map.radio.channel
 	await _tap("use_item")
 	_check(map.radio.channel != station and map.radio.CHANNELS[map.radio.channel].region == "NL", "R: next Dutch station (%s)" % map.radio.now_playing())
+	map.radio.channel = 0
+	map.radio._start_song(3, false)
+	var rs = map.radio._player.stream
+	_check(map.radio.now_playing().contains("Drums Motif") and rs != null and rs.resource_path == "res://audio/music/drums_motif.wav"
+		and rs.loop_mode == AudioStreamWAV.LOOP_FORWARD and map.radio._player.playing,
+		"Kat FM plays the band's own song on a loop (%s)" % map.radio.now_playing())
 	Input.action_press("move_right")
 	await _frames(150)
 	var speed: float = van.velocity.x

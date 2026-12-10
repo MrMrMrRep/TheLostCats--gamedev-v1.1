@@ -26,7 +26,7 @@ var _picked := 0
 
 
 func _ready() -> void:
-	Audio.music(&"map_calm")
+	Audio.music(&"drums_motif")              # the band's own song (also on Kat FM in the van)
 	add_child(WorldSky.new())
 	var cam := Camera2D.new()                    # keeps the scene centred on wide screens
 	cam.position = ScreenFit.BASE / 2.0

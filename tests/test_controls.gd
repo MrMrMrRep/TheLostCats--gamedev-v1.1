@@ -6,7 +6,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 29
+const EXPECTED_CHECKS := 32
 # Every action the game reads, with the keys the controls screen promises.
 const BINDINGS := {
 	"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT], "move_up": [KEY_W, KEY_UP],
@@ -146,6 +146,32 @@ func _test_pause() -> void:
 	_check(paused, "P pauses too")
 	await _press(KEY_P)
 	_check(not paused, "P again: back to the game")
+	# The menu in a level: restart the room, restart the level.
+	await _press(KEY_ESCAPE)
+	_check(pause._actions == [&"resume", &"restart", &"restart_level", &"map", &"title"],
+		"in a level: Resume, Restart room, Restart level, Back to the map, Title screen (%s)" % [pause._actions])
+	await _press(KEY_ESCAPE)
+	var m = band.active
+	var start: Vector2 = level._checkpoints[level.room_of_member(m)].position
+	m.global_position = start + Vector2(150, -20)
+	await _frames(2)
+	await _press(KEY_ESCAPE)
+	pause.choose(pause._actions.find(&"restart"))
+	var n := 0
+	while (level.is_busy or paused) and n < 300:
+		await physics_frame
+		n += 1
+	await _frames(3)
+	_check(not pause.is_open and m.global_position.distance_to(start) < 60.0,
+		"Restart room: back at the room's checkpoint (%.0f px off)" % m.global_position.distance_to(start))
+	var router = root.get_node("SceneRouter")
+	var target := [""]
+	router.transition_started.connect(func(p): target[0] = p, CONNECT_ONE_SHOT)
+	await _press(KEY_ESCAPE)
+	pause.choose(pause._actions.find(&"restart_level"))
+	await _frames(2)
+	_check(not pause.is_open and target[0] == "res://scenes/levels/level_test.tscn",
+		"Restart level: the level starts again from its entrance (%s)" % target[0])
 
 
 # --- Helpers ---------------------------------------------------------------
