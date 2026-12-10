@@ -10,7 +10,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 64
+const EXPECTED_CHECKS := 66
 const GY := 288.0
 const STEP := 1200.0
 const T := 24.0
@@ -39,6 +39,7 @@ func _run() -> void:
 	await _test_gate()
 	await _test_storage()
 	await _test_off_to_the_gig()
+	await _test_lost_key()
 	if checks != EXPECTED_CHECKS:
 		print("  FAIL ran %d of %d checks (script error?)" % [checks, EXPECTED_CHECKS])
 		failures += 1
@@ -450,6 +451,23 @@ func _test_off_to_the_gig() -> void:
 	_check(not dock.get_node("VanDock").visible and dock.get_node("GarageSign").visible,
 		"the storage afterwards: the van's gone, the garage is coming")
 	again.queue_free()
+	await _frames(3)
+
+
+## Beth's key is lost with the level (restart level, or out and back in) but
+## her flag stays: she hands over the spare, or unit 13 could never be opened.
+func _test_lost_key() -> void:
+	game.set_flag(&"beth_key")              # she gave it on an earlier try
+	var lv = load("res://scenes/levels/storage.tscn").instantiate()
+	root.add_child(lv)
+	await _frames(8)
+	var joep = lv.band.member_by_id(&"joep")
+	var beth = lv.get_node("Rooms/BethRoom/Beth")
+	beth.interact(joep, lv)
+	_check(joep.inventory.has(&"storage_key"), "the key lost on a restart: Beth hands over the spare")
+	beth.interact(joep, lv)
+	_check(joep.inventory.count(&"storage_key") == 1, "but only one while somebody has it")
+	lv.queue_free()
 	await _frames(3)
 
 
