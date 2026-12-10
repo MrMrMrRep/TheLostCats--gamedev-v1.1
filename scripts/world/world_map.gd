@@ -47,6 +47,7 @@ var followers: Array[BandMember] = []
 var party: Array[BandMember] = []           # the members out on the map (Game.party, chosen at the base)
 var vehicle: Vehicle                        # the one the band is using, or null on foot
 var talking := false
+var cutscene := false                       # a story scene (WorldIntro) runs the band and the camera
 var zoom := 3.0
 var radio: VanRadio
 var day: WorldDayCycle                      # the clock, the night tint and lights
@@ -194,8 +195,20 @@ func _ready() -> void:
 	zoom = target_zoom_at(spawn.global_position.x)
 	_apply_zoom()
 	place_band(spawn.global_position.x, 1.0)
+	if Game.get_flag(&"board_van"):         # chapter B done: everyone's in the van, off to the gig
+		Game.set_flag(&"board_van", false)
+		for v in vehicles():
+			if v.kind == Vehicle.Kind.VAN:
+				place_band(v.global_position.x, -1.0)
+				board(v, true)
 	hud.set_member(leader, band.members.find(leader))
 	_update_vehicle_hint()
+	if Game.get_flag(&"intro_pending") and not Game.get_flag(&"intro_seen"):
+		var intro := WorldIntro.new()        # chapter A's opening scene
+		intro.name = "Intro"
+		intro.map = self
+		add_child(intro)
+		intro.play.call_deferred()
 	MapCapture.from_args(self)              # dev: -- --capture=3:11800,... (screenshots, then quit)
 
 
@@ -207,6 +220,9 @@ func _process(_delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	LiveConfig.poll()
+	if cutscene:
+		day.paused = true
+		return
 	day.paused = talking                    # time stands still during a conversation
 	_cooldown = maxf(_cooldown - delta, 0.0)
 	if talking:
@@ -237,6 +253,54 @@ func _physics_process(delta: float) -> void:
 	_update_zoom(delta)
 	_touch_buttons()
 	_update_interact()
+
+
+# --- Story scenes (WorldIntro) ----------------------------------------------
+
+## The camera looks at world x `x` (a cutscene steers it).
+func focus_on(x: float, instant := false) -> void:
+	_focus.global_position = Vector2(x, GROUND_Y)
+	if instant:
+		band.camera.follow(_focus, true)
+
+
+func apply_view() -> void:
+	_apply_zoom()
+
+
+func end_cutscene() -> void:
+	cutscene = false
+	leader.set_active(true)
+	for m in followers:
+		_fstate[m].v = 0.0
+	_idle_cam = 0.0
+	_cooldown = INTERACT_COOLDOWN
+
+
+var _cut_riders := {}                       # BandMember -> true: on a bike in a cutscene
+
+
+## Put `m` on a bike (or off it) for a cutscene.
+func ride_sprite(m: BandMember, on: bool) -> void:
+	if on:
+		BikeRiders.mount(m)
+		_cut_riders[m] = true
+	else:
+		if not _cut_riders.has(m):
+			return
+		BikeRiders.unmount(m)
+		_cut_riders.erase(m)
+	_bikes[m].visible = on and not JTCBike.has_bike_art(m)
+
+
+func riding_sprite(m: BandMember) -> bool:
+	return _cut_riders.has(m)
+
+
+func pedal(m: BandMember, speed: float, pedalling: bool) -> void:
+	JTCBike.ride(m, speed, veh_cfg.bikes_top_speed, pedalling)
+	m.sprite.flip_h = m.facing < 0.0
+	_bikes[m].facing = m.facing
 
 
 # --- Zoom ------------------------------------------------------------------
@@ -928,10 +992,24 @@ func enter_door(door: WorldDoor) -> void:
 	SceneRouter.go_to(door.target_scene, door.target_spawn)
 
 
-## The storage gate's keypad: no code yet, so Joep hacks it with his phone.
-## The gate opens on the frame his hack completes (hack_complete spawn event).
-func hack_gate(gate: StorageGate) -> void:
+## The storage gate's keypad (chapter B). It wants the code from Geordie, and
+## it's broken anyway: Joep hacks it (the HackPuzzle, two boards), and the gate
+## slides open.
+func use_keypad(gate: StorageGate) -> void:
 	if talking:
+		return
+	if not Game.get_flag(&"geoff_found"):
+		gate.say("ENTER CODE")
+		leader.show_text("No code... and Geoff first")
+		return
+	if not Game.get_flag(&"gate_code"):
+		gate.say("ENTER CODE")
+		leader.show_text("Geordie knows the code")
+		return
+	if leader.profile.id != &"joep":
+		gate.say("4025... ERROR")
+		var joep_here := party.any(func(m: BandMember) -> bool: return m.profile.id == &"joep")
+		leader.show_text("It's broken. Joep can hack it (Tab)" if joep_here else "It's broken. Bring Joep (party: the studio)")
 		return
 	talking = true
 	if _highlighted:
@@ -939,26 +1017,21 @@ func hack_gate(gate: StorageGate) -> void:
 		_highlighted = null
 	leader.velocity = Vector2.ZERO
 	leader.set_active(false)
-	var hacker := leader
-	for m in party:
-		if m.profile and m.profile.id == &"joep":
-			hacker = m
-	gate.say("Keypad: ENTER CODE", 1.0)
-	await get_tree().create_timer(1.1).timeout
-	hacker.facing = 1.0 if gate.global_position.x >= hacker.global_position.x else -1.0
-	hacker.sprite.flip_h = hacker.facing < 0.0
-	hacker.show_text("Code? Who needs a code")
-	var spawn: Dictionary = hacker.sprite_data.get_spawn("attack_special_a") if hacker.sprite_data else {}
-	if spawn.is_empty():
+	leader.facing = 1.0 if gate.global_position.x >= leader.global_position.x else -1.0
+	leader.sprite.flip_h = leader.facing < 0.0
+	leader.show_text("Broken? Hold my beer")
+	if leader.sprite_data and not leader.sprite_data.get_spawn("attack_special_a").is_empty():
+		leader.play_action(&"attack_special_a")
+	await get_tree().create_timer(0.8).timeout
+	var puzzle := HackPuzzle.open(self)
+	var ok: bool = await puzzle.finished
+	if ok:
+		gate.open()
+		gate.say("ACCESS GRANTED")
+		leader.show_text("We're in!")
 		await get_tree().create_timer(1.0).timeout
 	else:
-		hacker.play_action(&"attack_special_a")
-		var waited := 0.0
-		while hacker.sprite.animation == &"attack_special_a" and hacker.sprite.frame < spawn.frame and waited < 4.0:
-			waited += await _frame_time()
-	gate.open()
-	gate.say("ACCESS GRANTED")
-	await get_tree().create_timer(1.0).timeout
+		leader.show_text("Later...")
 	leader.set_active(true)
 	talking = false
 	_cooldown = INTERACT_COOLDOWN

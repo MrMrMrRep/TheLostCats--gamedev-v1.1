@@ -762,6 +762,19 @@ func _update_idle() -> void:
 	_play_raw(loop if _has_part(loop, "") else _fidget)
 
 
+## Light a cigarette now (a cutscene): smokes for a good while, then puts it out.
+func light_up() -> void:
+	if not (_has_part(&"idle_smoking", "") or _has_part(&"idle_smoking", "_in")):
+		return
+	_fidget = &"idle_smoking"
+	_fidget_time = -25.0                    # SNACK_LENGTH + 25 s
+	_idle_time = maxf(_idle_time, 1.0)
+	if _has_part(&"idle_smoking", "_in"):
+		_play_raw_once(&"idle_smoking_in")
+	else:
+		_play_raw(&"idle_smoking")
+
+
 ## Get the instrument out now and play it until moving (the band's jam on the map).
 func start_instrument() -> void:
 	if sprite.sprite_frames == null or not (_has_part(&"idle_instrument", "_in") or _has_part(&"idle_instrument", "_loop")):

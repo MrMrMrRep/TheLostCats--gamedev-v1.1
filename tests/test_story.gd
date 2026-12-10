@@ -1,0 +1,557 @@
+extends SceneTree
+## Headless checks for the story, chapters A and B (exits 1 on failure):
+## Joep's wiring puzzle (HackPuzzle: one solution per board, its rules, undo,
+## hints, both boards to open the lock); the intro film at the storage (and
+## skipping it); Geordie's gate code and the broken keypad (only Joep hacks
+## it); the storage level, every member's one skill on the way to unit 13,
+## Beth's key, the instruments one each into the van, Geordie's Monster; then
+## all together to Geordie and the band starts the map in the van (chapter C).
+## Run: godot --headless --path . --script res://tests/test_story.gd
+## Game classes stay untyped: naming them here would compile them before the
+## autoloads exist in --script mode.
+
+const EXPECTED_CHECKS := 57
+const GY := 288.0
+const STEP := 1200.0
+const T := 24.0
+const ACTIONS := ["move_left", "move_right", "move_up", "jump", "action_b", "instrument", "interact"]
+
+var failures := 0
+var checks := 0
+var game
+var router
+var story
+var map
+var level
+var band
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	game = root.get_node("Game")
+	router = root.get_node("SceneRouter")
+	story = load("res://scripts/story/story.gd")
+	await _test_puzzle()
+	await _test_intro()
+	await _test_gate()
+	await _test_storage()
+	await _test_off_to_the_gig()
+	if checks != EXPECTED_CHECKS:
+		print("  FAIL ran %d of %d checks (script error?)" % [checks, EXPECTED_CHECKS])
+		failures += 1
+	print("FAILURES: %d" % failures)
+	quit(1 if failures > 0 else 0)
+
+
+# --- Joep's hack: the wiring puzzle -----------------------------------------
+
+func _test_puzzle() -> void:
+	var hp = load("res://scripts/ui/hack_puzzle.gd")
+	var p = hp.open(root)
+	await _frames(2)
+	_check(paused, "the puzzle pauses the game")
+	var unique := true
+	for i in hp.LEVELS.size():
+		p.load_level(i)
+		unique = unique and p.count_solutions(3) == 1
+	_check(unique, "every board has exactly one solution")
+	p.load_level(0)
+	# Board 1: "21." / ".12" / "2.2"  (nodes 0:(0,0) 1:(1,0) 2:(1,1) 3:(2,1) 4:(0,2) 5:(2,2))
+	_check(not p.toggle(0, 2) and not p.toggle(0, 3), "no diagonal wires, only to the next node in line")
+	_check(p.toggle(0, 1) and p.wires_at(0) == 1 and p.toggle(0, 1) and p.wires_at(0) == 2
+		and p.toggle(0, 1) and p.wires_at(0) == 0, "a click adds a wire: none, one, two, none")
+	p.toggle(0, 1)
+	p.undo()
+	_check(p.wires_at(0) == 0, "undo")
+	p.redo()
+	_check(p.wires_at(0) == 1, "redo")
+	# Crossing: on board 2 find two wires that would cross.
+	p.load_level(1)
+	var pair := []
+	for e in p.edges.size():
+		for f in p.edges.size():
+			if pair.is_empty() and p._crosses(e, f):
+				pair = [e, f]
+	var refused := false
+	if not pair.is_empty():
+		var a = p.edges[pair[0]]
+		var b = p.edges[pair[1]]
+		p.toggle(a.x, a.y)
+		refused = not p.toggle(b.x, b.y)
+	_check(not pair.is_empty() and refused, "wires can't cross")
+	p.load_level(0)
+	var got := [null]
+	p.finished.connect(func(ok): got[0] = ok)
+	for i in 30:                            # hints, one wire at a time
+		if p.solved_at >= 0.0:
+			break
+		p.hint()
+	_check(p.is_solved() and p.level == 0, "hints wire up board 1: every number met, one circuit")
+	await _seconds(1.6)
+	_check(p.level == 1 and got[0] == null, "solved: on to board 2")
+	p.wires = p.solution()
+	p._check_solved()
+	await _seconds(1.6)
+	_check(got[0] == true and not paused, "board 2 solved: the lock opens, the game runs on")
+	p = hp.open(root)
+	got = [null]
+	p.finished.connect(func(ok): got[0] = ok)
+	await _frames(2)
+	p.give_up()
+	await _frames(2)
+	_check(got[0] == false and not paused, "Back gives up")
+
+
+# --- Chapter A: the intro at the storage ------------------------------------
+
+func _test_intro() -> void:
+	game.party.assign(game.MEMBERS)
+	game.set_flag(&"intro_pending")
+	router.pending_spawn = &"StorageGate"
+	map = await _load_map()
+	await _frames(3)
+	var intro = map.get_node_or_null("Intro")
+	var ids: Array = map.party.map(func(m): return m.profile.id)
+	_check(intro != null and map.cutscene and not ids.has(&"geoff") and ids.size() == 4,
+		"a new tour opens on the intro film: four of them (no Geoff)")
+	var jay = _member(&"jay")
+	var x0: float = jay.global_position.x
+	await _seconds(5.0)
+	_check(jay.global_position.x > x0 + 200.0 and map.riding_sprite(jay) and map.zoom < 2.0 and map.zoom > 1.5,
+		"Jay cycles in, the camera eases out from close up (zoom %.2f)" % map.zoom)
+	await _tap("interact")                  # skip
+	await _frames(10)
+	_check(map.dialogue.is_open, "skipped: straight to Geordie's mission")
+	await _finish_talk()
+	var gate = map.get_node("Places/Storage/StorageGate")
+	var bikes = null
+	var van = null
+	for v in map.vehicles():
+		if v.kind == 0:
+			bikes = v
+		else:
+			van = v
+	_check(game.get_flag(&"intro_seen") and game.get_flag(&"quest_geoff", "") == "searching" and not map.cutscene,
+		"after the film: go and get Geoff")
+	_check(absf(bikes.global_position.x - gate.global_position.x) < 100.0 and absf(van.global_position.x - gate.global_position.x) < 260.0
+		and map.get_node("Places/Storage/Geordie").visible, "the bikes by the gate, the van parked, Geordie there")
+	_check(map.hud._objective.text.contains("International"), "objective: %s" % map.hud._objective.text)
+
+
+# --- Chapter B: the code and the keypad -------------------------------------
+
+func _test_gate() -> void:
+	map.queue_free()
+	await _frames(2)
+	game.set_flag(&"geoff_found")           # back from The International
+	router.pending_spawn = &"StorageGate"
+	map = await _load_map()
+	_check(map.hud._objective.text.contains("Geordie"), "with Geoff: back to Geordie (%s)" % map.hud._objective.text)
+	var gate = map.get_node("Places/Storage/StorageGate")
+	await _place_leader(gate.global_position.x)
+	map.switch_leader(_member(&"jay"))
+	await _frames(25)
+	await _tap("interact")
+	await _frames(5)
+	_check(not gate.is_open() and not map.talking, "no code yet: the keypad stays shut")
+	var geordie = map.get_node("Places/Storage/Geordie")
+	await _place_leader(geordie.global_position.x)
+	await _tap("interact")
+	await _finish_talk()
+	_check(game.get_flag(&"gate_code") and map.hud._objective.text.contains("keypad"), "Geordie gives the code (%s)" % map.hud._objective.text)
+	await _place_leader(gate.global_position.x)
+	await _tap("interact")
+	await _frames(5)
+	_check(not gate.is_open() and not map.talking and _puzzle() == null, "the keypad's broken: only Joep can hack it")
+	map.switch_leader(_member(&"joep"))
+	await _place_leader(gate.global_position.x)
+	for i in 3:
+		await _tap("interact")
+		await _frames(2)
+		if map.talking:
+			break
+	await _seconds(1.2)
+	var p = _puzzle()
+	_check(p != null and map.talking, "Joep at the keypad: the wiring puzzle")
+	for i in 2:
+		p.wires = p.solution()
+		p._check_solved()
+		await _seconds(1.6)
+	await _seconds(1.5)
+	_check(gate.is_open() and not map.talking and not geordie.visible, "solved: ACCESS GRANTED, Geordie's in the yard")
+	var target := [""]
+	router.transition_started.connect(func(path): target[0] = path, CONNECT_ONE_SHOT)
+	await _tap("interact")
+	await _frames(3)
+	_check(target[0] == "res://scenes/levels/storage.tscn", "the open gate leads into the storage")
+	await _frames(60)
+	for n in root.get_children():
+		if n.name != "Game" and n.name != "SceneRouter" and n.name != "Audio" and n != map and n.get_class() != "CanvasLayer":
+			if n.scene_file_path != "":
+				n.queue_free()
+	router.is_transitioning = false
+	map.queue_free()
+	await _frames(5)
+
+
+# --- Chapter B: the storage level -------------------------------------------
+
+func _test_storage() -> void:
+	game.party.assign(game.MEMBERS)
+	level = load("res://scenes/levels/storage.tscn").instantiate()
+	root.add_child(level)
+	await _frames(8)
+	band = level.band
+	var rooms = level.get_node("Rooms")
+	var names: Array = rooms.get_children().map(func(r): return String(r.name))
+	_check(names == ["Dock", "Floor2", "BethRoom", "Unit"], "rooms: %s" % [names])
+	var doors_ok := true
+	for d in ["Dock/ToFloor2", "Floor2/FromLift", "Floor2/UnitDoor", "Floor2/ToBeth", "BethRoom/FromHatch", "Unit/FromCorridor"]:
+		var door = rooms.get_node(d)
+		doors_ok = doors_ok and door.get_node_or_null(door.target_door) != null
+	_check(doors_ok, "every door leads somewhere")
+	var dock = rooms.get_node("Dock")
+	_check(band.members.size() == 5 and level.members_in(dock).size() == 5, "all five in the yard, by the van")
+	for r in get_nodes_in_group(&"rat"):    # rats are timing, not gates
+		r.defeat()
+	var geordie = dock.get_node("Geordie")
+	geordie.interact(band.active, level)
+	_check(geordie._say_label.text.contains("unit 13"), "Geordie: the instruments are up in unit 13")
+
+	# The dock: Joep hacks the goods lift.
+	var lift = dock.get_node("ToFloor2")
+	var jay = await _use(&"jay", lift.global_position + Vector2(-24, 0), 1.0)
+	lift.interact(jay, level)
+	await _frames(2)
+	_check(lift.locked, "the lift is dead")
+	var joep = await _use(&"joep", lift.global_position + Vector2(-24, 0), 1.0)
+	await _tap("action_b")
+	await _frames(3)
+	_check(not lift.locked, "Joep hacks the lift (K)")
+	await _gather(lift.global_position)
+	lift.interact(band.active, level)
+	await _idle()
+	var floor2 = rooms.get_node("Floor2")
+	_check(level.members_in(floor2).size() == 5, "up to the second floor, all five")
+
+	# The caretaker: Geoff.
+	var care = floor2.get_node("Caretaker")
+	joep = await _use(&"joep", Vector2(STEP + 70, GY), 1.0)
+	Input.action_press("move_right")
+	await _frames(60)
+	Input.action_release("move_right")
+	_check(joep.global_position.x < care.global_position.x, "the caretaker won't let a band past")
+	var geoff = await _use(&"geoff", care.global_position + Vector2(-50, 0), 1.0)
+	geoff.stamina.refill()
+	await _tap("action_b")
+	_check(care.persuaded, "Geoff talks him round (K)")
+	var unit_door = floor2.get_node("UnitDoor")
+	joep = await _use(&"joep", unit_door.global_position, 1.0)
+	unit_door.interact(joep, level)
+	_check(unit_door.locked, "unit 13 is locked (Beth has the key)")
+
+	# The pallets: The Germ.
+	var pallets = floor2.get_node("Pallets")
+	var germ = await _use(&"germ", pallets.global_position + Vector2(-40, 0), 1.0)
+	germ.stamina.refill()
+	await _tap("action_b")
+	await _frames(30)
+	_check(pallets.is_broken and germ.global_position.x < STEP + 21 * T, "The Germ's rage punch through the pallets (and he stops before the hole)")
+
+	# The broken floor: Nikki's bridge.
+	var nikki = await _use(&"nikki", Vector2(STEP + 21 * T - 11, GY), 1.0)
+	nikki.stamina.refill()
+	await _bridge()
+	_check(get_nodes_in_group(&"note_bridge").size() == 1, "Nikki plays a bridge over the broken floor (K)")
+	geoff = await _use(&"geoff", Vector2(STEP + 20 * T, GY), 1.0)
+	Input.action_press("move_right")       # to the end of the notes, and a hop
+	await _walk_until(geoff, func(): return geoff.global_position.x > STEP + 28 * T - 24)
+	await _hold("jump", 10)
+	await _walk_until(geoff, func(): return geoff.global_position.x > STEP + 30 * T and geoff.is_on_floor())
+	Input.action_release("move_right")
+	_check(geoff.global_position.x > STEP + 29 * T and geoff.is_on_floor() and not geoff.is_dead,
+		"Geoff walks across it (x %.0f)" % geoff.global_position.x)
+	for id in [&"joep", &"jay", &"nikki", &"germ"]:   # the others follow him over
+		var m = band.member_by_id(id)
+		m.global_position = Vector2(STEP + 29.5 * T + [&"joep", &"jay", &"nikki", &"germ"].find(id) * 14, GY)
+		m.velocity = Vector2.ZERO
+	await _frames(40)
+
+	# Beth's hatch: Jay throws Joep up.
+	var hatch = floor2.get_node("ToBeth")
+	for id in [&"nikki", &"germ"]:          # out of Jay's way
+		band.member_by_id(id).global_position = Vector2(STEP + 30 * T + [&"nikki", &"germ"].find(id) * 14, GY)
+	geoff.global_position = Vector2(STEP + 31 * T, GY)
+	jay = await _use(&"jay", Vector2(STEP + 33 * T - 40, GY), 1.0)
+	joep = band.member_by_id(&"joep")
+	joep.global_position = Vector2(STEP + 33 * T - 22, GY)
+	joep.velocity = Vector2.ZERO
+	await _frames(4)
+	jay.stamina.refill()
+	for i in 3:                             # (a one-frame tap can fall between physics steps)
+		await _tap("action_b")
+		if joep.velocity.y < -50.0:
+			break
+	band.switch_to(band.members.find(joep), true)
+	await _frames(14)
+	Input.action_press("move_right")
+	await _frames(26)
+	Input.action_release("move_right")
+	await _frames(30)
+	_check(joep.global_position.y < 200.0 and joep.is_on_floor(), "Jay throws Joep up to the hatch ledge (y %.0f)" % joep.global_position.y)
+	joep.global_position.x = hatch.global_position.x
+	await _frames(3)
+	hatch.interact(joep, level)
+	await _idle()
+	var beth_room = rooms.get_node("BethRoom")
+	_check(level.room_of_member(joep) == beth_room, "through the hatch: Beth's hidden merch room")
+	var beth = beth_room.get_node("Beth")
+	await _frames(120)
+	_check(beth._count > 312 and beth._say_label.text.contains("..."), "Beth's counting t-shirts")
+	joep = await _use(&"joep", beth.global_position + Vector2(-24, 0), 1.0)
+	beth.interact(joep, level)
+	_check(joep.inventory.has(&"storage_key"), "Beth gives Joep the key to unit 13")
+	# Optional: the Monster up on the shelf.
+	joep = await _use(&"joep", Vector2(STEP * 2 + 15 * T, 240), 1.0)
+	await _frames(10)
+	Input.action_press("move_right")
+	Input.action_press("jump")
+	await _frames(24)
+	Input.action_release("jump")
+	await _frames(20)
+	Input.action_release("move_right")
+	await _frames(20)
+	_check(joep.inventory.has(&"monster_can"), "a Monster on Beth's shelf (for Geordie)")
+	var back = beth_room.get_node("FromHatch")
+	joep = await _use(&"joep", back.global_position, 1.0)
+	back.interact(joep, level)
+	await _idle()
+	_check(level.room_of_member(joep) == floor2, "back out of the hatch")
+
+	# Back over the hole (Nikki again, facing the other way), to unit 13.
+	nikki = await _use(&"nikki", Vector2(STEP + 29 * T + 11, GY), -1.0)
+	nikki.stamina.refill()
+	await _bridge()
+	geoff = await _use(&"geoff", Vector2(STEP + 30 * T, GY), -1.0)
+	Input.action_press("move_left")
+	await _walk_until(geoff, func(): return geoff.global_position.x < STEP + 22 * T + 24)
+	await _hold("jump", 10)
+	await _walk_until(geoff, func(): return geoff.global_position.x < STEP + 20 * T and geoff.is_on_floor())
+	Input.action_release("move_left")
+	_check(geoff.global_position.x < STEP + 21 * T and not geoff.is_dead, "and back across on a new bridge (x %.0f)" % geoff.global_position.x)
+	for id in [&"joep", &"jay", &"nikki", &"germ"]:
+		var m = band.member_by_id(id)
+		m.global_position = Vector2(STEP + 15 * T + [&"joep", &"jay", &"nikki", &"germ"].find(id) * 14, GY)
+		m.velocity = Vector2.ZERO
+	await _frames(40)
+	await _gather(unit_door.global_position)
+	unit_door.interact(band.member_by_id(&"joep"), level)
+	await _idle()
+	var unit = rooms.get_node("Unit")
+	_check(not unit_door.locked and level.members_in(unit).size() == 5, "Beth's key opens unit 13: all five in")
+
+	# One each.
+	var cases := {}
+	for c in unit.get_children():
+		if String(c.name).begins_with("Case_"):
+			cases[StringName(String(c.name).trim_prefix("Case_"))] = c
+	jay = await _use(&"jay", cases[&"joep"].global_position, 1.0)
+	await _frames(5)
+	_check(not jay.inventory.has(&"keys_case") and not cases[&"joep"].collected, "Jay can't take Joep's keyboard")
+	var all_have := true
+	for id in cases:
+		var m = await _use(id, cases[id].global_position, 1.0)
+		await _frames(4)
+		all_have = all_have and m.inventory.has(story.instrument_id(id))
+	_check(all_have and cases.size() == 5, "everyone takes their own instrument")
+
+	# Down to the van.
+	for d in ["Unit/FromCorridor", "Floor2/FromLift"]:
+		var door = rooms.get_node(d)
+		await _gather(door.global_position)
+		door.interact(band.active, level)
+		await _idle()
+	_check(level.members_in(dock).size() == 5, "back down in the yard with the instruments")
+	geordie.interact(band.member_by_id(&"germ"), level)
+	_check(geordie._say_label.text.contains("unit 13"), "Geordie: nothing in yet")
+	var van = dock.get_node("VanDock")
+	for id in cases:
+		var m = await _use(id, van.global_position + Vector2(van.doors_x + 8, 0), -1.0)
+		await _frames(4)
+	_check(story.loaded_count() == 5 and game.get_flag(&"loaded_nikki"), "the five instruments go into the back of the van")
+	_check(map_objective().contains("5/5"), "objective: %s" % map_objective())
+	band.member_by_id(&"jay").global_position = Vector2(500, 264)
+	await _frames(10)
+	var coins: int = game.coins
+	joep = await _use(&"joep", geordie.global_position + Vector2(-20, 0), 1.0)
+	geordie.interact(joep, level)
+	_check(game.coins == coins + 25 and not joep.inventory.has(&"monster_can"), "Geordie loves the Monster (+25)")
+	var target := [""]
+	router.transition_started.connect(func(path): target[0] = path, CONNECT_ONE_SHOT)
+	geordie.interact(joep, level)
+	await _frames(3)
+	_check(target[0] == "" and not game.get_flag(&"van_loaded"), "not without everyone")
+	await _gather(geordie.global_position)
+	geordie.interact(band.active, level)
+	await _seconds(1.8)
+	_check(game.get_flag(&"van_loaded") and game.get_flag(&"storage_unlocked") and game.get_flag(&"quest_cafe", "") == "active"
+		and target[0] == "res://scenes/world/world_map.tscn", "all together: Everybody in the van! (chapter B done)")
+	await _frames(60)
+	for n in root.get_children():
+		if n.name != "Game" and n.name != "SceneRouter" and n.name != "Audio" and n.scene_file_path != "":
+			n.queue_free()
+	router.is_transitioning = false
+	level.queue_free()
+	await _frames(5)
+
+
+func _test_off_to_the_gig() -> void:
+	# (The router already opened a map above, which took the flag: as if arriving again.)
+	game.set_flag(&"board_van")
+	router.pending_spawn = &"StorageGate"
+	map = await _load_map()
+	_check(map.vehicle != null and map.vehicle.kind == 1 and map.party.size() == 5,
+		"chapter C begins: all five in the van")
+	_check(map.hud._objective.text.contains("Café De Kat"), "objective: %s" % map.hud._objective.text)
+	map.queue_free()
+	await _frames(3)
+	var again = load("res://scenes/levels/storage.tscn").instantiate()
+	root.add_child(again)
+	await _frames(8)
+	var dock = again.get_node("Rooms/Dock")
+	_check(not dock.get_node("VanDock").visible and dock.get_node("GarageSign").visible,
+		"the storage afterwards: the van's gone, the garage is coming")
+	again.queue_free()
+	await _frames(3)
+
+
+func map_objective() -> String:
+	return story.objective()
+
+
+# --- Helpers ---------------------------------------------------------------
+
+func _load_map():
+	var m = load("res://scenes/world/world_map.tscn").instantiate()
+	root.add_child(m)
+	await _frames(5)
+	return m
+
+
+func _member(id: StringName):
+	for m in map.party:
+		if m.profile.id == id:
+			return m
+	return null
+
+
+func _puzzle():
+	for n in map.get_children():
+		if n.get_script() and n.get_script().get_global_name() == &"HackPuzzle":
+			return n
+	return null
+
+
+func _place_leader(x: float) -> void:
+	for a in ACTIONS:
+		Input.action_release(a)
+	map.place_band(x, 1.0)
+	await _frames(25)
+
+
+func _finish_talk() -> void:
+	var n := 0
+	while map.dialogue.is_open and n < 30:
+		await _tap("interact")
+		await _frames(2)
+		n += 1
+	await _frames(25)
+
+
+## Switch to member `id`, put them at `pos` facing `facing`.
+func _use(id: StringName, pos: Vector2, facing: float):
+	for a in ACTIONS:
+		Input.action_release(a)
+	await _idle()
+	var m = band.member_by_id(id)
+	band.switch_to(band.members.find(m), true)
+	m.global_position = pos
+	m.velocity = Vector2.ZERO
+	m.facing = facing
+	await _frames(3)
+	return m
+
+
+## Everyone in the active member's room stands at `pos` (a door).
+func _gather(pos: Vector2) -> void:
+	for a in ACTIONS:
+		Input.action_release(a)
+	await _idle()
+	var room = level.room_of_member(band.active)
+	var i := 0
+	for m in band.members:
+		if level.room_of_member(m) == room:
+			m.global_position = pos + Vector2(-20 + i * 10, -4)
+			m.velocity = Vector2.ZERO
+			i += 1
+	await _frames(10)
+
+
+func _idle() -> void:
+	var n := 0
+	while (level.is_busy or paused) and n < 600:
+		await physics_frame
+		n += 1
+	await _frames(3)
+
+
+func _tap(action: String) -> void:
+	Input.action_press(action)
+	await physics_frame
+	Input.action_release(action)
+	await physics_frame
+
+
+func _hold(action: String, n: int) -> void:
+	Input.action_press(action)
+	await _frames(n)
+	Input.action_release(action)
+
+
+## Nikki's K (a one-frame tap can fall between two physics steps: try again).
+func _bridge() -> void:
+	var before := get_nodes_in_group(&"note_bridge").size()
+	for i in 3:
+		await _tap("action_b")
+		await physics_frame
+		if get_nodes_in_group(&"note_bridge").size() > before:
+			return
+
+
+## Keep walking (the direction already held) until `done` or 4 s.
+func _walk_until(m, done: Callable) -> void:
+	for i in 240:
+		if done.call() or m.is_dead:
+			break
+		await physics_frame
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+
+func _seconds(s: float) -> void:
+	var t := Time.get_ticks_msec() + s * 1000.0
+	while Time.get_ticks_msec() < t:
+		await process_frame
+
+
+func _check(ok: bool, label: String) -> void:
+	checks += 1
+	print(("  ok   " if ok else "  FAIL ") + label)
+	if not ok:
+		failures += 1

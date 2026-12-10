@@ -154,22 +154,7 @@ func set_radio(text: String) -> void:
 
 ## The tour-day-1 quest, as one line.
 static func objective_text() -> String:
-	if Game.get_flag(&"quest_geoff", "") != "done":
-		if Game.get_flag(&"geoff_found"):
-			return "Load the van: all five to Geordie at the storage"
-		if Game.get_flag(&"quest_geoff", "") == "searching":
-			return "Find Geoff at Hotel-Café International (by the red lights)"
-		return "Talk to Geordie at the storage (far east)"
-	match Game.get_flag(&"quest_cafe", ""):
-		"":
-			return "Talk to Geordie at the storage (far east)"
-		"active":
-			if Game.get_flag(&"cafe_finished"):
-				return "Back to Geordie at the storage"
-			return "Get to Café De Kat (in the centre, east of the studio)"
-		"done":
-			return "Tour day 1 complete!"
-	return ""
+	return Story.objective()
 
 
 ## Panels hug their text; the right-hand ones stay pinned to the right edge
