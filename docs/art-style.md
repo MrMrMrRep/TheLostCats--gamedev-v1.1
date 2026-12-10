@@ -154,3 +154,17 @@ Benchmark: a bright pixel street (clear azure sky, white clouds, hazy high-rises
 | Zoom | the pause menu (Zoom in / out), `+` / `-` | `Game.view_zoom`: 55%, 70%, 85%, 100%, 115%, 130%, 145% on top of the camera's own, on the map and in the levels. Zoomed out the map's view tilts: the far layers rise (`WorldParallax.tilt`, up to `WorldMap.TILT_LIFT`), so we look over the roofs and further away, and more water shows |
 | Sky changes | `WorldSky._Gradient` | When the sky's palette colours change (dawn, dusk) the new sky blends in over 2.5 s instead of jumping |
 
+## Refinement pass (2026-12-10)
+
+- **People** are SpriteCook sprites now (walkers and cyclists, `PeopleKit`),
+  drawn 1 texel = 1 art px like the facades, feet snapped to the art px grid.
+- **Depth**: the row behind is darker (`CanalRow.BACK_TINT`) and slides a
+  little with the camera; the hazy strip behind it turns blue with distance;
+  the near layer (factor 1.35) may use 1 texel = 1 world px (the big tree):
+  it is closer to the camera.
+- **UI** uses the world palette (`UiStyle`): navy panels (T0), teal edges (T2),
+  gold accents (O2), cream paper for bubbles and key caps (W4), whole-pixel
+  borders and 2 px corners.
+- Colours drawn in code stay palette colours: a `darkened()` green can snap to
+  a grey through the palette filter (the old west bank did).
+

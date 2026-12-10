@@ -245,7 +245,7 @@ func _test_storage() -> void:
 		r.defeat()
 	var geordie = dock.get_node("Geordie")
 	geordie.interact(band.active, level)
-	_check(geordie._say_label.text.contains("unit 13"), "Geordie: the instruments are up in unit 13")
+	_check(geordie.said.contains("unit 13"), "Geordie: the instruments are up in unit 13")
 
 	# The dock: Joep hacks the goods lift.
 	var lift = dock.get_node("ToFloor2")
@@ -336,7 +336,7 @@ func _test_storage() -> void:
 	_check(level.room_of_member(joep) == beth_room, "through the hatch: Beth's hidden merch room")
 	var beth = beth_room.get_node("Beth")
 	await _frames(120)
-	_check(beth._count > 312 and beth._say_label.text.contains("..."), "Beth's counting t-shirts")
+	_check(beth._count > 312 and beth.said.contains("..."), "Beth's counting t-shirts")
 	joep = await _use(&"joep", beth.global_position + Vector2(-24, 0), 1.0)
 	beth.interact(joep, level)
 	_check(joep.inventory.has(&"storage_key"), "Beth gives Joep the key to unit 13")
@@ -402,7 +402,7 @@ func _test_storage() -> void:
 		await _idle()
 	_check(level.members_in(dock).size() == 5, "back down in the yard with the instruments")
 	geordie.interact(band.member_by_id(&"germ"), level)
-	_check(geordie._say_label.text.contains("unit 13"), "Geordie: nothing in yet")
+	_check(geordie.said.contains("unit 13"), "Geordie: nothing in yet")
 	var van = dock.get_node("VanDock")
 	for id in cases:
 		var m = await _use(id, van.global_position + Vector2(van.doors_x + 8, 0), -1.0)

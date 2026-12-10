@@ -350,7 +350,7 @@ func _vehicle(pos: Vector2, dir: float, s: float, kind: int, col: Color, alpha: 
 			_bus(alpha, phase)
 		_:
 			CarArt.shadow(_ci, 40, alpha)
-			_bike(Color(col, alpha), alpha, phase)
+			_bike(alpha, seed)
 
 
 # --- Vehicles in art px, facing right, wheels on y 0 -------------------------
@@ -428,25 +428,10 @@ func _bus(alpha: float, phase: float) -> void:
 	CarArt.wheel(_ci, 110, 12, alpha, phase)
 
 
-func _bike(c: Color, alpha: float, phase: float) -> void:
-	var o := Color(PixelArt.OUTLINE, alpha)
-	var frame := Color(c.darkened(0.2), alpha)
-	_ci.draw_arc(Vector2(-15, -10), 10, 0, TAU, 16, o, 2.0)
-	_ci.draw_arc(Vector2(17, -10), 10, 0, TAU, 16, o, 2.0)
-	_ci.draw_line(Vector2(-15, -10), Vector2(-2, -24), frame, 2.0)
-	_ci.draw_line(Vector2(-2, -24), Vector2(17, -10), frame, 2.0)
-	_ci.draw_line(Vector2(-2, -24), Vector2(0, -10), frame, 2.0)
-	_ci.draw_line(Vector2(0, -10), Vector2(-15, -10), frame, 2.0)
-	_ci.draw_line(Vector2(12, -30), Vector2(17, -10), frame, 2.0)
-	# rider (same build as a pedestrian, sitting)
-	var leg := sin(phase * 0.25) * 5.0
-	var skin := Color(WorldPalette.W3, alpha)
-	var shirt := Color(c, alpha)
-	_ci.draw_line(Vector2(-2, -28), Vector2(leg, -12), Color(WorldPalette.T0, alpha), 4.0)
-	_ci.draw_line(Vector2(-2, -28), Vector2(-leg, -12), Color(WorldPalette.R0, alpha), 4.0)
-	_ci.draw_rect(Rect2(-6, -50, 12, 22), o)
-	_ci.draw_rect(Rect2(-5, -49, 10, 20), shirt)
-	_ci.draw_line(Vector2(2, -46), Vector2(12, -32), shirt.darkened(0.15), 3.0)       # arm to the bars
-	_ci.draw_rect(Rect2(-5, -60, 10, 10), o)
-	_ci.draw_rect(Rect2(-4, -59, 8, 8), skin)
-	_ci.draw_rect(Rect2(-5, -61, 10, 4), Color(WorldPalette.W0, alpha))
+## A PeopleKit rider (eight of them, by the bike's seed), facing right,
+## wheels on y 0, ~64 art px high.
+func _bike(alpha: float, seed: int) -> void:
+	var names: Array = PeopleKit.CYCLISTS.keys()
+	var tex: Texture2D = PeopleKit.CYCLISTS[names[absi(seed) % names.size()]]
+	var size := tex.get_size()
+	_ci.draw_texture(tex, Vector2(-roundf(size.x / 2.0), -size.y), Color(1, 1, 1, alpha))

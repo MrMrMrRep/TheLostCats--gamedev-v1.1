@@ -257,6 +257,10 @@ func _draw_kit_street(a: float, b: float) -> void:
 		var road := Vector2(maxf(r.x, a), minf(r.y, b))
 		if road.y > road.x:
 			_kit_asphalt(road.x * 2.0, (road.y - road.x) * 2.0)
+			if r.x > kit_span.x and r.x >= a:   # cobbles meet asphalt: a stone threshold, not a cut
+				_kit_threshold(r.x * 2.0, 1.0)
+			if r.y < kit_span.y and r.y <= b:
+				_kit_threshold(r.y * 2.0, -1.0)
 	draw_rect(Rect2(x0, KIT_SETTS_Y, w, 1), WorldPalette.R1)            # gutter
 	for m: Array in _road_mouths():           # side streets run across the pavement into the street
 		if m[1] > a and m[0] < b:
@@ -314,6 +318,21 @@ func _kit_road_mouth(m0: float, m1: float, piece: StringName, road: Vector3i) ->
 				fposmod(r.position.y - KIT_SETTS_Y, KIT_SETTS.get_height()), r.size.x, 1.0))
 		draw_rect(Rect2(r.position.x - 1.0, r.position.y, 1.0, 1.0), WorldPalette.R3)   # kerb stones
 		draw_rect(Rect2(r.end.x, r.position.y, 1.0, 1.0), WorldPalette.R3)
+
+
+## Where the cobbles end and the asphalt begins (art px x, `into` = the side
+## the asphalt is on): a band of light kerb stones across the road, its joints
+## staggered, a dark seam on the asphalt side.
+func _kit_threshold(x: float, into: float) -> void:
+	var p := WorldPalette
+	var x0 := x if into > 0.0 else x - 5.0
+	var h := float(KIT_COPING - KIT_SETTS_Y)
+	draw_rect(Rect2(x0, KIT_SETTS_Y, 5, h), p.R3)
+	draw_rect(Rect2(x0, KIT_SETTS_Y, 5, 1), p.W4)
+	for y in range(KIT_SETTS_Y + 4, KIT_COPING, 4):
+		var off := 0.0 if (y / 4) % 2 == 0 else 2.0
+		draw_rect(Rect2(x0 + off, y, 3, 1), p.R2)
+	draw_rect(Rect2(x0 + (5.0 if into > 0.0 else -1.0), KIT_SETTS_Y, 1, h), p.R1)
 
 
 ## Asphalt instead of cobbles (art px): the ring road in front of the flats,

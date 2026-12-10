@@ -795,5 +795,60 @@
     "asset_id": "6a401f7b-b0c7-492e-b4d7-fc392a7790bd",
     "label": "terrace patrons on their own chairs (gemini-nano-banana-2.1) (tools/spritecook/props_src/patrons_b.png)",
     "sha12": "bca9b9a69e30"
+  },
+  "people_walk_beard": {
+    "asset_id": "9f3cffd3-2339-4611-ae0c-318cd0aee993",
+    "label": "passer-by walk: bearded man, coffee (base 2bc265d3, platformer walk) (tools/spritecook/people_src/walk_beard.png)",
+    "sha12": "b1f844eefc7f"
+  },
+  "people_walk_coat_bag": {
+    "asset_id": "c914310d-6736-42de-82e9-cfcdf25e0c90",
+    "label": "passer-by walk: woman, purple coat, shopping bag (base 4ef5119e, platformer walk) (tools/spritecook/people_src/walk_coat_bag.png)",
+    "sha12": "049f3dfed428"
+  },
+  "people_walk_old": {
+    "asset_id": "cd0a836d-8cd3-43f5-bf08-63a57316743c",
+    "label": "passer-by walk: old man with a cane (base 3f342c6a, platformer walk) (tools/spritecook/people_src/walk_old.png)",
+    "sha12": "6b81f280ad4f"
+  },
+  "people_walk_rain": {
+    "asset_id": "06a1b313-3e93-4ab9-8f3b-a3122e0cb61a",
+    "label": "passer-by walk: yellow raincoat, tulips (base 519fde29, platformer walk) (tools/spritecook/people_src/walk_rain.png)",
+    "sha12": "c9a5cfc030e0"
+  },
+  "people_walk_suit": {
+    "asset_id": "ffd972b5-58e4-40a4-acfb-79c4ae848339",
+    "label": "passer-by walk: businessman, briefcase (base 9e6e9324, platformer walk) (tools/spritecook/people_src/walk_suit.png)",
+    "sha12": "977d27d78de9"
+  },
+  "people_walk_teen": {
+    "asset_id": "f8bd842c-b844-404a-821d-474a2094e701",
+    "label": "passer-by walk: teen, phone, headphones (base 1cf2e72d, platformer walk) (tools/spritecook/people_src/walk_teen.png)",
+    "sha12": "bf37ffa294f9"
+  },
+  "people_walk_tote": {
+    "asset_id": "20b4a03e-df6a-4319-9ac3-4ef06fd6d61e",
+    "label": "passer-by walk: woman, camel coat, tote (base 7bea95c1, platformer walk) (tools/spritecook/people_src/walk_tote.png)",
+    "sha12": "7db4b29c407d"
+  },
+  "people_walk_tourist": {
+    "asset_id": "6403f011-bf40-4b00-a8d7-d17aec404ef2",
+    "label": "passer-by walk: tourist, backpack, camera (base a40e8856, platformer walk) (tools/spritecook/people_src/walk_tourist.png)",
+    "sha12": "5a7802dce2ed"
+  },
+  "people_cyclists_a": {
+    "asset_id": "9c43f640-3b5e-4d3c-a6a9-38eabcb24e81",
+    "label": "four cyclists riding right (gemini-nano-banana-2.1) (tools/spritecook/people_src/cyclists_a.png)",
+    "sha12": "9b4c627ee066"
+  },
+  "people_cyclists_b": {
+    "asset_id": "f1e48c49-5c63-4433-80b0-e71f1c4c3596",
+    "label": "four cyclists riding right, second take (gemini-nano-banana-2.1) (tools/spritecook/people_src/cyclists_b.png)",
+    "sha12": "54d4d8a36c48"
+  },
+  "scenery_big_tree": {
+    "asset_id": "79425431-c26f-4a85-9c9f-572b8661616c",
+    "label": "big old lime tree, the near tree by the west road (gemini-nano-banana-2.1) (tools/spritecook/props_src/big_tree.png)",
+    "sha12": "4851995aed82"
   }
 }

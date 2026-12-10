@@ -111,6 +111,9 @@ func _plan() -> void:
 			x += rng.randf_range(520, 820)  # a mill now and then, not a row of them
 
 
+var _clock := [0.0]
+
+
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
@@ -123,7 +126,8 @@ func _process(delta: float) -> void:
 				c[0] = _x0()
 			elif c[0] < _x0():
 				c[0] = _local(map_width) + 320.0
-		queue_redraw()                      # rotors / sails / cars move
+		if ViewWindow.due(_clock, delta, 30.0) or ViewWindow.stale(self, _win):
+			queue_redraw()                  # rotors / sails / cars move
 	elif ViewWindow.stale(self, _win):      # the rest is still: redraw when the camera nears the drawn range's edge
 		queue_redraw()
 
@@ -225,21 +229,43 @@ func _far_city(rng: RandomNumberGenerator, a: float, b: float, base: float) -> v
 	var line := WorldPalette.T4
 	# Farther row: tall, sparse towers.
 	var x := a + rng.randf_range(0, 20)
+	var lit := WorldPalette.T7
 	while x < b:
-		var w := rng.randf_range(14, 26)
-		var h := rng.randf_range(64, 118)
-		draw_rect(Rect2(x, base - h, w, h + 60), far)
-		if rng.randf() < 0.5:                   # setback crown
-			draw_rect(Rect2(x + 3, base - h - 6, w - 6, 6), far)
-		if rng.randf() < 0.4:                   # antenna
-			draw_rect(Rect2(x + w * 0.5, base - h - 16, 1, 12), far)
-		var y := base - h + 6
-		while y < base:                         # floor bands, barely there
-			draw_rect(Rect2(x + 2, y, w - 4, 1), mid)
+		var w := floorf(rng.randf_range(14, 26))
+		var h := floorf(rng.randf_range(64, 118))
+		var top := base - h
+		var style := rng.randi_range(0, 3)
+		draw_rect(Rect2(x, top, w, h + 60), far)
+		# light from the top left: a bright edge on the left, the right side in shade
+		draw_rect(Rect2(x, top, 1, h + 60), lit)
+		draw_rect(Rect2(x + w - 3, top, 3, h + 60), mid)
+		match style:                            # the crown
+			0:                                  # setback with a plant room
+				draw_rect(Rect2(x + 3, top - 6, w - 6, 6), far)
+				draw_rect(Rect2(x + w - 6, top - 6, 3, 6), mid)
+				draw_rect(Rect2(x + 5, top - 9, w - 10, 3), mid)
+			1:                                  # slanted glass top
+				for k in int(w):
+					var dy := floorf(k * 10.0 / w)
+					draw_rect(Rect2(x + k, top - 10 + dy, 1, 10 - dy), lit if k < 2 else (mid if k > w - 4 else far))
+			2:                                  # a spire on a narrow crown
+				draw_rect(Rect2(x + 4, top - 5, w - 8, 5), far)
+				draw_rect(Rect2(x + floorf(w / 2.0), top - 22, 1, 17), mid)
+			_:                                  # flat roof, a mast
+				draw_rect(Rect2(x, top, w, 1), lit)
+				draw_rect(Rect2(x + floorf(w * 0.3), top - 14, 1, 14), mid)
+		# glass curtain wall: mullions and floor lines, barely there
+		var mx := x + 3
+		while mx < x + w - 4:
+			draw_rect(Rect2(mx, top + 4, 1, h + 56), mid)
+			mx += 4
+		var y := top + 6
+		while y < base:
+			draw_rect(Rect2(x + 1, y, w - 4, 1), mid)
 			if _glow:
 				_glow.add_window(Rect2(floorf(x + 3 + NightGlow.spot_hash(x, y) * (w - 7)), y - 2, 2, 1),
 					NightGlow.window_threshold(x, y, false), Color(FAR_WINDOW, 0.4))
-			y += 6
+			y += 6 if style % 2 == 0 else 8
 		x += w + rng.randf_range(8, 40)
 	# Nearer row: blocks, chimneys, cranes, a gas holder, rooftop clutter.
 	x = a + rng.randf_range(0, 30)
@@ -522,6 +548,10 @@ const V3_SPRITES := ["farm", "mill", "cow0", "cow1", "sheep", "poplar0", "poplar
 	"tree0", "tree1", "tree2", "treeh0", "treeh1", "treeh2", "bigtree", "willow", "fields", "jet", "jet_air"]
 
 
+const BIG_TREE := preload("res://assets/sprites/world/scenery/big_tree.png")
+const BIG_TREE_SHADE := Color(0.9, 0.93, 0.9)   # the near tree a touch in its own shade
+
+
 static func v3_sprite(name: String) -> V3Art:
 	return V3Cache.art("scenery_%s_t2" % name, func() -> V3Art: return V3Painter.scenery(name))
 
@@ -587,6 +617,17 @@ func _v3_far() -> void:
 		x += w + r.randf_range(4, 30)
 	for sp in spans:
 		draw_rect(Rect2(sp.x * 2.0, horizon * 2.0 - 1, (sp.y - sp.x) * 2.0, 1), WorldPalette.T4)
+	draw_set_transform(Vector2.ZERO)
+	# Where the fields meet the town, a stand of trees (not a cut edge).
+	for edge: float in [_local(town.x + FIELDS_INTO_TOWN), _local(town.y)]:
+		if edge <= x0 or edge >= x1 or not ViewWindow.overlaps(_win, edge - 60.0, 120.0):
+			continue
+		var er := RandomNumberGenerator.new()
+		er.seed = int(edge)
+		for k in 7:
+			var tx := edge + (k - 3) * 9.0 + er.randf_range(-3, 3)
+			v3_sprite("treeh%d" % er.randi_range(0, 2)).draw(self, Vector2(roundf(tx), horizon + 40.0 + er.randi_range(-1, 2)))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(0.5, 0.5))
 	# Turbines: tapered masts, a nacelle, three turning blades.
 	var t := Time.get_ticks_msec() / 1000.0
 	for tx: float in _turbines:
@@ -685,10 +726,15 @@ func _v3_foreground(rng: RandomNumberGenerator) -> void:
 		return
 	var x := _local(foreground.x)
 	var end := _local(foreground.y)
-	var tree := v3_sprite("bigtree")
+	# A big old lime tree right in front of the camera (SpriteCook, one world px
+	# a pixel: it's close), in shade, standing in the ditch bank below the road.
+	var size := BIG_TREE.get_size()
 	while x < end:
 		rng.randf_range(80, 120)
-		rng.randf_range(-8, 8)
+		var flip := rng.randf_range(-8, 8) < 0.0
 		if ViewWindow.overlaps(_win, x - 200.0, 400.0):
-			tree.draw(self, Vector2(x, STREET_Y + 150.0), 1.0)
+			var r := Rect2(Vector2(x - roundf(size.x / 2.0), STREET_Y + 150.0 - size.y), size)
+			if flip:
+				r = Rect2(r.position + Vector2(size.x, 0), Vector2(-size.x, size.y))
+			draw_texture_rect(BIG_TREE, r, false, BIG_TREE_SHADE)
 		x += rng.randf_range(700, 1300)

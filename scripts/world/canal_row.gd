@@ -249,8 +249,9 @@ static func draw_back(ci: CanvasItem, row: Array) -> void:
 
 
 ## Lit windows of the row behind, only where they show over the row in
-## front (`front`): never a glow over a front facade.
-static func add_back_glow(glow: NightGlow, back: Array, front: Array) -> void:
+## front (`front`, `slack` art px to either side as well): never a glow over
+## a front facade.
+static func add_back_glow(glow: NightGlow, back: Array, front: Array, slack := 0) -> void:
 	if glow == null:
 		return
 	for it: Array in back:
@@ -259,7 +260,7 @@ static func add_back_glow(glow: NightGlow, back: Array, front: Array) -> void:
 		for r: Rect2i in CanalKit.WINDOWS.get(n, []):
 			var x0: int = it[1] + r.position.x
 			var bottom := top + r.position.y + r.size.y
-			if bottom < front_top(front, x0, x0 + r.size.x):
+			if bottom < front_top(front, x0 - slack, x0 + r.size.x + slack):
 				var rr := Rect2(Vector2(x0, top + r.position.y) * 0.5, Vector2(r.size) * 0.5).grow(-0.5)
 				glow.add_window(rr, NightGlow.window_threshold(rr.position.x, rr.position.y + 7.0, false), BACK_GLASS)
 

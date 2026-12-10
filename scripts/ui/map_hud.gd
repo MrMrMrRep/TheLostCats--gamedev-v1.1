@@ -48,8 +48,13 @@ func _ready() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
 	lbox.add_child(row)
-	var mark := _label(GOLD)
-	mark.text = "!"
+	var mark := PanelContainer.new()        # the quest mark: a small gold plate
+	mark.add_theme_stylebox_override("panel", UiStyle.box(GOLD, GOLD.darkened(0.3), 1, 1, Vector4(2, 0, 2, 0)))
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var bang := UiStyle.label(UiStyle.NAVY, false)
+	bang.text = "!"
+	mark.add_child(bang)
 	row.add_child(mark)
 	_objective = _label(INK)
 	row.add_child(_objective)
@@ -104,6 +109,10 @@ func _process(delta: float) -> void:
 	var moving := Input.get_vector("move_left", "move_right", "move_up", "move_down").length() > 0.1
 	_idle = 0.0 if moving or Input.is_anything_pressed() else _idle + delta
 	var want := 1.0 if _hint_time < HINT_SHOW or _idle > HINT_IDLE else 0.0
+	var talk := get_parent().get_node_or_null("DialogueBox") as DialogueBox
+	if talk and talk.is_open:
+		want = 0.0                          # the dialogue box sits there
+		_hint.modulate.a = 0.0
 	_hint.modulate.a = move_toward(_hint.modulate.a, want, delta * 1.5)
 
 
@@ -192,14 +201,9 @@ func _time_button(text: String, hours: float) -> Button:
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE        # never steals the keyboard (space = jump)
 	for state in ["normal", "hover", "pressed"]:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(PANEL, 0.6 if state == "normal" else (0.8 if state == "hover" else 0.95))
-		sb.border_color = EDGE
-		sb.set_border_width_all(1)
-		sb.content_margin_left = 4
-		sb.content_margin_right = 4
-		sb.content_margin_top = 2
-		sb.content_margin_bottom = 2
+		var sb := UiStyle.box(Color(PANEL, 0.6 if state == "normal" else (0.8 if state == "hover" else 0.95)),
+			GOLD if state == "hover" else EDGE, 1, 2, Vector4(4, 2, 4, 2))
+		sb.shadow_size = 0
 		b.add_theme_stylebox_override(state, sb)
 	b.add_theme_color_override("font_color", INK)
 	b.pressed.connect(func() -> void: time_shift_requested.emit(hours))
@@ -208,15 +212,7 @@ func _time_button(text: String, hours: float) -> Button:
 
 func _panel() -> PanelContainer:
 	var p := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = PANEL
-	sb.border_color = EDGE
-	sb.set_border_width_all(1)
-	sb.content_margin_left = 5
-	sb.content_margin_right = 5
-	sb.content_margin_top = 2
-	sb.content_margin_bottom = 3
-	p.add_theme_stylebox_override("panel", sb)
+	p.add_theme_stylebox_override("panel", UiStyle.panel())
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(p)
 	return p

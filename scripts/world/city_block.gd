@@ -397,11 +397,32 @@ func back_row() -> Array:
 	return _back_row
 
 
+## The row behind on its own parallax layer (BackRowLayer); in the editor
+## it's drawn in place, without the parallax.
+func _setup_back(row: Array) -> void:
+	var back := back_row()
+	if Engine.is_editor_hint():
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(0.5, 0.5))
+		CanalRow.draw_back(self, BackRowLayer.visible_part(back, row))
+		draw_set_transform(Vector2.ZERO)
+		return
+	if _back_layer == null:
+		if back.is_empty():
+			return
+		_back_layer = BackRowLayer.new()
+		_back_layer.name = "BackRow"
+		add_child(_back_layer, false, Node.INTERNAL_MODE_BACK)
+	var sp := kit_span()
+	_back_layer.setup(back, row, (sp.x + sp.y) * 0.5)
+
+
+var _back_layer: BackRowLayer
+
+
 func _draw_kit() -> void:
 	var row := kit_row()
-	var back := back_row()
+	_setup_back(row)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(0.5, 0.5))
-	CanalRow.draw_back(self, back)
 	CanalRow.draw(self, row)
 	draw_set_transform(Vector2.ZERO)
 	if sign_text != "":
@@ -411,7 +432,6 @@ func _draw_kit() -> void:
 		var board := Rect2((door[1] + sign.position.x) * 0.5, (top + sign.position.y) * 0.5, sign.size.x * 0.5, sign.size.y * 0.5)
 		PixelFont.draw_string(self, Vector2(board.position.x, board.position.y + 5.0), sign_text,
 			HORIZONTAL_ALIGNMENT_CENTER, board.size.x, 5, WorldPalette.O2)
-	CanalRow.add_back_glow(_glow, back, row)
 	CanalRow.add_glow(_glow, row, Vector2.ZERO, district == &"wallen")
 	if _glow:
 		_glow.queue_redraw()

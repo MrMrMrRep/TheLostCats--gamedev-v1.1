@@ -6,7 +6,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 119
+const EXPECTED_CHECKS := 127
 const GY := 288.0
 const WALK_SPEED := 180.0                   # Joep, px/s
 const ACTIONS := ["move_left", "move_right", "jump", "interact"]
@@ -33,6 +33,7 @@ func _run() -> void:
 	_test_red_light()
 	_test_city_life()
 	_test_lanes()
+	_test_refine()
 	await _test_zoom_walking()
 	await _test_day_night()
 	await _test_graphics()
@@ -171,6 +172,51 @@ func _test_canal_kit() -> void:
 
 ## The road's lanes (RoadLanes): two each way on the motorway, one each way at
 ## the city's edges, one in the centre, and no jumps where they change.
+## The world-map refinement (docs/city-layout.md §16): the second row, the
+## passers-by, the UI pieces, the west bank.
+func _test_refine() -> void:
+	var back_layer = load("res://scripts/world/back_row_layer.gd")
+	var kit = load("res://scripts/world/people_kit.gd")
+	var ui = load("res://scripts/ui/ui_style.gd")
+	var bubble = load("res://scripts/ui/speech_bubble.gd")
+	var front = load("res://scripts/world/front_ground.gd")
+	var blocks: Array = map.find_children("*", "CityBlock", true, false).filter(func(b): return b.kit and b._back_layer)
+	var trimmed: bool = blocks.size() > 5
+	for b in blocks:
+		trimmed = trimmed and b._back_layer.items.size() <= b._back_row.size() and absf(b._back_layer.position.x) <= back_layer.MAX_SHIFT
+	var shown := 0
+	var total := 0
+	for b in blocks:
+		shown += b._back_layer.items.size()
+		total += 1
+	_check(trimmed and shown > 0, "second row: its own parallax layer behind %d kit blocks (%d houses that show)" % [total, shown])
+	var walk_ok: bool = kit.WALKERS.size() == 8
+	for n in kit.WALKERS:
+		var w: Array = kit.WALKERS[n]
+		var tex: Texture2D = w[0]
+		walk_ok = walk_ok and tex.get_width() == w[1].x * kit.FRAMES and w[1].y >= 48 and w[1].y <= 58
+	_check(walk_ok, "passers-by: 8 walk cycles of 8 frames, adults 48-58 art px tall (band size)")
+	_check(kit.CYCLISTS.size() == 8 and kit.CYCLISTS.values().all(func(t): return t.get_height() == 64),
+		"cyclists: 8 riders, 64 art px high")
+	var people = map.get_node("PeopleBack")
+	var last := ""
+	var twins := 0
+	for i in 60:
+		var n: String = people._pick_sprite()
+		twins += int(n == last)
+		last = n
+	_check(twins == 0, "passers-by: never the same look twice in a row")
+	_check(ui.split_prompt("E  talk") == PackedStringArray(["E", "talk"]) and ui.split_prompt("E") == PackedStringArray(["E", ""])
+		and ui.split_prompt("Locked for now") == PackedStringArray(["", "Locked for now"]), "prompt pill: key cap + words")
+	var rows: PackedStringArray = bubble.wrap_words("Instruments are up in unit 13. One each, into the back here.", bubble.WRAP).split("\n")
+	_check(rows.size() == 3 and Array(rows).all(func(r): return r.length() <= bubble.WRAP), "speech bubble: long lines wrap between words")
+	_check(front.bank_depth(0.0) < 10.0 and front.bank_depth(1.0) > 80.0
+		and front.bank_depth(0.5) > front.bank_depth(0.2), "west road: the bank rises towards the viaduct")
+	var ditch: Control = map.get_node("Water/DitchWest")
+	var bank: Node2D = map.get_node("FrontGround/WestRoad/GrassBank")
+	_check(ditch.get_global_rect().end.x >= bank.global_position.x + bank.length, "west road: the ditch runs on in front of the bank (no hard end)")
+
+
 func _test_lanes() -> void:
 	var lanes = load("res://scripts/world/road_lanes.gd")
 	var counts := [lanes.lanes(3000.0), lanes.lanes(6600.0), lanes.lanes(12000.0), lanes.lanes(17600.0), lanes.lanes(20000.0)]
