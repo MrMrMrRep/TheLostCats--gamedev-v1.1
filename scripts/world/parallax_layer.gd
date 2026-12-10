@@ -11,6 +11,8 @@ extends Node2D
 ## piece in this layer to where it should appear while you look at that spot.
 ## (A child's own x is in the layer's squeezed space: world x * factor.)
 ## Turn off `editor_preview` to see the layer unshifted.
+## `tilt` (the world map, zoomed out): the camera looks a little more over
+## the roofs, so a layer rises by tilt * (1 - factor): the far ones most.
 
 @export var factor := 0.5:
 	set(value):
@@ -20,6 +22,13 @@ extends Node2D
 	set(value):
 		editor_preview = value
 		_shift()
+
+static var tilt := 0.0                      # world px a layer at factor 0 rises (WorldMap sets it from the zoom)
+var _base_y := NAN
+
+
+func _ready() -> void:
+	_base_y = position.y
 
 
 func _process(_delta: float) -> void:
@@ -49,3 +58,7 @@ func _shift() -> void:
 	var x := roundf(cx * (1.0 - factor))
 	if position.x != x:
 		position.x = x
+	if not Engine.is_editor_hint() and not is_nan(_base_y):
+		var y := _base_y - roundf(tilt * (1.0 - factor))
+		if position.y != y:
+			position.y = y

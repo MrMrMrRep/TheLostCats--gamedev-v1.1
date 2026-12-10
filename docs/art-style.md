@@ -151,5 +151,6 @@ Benchmark: a bright pixel street (clear azure sky, white clouds, hazy high-rises
 | Sky | `scripts/world/sky.gd` | A third, high thin cloud layer; twinkling stars; now and then a shooting star |
 | Street details | `scripts/world/street_details.gd` | Chimney smoke, Dutch flags on the landmarks and Amsterdam flags on a few houses, curtains moving by day, pigeons on the roofs that fly off when the band comes close |
 | The International | `PaintedRoomArt.lights`, `dust` | The painted lamps glow and flicker a touch; dust drifts in the attic window's light |
-| Zoom | the pause menu (Zoom in / out), `+` / `-` | `Game.view_zoom`: x0.5, x0.67, x1, x1.5, x2 on top of the camera's own, on the map and in the levels |
+| Zoom | the pause menu (Zoom in / out), `+` / `-` | `Game.view_zoom`: 70%, 85%, 100%, 115%, 130% on top of the camera's own, on the map and in the levels. Zoomed out the map's view tilts: the far layers rise (`WorldParallax.tilt`, up to `WorldMap.TILT_LIFT`), so we look over the roofs and further away, and more water shows |
+| Sky changes | `WorldSky._Gradient` | When the sky's palette colours change (dawn, dusk) the new sky blends in over 2.5 s instead of jumping |
 

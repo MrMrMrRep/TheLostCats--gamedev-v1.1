@@ -26,7 +26,6 @@ const RESPAWN_GRACE := 1.0                  # i-frames after a respawn
 
 var current_room: Room                      # the active member's room
 var is_busy := false                        # dying or going through a door
-var time_control: TimeControl               # The Germ's Drumbeat Master
 
 var _member_room := {}                      # BandMember -> Room
 var _checkpoints := {}                      # Room -> {position, hp: {BandMember: int}, node}
@@ -44,9 +43,6 @@ static func of(node: Node) -> Level:
 
 func _ready() -> void:
 	add_to_group(&"level")
-	time_control = TimeControl.new()
-	time_control.name = "TimeControl"
-	add_child(time_control)
 	if party_only:
 		band.keep_only(Game.party)
 	if hide_missing:
@@ -115,7 +111,6 @@ func kill(member: BandMember, cause: StringName = &"hazard") -> void:
 	if is_busy:
 		return
 	is_busy = true
-	time_control.end()
 	member_died.emit(member, cause)
 	Audio.sfx(&"death", 0.0)
 	get_tree().paused = true
@@ -135,7 +130,6 @@ func restart_room() -> void:
 	if is_busy:
 		return
 	is_busy = true
-	time_control.end()
 	get_tree().paused = true
 	await SceneRouter.fade_out()
 	_respawn(room_of_member(band.active))
@@ -176,7 +170,10 @@ func _set_checkpoint(room: Room, pos: Vector2, node: Checkpoint) -> void:
 ## stand together around `member`, otherwise only `member` (plus a lured member
 ## following them who is close enough, e.g. Geoff after the rolling papers).
 func door_group(member: BandMember) -> Array[BandMember]:
-	var room_mates := members_in(room_of_member(member))
+	var room_mates: Array[BandMember] = []
+	for m in members_in(room_of_member(member)):
+		if m == member or not band.asleep.has(m):   # someone asleep or waiting (Geoff) stays behind
+			room_mates.append(m)
 	var together := room_mates.all(func(m: BandMember) -> bool: return _close_to(m, member))
 	if together:
 		return room_mates
@@ -211,7 +208,6 @@ func go_through(door: Door, member: BandMember) -> void:
 		return
 	var group := door_group(member)
 	var room := _room_of(target)
-	time_control.end()
 	Audio.sfx(&"door")
 	is_busy = true
 	get_tree().paused = true

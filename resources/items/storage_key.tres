@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"storage_key"
+display_name = "Unit 13 key"
+description = "The key to the band's storage unit, from Beth."
+shape = 1
+color = Color(0.97, 0.86, 0.54, 1)
+

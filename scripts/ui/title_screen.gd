@@ -267,9 +267,13 @@ func _built_stamp() -> Label:
 func _on_chosen(i: int) -> void:
 	match i:
 		0:
-			# The tour is this one cat. The others stay at the base.
-			Game.party.assign([StringName(PROFILES[_picked])])
 			Game.active_member = _picked
-			SceneRouter.go_to(MAP, &"", "Loading the tour")
+			if not Game.get_flag(&"intro_seen"):
+				# The story starts: the band meets up at the storage (WorldIntro).
+				Game.party.assign(Game.MEMBERS)
+				Game.set_flag(&"intro_pending")
+				SceneRouter.go_to(MAP, &"StorageGate", "Chapter A: the get-together")
+			else:
+				SceneRouter.go_to(MAP, &"", "Loading the tour")
 		1: SceneRouter.go_to(BASE, &"BaseEntry", "Loading the base")
 		_: get_tree().quit()

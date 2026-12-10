@@ -1,10 +1,10 @@
 @tool
 class_name StorageGate
 extends WorldDoor
-## The sliding gate in front of the band's storage car park. Locked: the keypad
-## wants a code (for now Joep hacks it with his phone; the code hunt comes with
-## the first mission). Open: it's the door into the level. Open state is the
-## Game flag `open_flag`.
+## The sliding gate in front of the band's storage. Locked: the keypad on its
+## right post wants a code, and it's broken, so Joep hacks it (chapter B:
+## WorldMap.use_keypad, the HackPuzzle). Open: it's the door into the storage
+## level. Open state is the Game flag `open_flag`.
 
 @export var open_flag: StringName = &"storage_gate_open"
 
@@ -30,8 +30,8 @@ func prompt_text() -> String:
 func interact(member: BandMember, map: Node) -> void:
 	if is_open():
 		super(member, map)
-	elif map.has_method("hack_gate"):
-		map.hack_gate(self)
+	elif map.has_method("use_keypad"):
+		map.use_keypad(self)
 
 
 func open() -> void:

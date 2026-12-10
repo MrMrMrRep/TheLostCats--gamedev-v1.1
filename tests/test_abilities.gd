@@ -1,14 +1,14 @@
 extends SceneTree
 ## Headless checks for the skill set on the abilities test level (exits 1 on
 ## failure): the moves everyone has (run, crouch, wall slide, punch + weapon),
-## each member's special and instrument skill, every station's gate opening
+## each member's one special (K; L only plays the instrument), every station's gate opening
 ## only for the right member and then letting the others through, Geoff's
 ## prices and the beer bonuses.
 ## Run: Summer --headless --path . --script res://tests/test_abilities.gd
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 69
+const EXPECTED_CHECKS := 57
 const GY := 288.0
 const T := 24.0
 const JOEP := 0
@@ -148,22 +148,17 @@ func _test_joep() -> void:
 	_check(cam.tripped and gate.solid, "walk into the camera's view: ALARM, the gate shuts")
 	cam.reset_state()
 	gate.reset_state()
-	# Too high for a hack; the shockwave reaches it.
-	joep = await _use(JOEP, Vector2(1160, GY), 1.0)
+	# The camera's up out of reach, but its wall plug by the floor (outside its view) isn't.
+	joep = await _use(JOEP, Vector2(1140, GY), 1.0)
 	await _tap("action_b")
-	_check(cam.active, "Joep's hack doesn't reach the camera up there")
-	var near_rat = _spawn_rat(Vector2(1190, GY))
-	var far_rat = _spawn_rat(Vector2(1290, GY))
-	near_rat.stun(5.0)
-	far_rat.stun(0.1)
-	await _frames(8)
+	_check(not cam.active, "Joep hacks the camera's wall plug: the camera switches off")
+	# L: just the instrument (no shockwave any more).
 	joep.stamina.refill()
 	await _tap("instrument")
-	_check(not cam.active, "the shockwave switches the camera off")
-	_check(not near_rat.alive and far_rat.alive and far_rat.stunned_left > 1.0, "shockwave: rat close by out, rat further away shocked")
-	_check(joep.stamina.current_stamina < joep.stamina.max_stamina and not joep.ability.instrument_ready(), "the instrument costs stamina and needs a moment")
-	near_rat.queue_free()
-	far_rat.queue_free()
+	await _frames(3)
+	_check(joep.playing_instrument() and joep.stamina.current_stamina == joep.stamina.max_stamina,
+		"L: Joep gets his keys out and plays (no skill, no stamina)")
+	await _tap("instrument")
 	_check(await _walks_past(GEOFF, 1170.0, 1380.0) and not gate.solid, "camera off: Geoff walks under it, the gate stays open")
 
 	# The amp: hacked, it blares and stuns rats around it.
@@ -184,11 +179,12 @@ func _test_jay() -> void:
 	await _use(GERM, Vector2(1524, GY), 1.0)
 	await _tap("action_a")
 	_check(not glass.is_broken, "a punch doesn't break the glass")
-	var jay = await _use(JAY, Vector2(1480, GY), 1.0)
-	jay.stamina.refill()
-	await _tap("instrument")
-	await _frames(2)
-	_check(glass.is_broken, "Jay's slap bass shatters the glass from 3 tiles away")
+	var smash = await _use(GERM, Vector2(1480, GY), 1.0)
+	smash.stamina.refill()
+	await _tap("action_b")
+	await _frames(20)
+	_check(glass.is_broken, "The Germ's rage punch smashes the glass")
+	var jay
 	_check(await _walks_past(GEOFF, 1500.0, 1600.0), "Geoff walks through where the glass was")
 
 	var case = hall.get_node("FlightCase")
@@ -235,27 +231,13 @@ func _test_jay() -> void:
 		peak = minf(peak, band.members[GEOFF].global_position.y)
 	_check((y0 - peak) / T > 3.8, "Jay throws Geoff %.1f tiles up" % ((y0 - peak) / T))
 	await _frames(40)
-	# The bass bubble: Geoff walks over the spikes unhurt.
+	# L: Jay plays his bass, and that's all (no slap, no bubble).
 	jay = await _use(JAY, Vector2(1905, 240), 1.0)
-	geoff = band.members[GEOFF]
-	_place(geoff, Vector2(1920, 240))
-	geoff.health.restore(1)
-	jay.stamina.refill()
-	await _frames(3)
-	var rat = _spawn_rat(Vector2(1990, 240))
-	rat.stun(0.1)
-	await _frames(8)
 	await _tap("instrument")
-	await _frames(2)
-	_check(geoff.shield_left > 2.0 and jay.shield_left > 2.0, "slap bass: a defence bubble for Jay and Geoff next to him")
-	_check(rat.stunned_left > 0.0 and rat.velocity.x > 0.0, "slap bass knocks the rat back")
-	rat.queue_free()
-	band.switch_to(GEOFF, true)
-	Input.action_press("move_right")
-	await _frames(40)
-	Input.action_release("move_right")
-	_check(geoff.health.hp == 1 and geoff.global_position.x > 2000.0, "in the bubble Geoff walks over the spikes unhurt")
-	await _frames(150)
+	await _frames(3)
+	_check(jay.playing_instrument() and jay.shield_left == 0.0, "L: Jay plays his bass, nothing else (no slap, no bubble)")
+	await _tap("instrument")
+	await _frames(30)
 
 
 # --- The Germ -------------------------------------------------------------------
@@ -289,83 +271,35 @@ func _test_germ() -> void:
 	await _frames(30)
 	_check(slab.is_broken, "in the air it's a slam: the cracked slab breaks")
 
-	# The timed gate: too quick for anyone...
+	# The lever opens the gate (and it stays open).
 	var lever = hall.get_node("GateLever")
 	var gate = hall.get_node("TimedGate")
 	var geoff = await _use(GEOFF, lever.global_position, 1.0)
 	await _tap("interact")
-	_check(not gate.solid, "the lever opens the timed gate")
-	Input.action_press("move_right")
-	await _frames(120)
-	Input.action_release("move_right")
-	_check(gate.solid and geoff.global_position.x < gate.global_position.x, "it slams shut before Geoff gets there")
-	lever.reset_state()
-	# ...unless The Germ stops time.
-	var rat2 = hall.get_node("Rat2")
-	rat2.reset_state()
-	var plat = hall.get_node("MovingPlatform")
+	_check(not gate.solid, "the lever opens the gate")
+	_check(await _walks_past(GEOFF, gate.global_position.x - 60.0, gate.global_position.x + 30.0), "and it stays open: Geoff walks through")
 	germ = await _use(GERM, lever.global_position, 1.0)
-	germ.stamina.refill()
-	await _frames(30)                       # some history for the rewind
-	await _tap("interact")
 	await _tap("instrument")
-	var tc = level.time_control
-	var rat_x: float = rat2.global_position.x
-	var plat_x: float = plat.global_position.x
-	await _frames(60)
-	_check(tc.mode == 1 and not gate.solid, "Drumbeat Master: time stops, the gate stays open")
-	_check(rat2.global_position.x == rat_x and plat.global_position.x == plat_x, "rats and the moving platform freeze too")
-	_check(await _walks_past(GEOFF, gate.global_position.x - 60.0, gate.global_position.x + 30.0), "Geoff walks through the frozen-open gate")
-	band.switch_to(GERM, true)
-	await _frames(2)
+	await _frames(3)
+	_check(germ.playing_instrument() and Engine.time_scale == 1.0, "L: The Germ drums, and time runs on (no Drumbeat Master)")
 	await _tap("instrument")
-	await _frames(20)
-	_check(tc.mode == 2 and absf(rat2.global_position.x - rat_x) > 2.0, "L again: rewind (the rat walks backwards %.0f px)" % absf(rat2.global_position.x - rat_x))
-	await _tap("instrument")
-	await _frames(2)
-	_check(tc.mode == 0, "L once more: play")
-	await _frames(60)
-	_check(gate.solid, "time runs again: the gate shuts")
 
 
 # --- Nikki ----------------------------------------------------------------------
 
 func _test_nikki() -> void:
-	# Grapple across the 8-tile pit (x 3216..3408), hook at x 3312.
-	var nikki = await _use(NIKKI, Vector2(3190, GY), 1.0)
-	await _tap("action_b")
-	_check(not nikki.ability.swinging, "no hook in reach from back there: no grapple")
-	nikki = await _use(NIKKI, Vector2(3150, GY), 1.0)
-	Input.action_press("move_right")
-	Input.action_press("sprint")
-	var grabbed := false
-	var released := false
-	for i in 300:
-		await physics_frame
-		if level.is_busy:
-			break
-		if not grabbed and nikki.global_position.x >= 3205.0 and nikki.is_on_floor():
-			Input.action_press("jump")
-		if not grabbed and nikki.velocity.y > -40.0 and not nikki.is_on_floor() and nikki.global_position.x > 3215.0:
-			Input.action_release("jump")
-			await _tap("action_b")
-			grabbed = nikki.ability.swinging
-		if grabbed and not released and nikki.ability.swinging and nikki.global_position.x > 3330.0 and nikki.velocity.y < 0.0:
-			await _tap("jump")
-			released = true
-		if released and nikki.is_on_floor():
-			break
-	_release_all()
-	_check(grabbed, "Nikki's grapple catches the hook over the pit")
-	_check(not level.is_busy and nikki.global_position.x > 3408.0 and nikki.is_on_floor(), "she swings and lets go: across the pit (x %.0f)" % nikki.global_position.x)
-	await _await_idle()
-
-	# The guitar solo bridge: Geoff walks across.
+	# L: she plays her guitar, and that's all.
+	var nikki = await _use(NIKKI, Vector2(3150, GY), 1.0)
+	await _tap("instrument")
+	await _frames(3)
+	_check(nikki.playing_instrument() and level.get_tree().get_nodes_in_group(&"note_bridge").is_empty(), "L: Nikki plays guitar, no bridge")
+	await _tap("instrument")
+	# K, her one skill: a bridge of notes over the 8-tile pit; Geoff walks across.
 	nikki = await _use(NIKKI, Vector2(3205, GY), 1.0)
 	nikki.stamina.refill()
-	await _tap("instrument")
+	await _tap("action_b")
 	var bridges: Array = level.get_tree().get_nodes_in_group(&"note_bridge")
-	_check(bridges.size() == 1, "guitar solo: a bridge of notes over the pit")
+	_check(bridges.size() == 1, "K: a bridge of notes over the pit")
 	var geoff = await _use(GEOFF, Vector2(3195, GY), 1.0)
 	var across := await _run_and_jump(geoff, [3368.0], 3430.0, 240)
 	_check(across and not level.is_busy, "Geoff crosses on it (x %.0f)" % geoff.global_position.x)
@@ -377,10 +311,10 @@ func _test_nikki() -> void:
 	nikki = await _use(NIKKI, Vector2(3412, GY), 1.0)
 	nikki.stamina.refill()
 	Input.action_press("move_up")
-	await _tap("instrument")
+	await _tap("action_b")
 	Input.action_release("move_up")
 	var ramp: Array = level.get_tree().get_nodes_in_group(&"note_bridge")
-	_check(ramp.size() == 1 and ramp[0].rotation < -0.5, "up + solo: a ramp of notes going up")
+	_check(ramp.size() == 1 and ramp[0].rotation < -0.5, "up + K: a ramp of notes going up")
 	geoff = await _use(GEOFF, Vector2(3414, GY), 1.0)
 	var over := await _run_and_jump(geoff, [], 3680.0, 420)
 	_check(over, "Geoff walks up the ramp and over the 5-tile wall (x %.0f)" % geoff.global_position.x)
@@ -399,7 +333,7 @@ func _test_geoff() -> void:
 	rat.stun(5.0)
 	var geoff = await _use(GEOFF, Vector2(3860, GY), 1.0)
 	geoff.stamina.refill()
-	await _tap("instrument")
+	await _tap("action_b")
 	_check(geoff.stamina.current_stamina == geoff.stamina.max_stamina and rat.alive, "Geoff can't charm a rat (nothing spent)")
 	# Talking: only Geoff gets past the bouncer.
 	await _use(JOEP, bouncer.global_position + Vector2(-20, 0), 1.0)
@@ -407,26 +341,20 @@ func _test_geoff() -> void:
 	_check(not bouncer.persuaded, "the bouncer turns Joep away")
 	geoff = await _use(GEOFF, bouncer.global_position + Vector2(-56, 0), 1.0)
 	geoff.stamina.refill()
-	await _tap("instrument")
-	_check(bouncer.persuaded and geoff.stamina.current_stamina < geoff.stamina.max_stamina, "the voice and the charm: the bouncer steps aside (from 2 tiles)")
-	# Bubbles: security drifts after them, the bouncer and rats don't care.
-	rat.reset_state()
-	rat.global_position = Vector2(4140, GY)
-	rat.stun(10.0)                          # stunned rats don't bite either
-	bouncer.reset_state()
-	geoff = await _use(GEOFF, Vector2(4110, GY), 1.0)
 	await _tap("action_b")
-	await _frames(20)
-	_check(security.distracted_left > 0.0 and bouncer.distracted_left == 0.0, "bubbles: security can't look away, the bouncer can")
-	_check(rat.distracted_left == 0.0, "bubbles don't distract rats")
-	_check(await _walks_past(GEOFF, 4140.0, 4200.0), "Geoff slips past the distracted security guard")
+	_check(bouncer.persuaded and geoff.stamina.current_stamina < geoff.stamina.max_stamina, "the voice and the charm: the bouncer steps aside (from 2 tiles)")
+	# Security: talked round the same way (no more bubbles).
+	geoff = await _use(GEOFF, security.global_position + Vector2(-50, 0), 1.0)
+	geoff.stamina.refill()
+	await _tap("action_b")
+	_check(security.persuaded, "Geoff talks the security guard round")
+	_check(await _walks_past(GEOFF, 4140.0, 4200.0), "and walks on past")
 	rat.reset_state()
 	rat.global_position = Vector2(3840, GY)
 	# The sound guy.
 	geoff = await _use(GEOFF, sound.global_position + Vector2(-40, 0), 1.0)
-	await _frames(190)                      # the instrument cooldown
 	geoff.stamina.refill()
-	await _tap("instrument")
+	await _tap("action_b")
 	_check(sound.persuaded, "the grumpy sound guy lets Geoff through")
 	# Prices: the tip jar, then a beer at the bar.
 	var game = root.get_node("Game")
@@ -452,9 +380,8 @@ func _test_geoff() -> void:
 	await _tap("interact")
 	_check(staff.locked and level.room_of_member(band.active) == hall, "STAFF ONLY: Joep can't get in")
 	geoff = await _use(GEOFF, staff.global_position + Vector2(-30, 0), 1.0)
-	await _frames(190)
 	geoff.stamina.refill()
-	await _tap("instrument")
+	await _tap("action_b")
 	_check(not staff.locked, "Geoff charms the staff door open")
 
 

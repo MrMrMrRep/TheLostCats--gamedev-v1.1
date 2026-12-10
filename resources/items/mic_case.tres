@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mic_case"
+display_name = "Mic"
+description = "Geoff's lucky microphone. Into the van with it."
+shape = 4
+color = Color(0.49, 0.52, 0.56, 1)
+only_for = &"geoff"

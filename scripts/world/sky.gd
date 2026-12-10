@@ -97,16 +97,29 @@ class _Gradient:
 	var low := WorldPalette.SKY_LOW
 	var _stops: Array = []
 	var _tex: ImageTexture
+	var _prev: ImageTexture                  # the picture before the last change, fading out
+	var _fade := 1.0                         # 0 just changed .. 1 done
 
-	## Rebuilds the picture only when a colour stop lands on another palette colour.
+	const FADE_TIME := 2.5                   # seconds to blend one sky into the next (no hard jumps at dawn and dusk)
+
+	## Rebuilds the picture only when a colour stop lands on another palette
+	## colour, and blends the old one into it over FADE_TIME.
 	func set_colours(c: Array[Color]) -> void:
 		top = c[0]
 		mid = c[1]
 		low = c[2]
 		var stops := _make_stops()
 		if stops != _stops:
+			if _tex and not _stops.is_empty():
+				_prev = ImageTexture.create_from_image(_tex.get_image())
+				_fade = 0.0
 			_stops = stops
 			_bake()
+			queue_redraw()
+
+	func _process(delta: float) -> void:
+		if _fade < 1.0:
+			_fade = minf(_fade + delta / FADE_TIME, 1.0)
 			queue_redraw()
 
 	func _ready() -> void:
@@ -166,8 +179,12 @@ class _Gradient:
 			# Repeat sideways if the screen is wider than the picture.
 			var w := maxf(get_viewport_rect().size.x, WorldSky.VIEW.x)
 			var x := 0.0
+			var blend := _fade < 1.0 and _prev != null
+			var a := smoothstep(0.0, 1.0, _fade)
 			while x < w:
-				draw_texture(_tex, Vector2(x, 0))
+				if blend:
+					draw_texture(_prev, Vector2(x, 0))
+				draw_texture(_tex, Vector2(x, 0), Color(1, 1, 1, a if blend else 1.0))
 				x += WorldSky.VIEW.x
 
 

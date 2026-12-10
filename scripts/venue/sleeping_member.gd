@@ -16,6 +16,8 @@ signal woke_up
 @export var wake_radius := 40.0
 @export var from_start := false
 @export var wake_line := "Rolling papers?! ...right behind you."
+@export var idle_line := "Zzz..."           ## what he mutters while he waits (The International: his flip-flop)
+@export var take_item := false              ## he keeps the wake item (the flip-flop goes back on his foot)
 
 var _level: Level
 var _member: BandMember
@@ -67,16 +69,21 @@ func _fall_asleep() -> void:
 func _process(delta: float) -> void:
 	if not _asleep:
 		return
+	if _member.global_position.distance_to(global_position) > 2.0:   # he stays put while he waits (a respawn elsewhere can't move him)
+		_member.global_position = global_position
+		_member.velocity = Vector2.ZERO
 	_zzz -= delta
 	if _zzz <= 0.0:
 		_zzz = 2.2
-		_member.show_text("Zzz...", Color(0.75, 0.8, 1.0))
+		_member.show_text(idle_line, Color(0.75, 0.8, 1.0))
 	for m in _level.band.members:
 		if m == _member or m.is_dead or (wake_item != &"" and not m.inventory.has(wake_item)):
 			continue
 		if m.global_position.distance_to(_member.global_position) < wake_radius:
 			_asleep = false
 			_level.band.asleep.erase(_member)
+			if take_item and wake_item != &"":
+				m.inventory.take(wake_item)
 			_member.show_text(wake_line, Color("ffd36b"))
 			woke_up.emit()
 			return
