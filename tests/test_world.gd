@@ -6,7 +6,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 112
+const EXPECTED_CHECKS := 118
 const GY := 288.0
 const WALK_SPEED := 180.0                   # Joep, px/s
 const ACTIONS := ["move_left", "move_right", "jump", "interact"]
@@ -31,6 +31,7 @@ func _run() -> void:
 
 	_test_canal_kit()
 	_test_red_light()
+	_test_city_life()
 	_test_lanes()
 	await _test_zoom_walking()
 	await _test_day_night()
@@ -250,6 +251,82 @@ func _test_red_light() -> void:
 		b[0].queue_free()
 	night._bubbles.clear()
 	map.leader.global_position = map.get_node("Places/CanalBelt/Start").global_position
+
+
+## The city upgrade: heights, the centre's mix, the row behind, the night
+## life and the things on the pavement (docs/city-layout.md §14).
+func _test_city_life() -> void:
+	var row_script = load("res://scripts/world/canal_row.gd")
+	var blocks: Array = map.get_node("Buildings").find_children("*", "", true, false).filter(
+		func(n): return n.has_method("kit_row") and n.kit and not row_script.OPEN_JOINTS.has(n.district))
+	var centre: float = NAN
+	for z in map.get_node("Zones").get_children():
+		if "red_light" in z and z.red_light:
+			centre = (z.span().x + z.span().y) * 0.5
+	var lo := 9999
+	var hi := 0
+	var tall := {}
+	var near_ctr := 0
+	var trendy := []
+	var trendy_bad := []
+	for b in blocks:
+		for it: Array in b.kit_row():
+			var n: StringName = it[0]
+			var h: int = row_script.height(n)
+			lo = mini(lo, h)
+			hi = maxi(hi, h)
+			if row_script.TALL.get(b.district, []).has(n):
+				tall[b.district] = true
+			var d := absf(b.global_position.x + (it[1] + row_script.width(n) * 0.5) * 0.5 - centre)
+			if row_script.CENTRE.has(n) and d < row_script.CENTRE_NEAR + 60.0:
+				near_ctr += 1
+			if row_script.TRENDY.has(n):
+				trendy.append(n)
+				if d < row_script.CENTRE_NEAR - 60.0 or d > row_script.CENTRE_EDGE + 60.0:
+					trendy_bad.append("%s at %.0f" % [n, d])
+	_check(hi - lo > 180 and tall.size() == row_script.TALL.size(),
+		"the houses go up and down (%d..%d art px), every district has its taller ones %s" % [lo, hi, tall.keys()])
+	_check(near_ctr >= 4 and trendy.size() >= 4 and trendy_bad.is_empty(),
+		"bars and restaurants round the red light (%d), the trendy spots at the centre's edges (%d) %s" % [near_ctr, trendy.size(), trendy_bad])
+	var back_bad := []
+	for b in blocks:
+		var back: Array = b.back_row()
+		var sp: Vector2 = b.kit_span()
+		var e := int(round((sp.y - b.global_position.x) * 2.0))
+		if sp.y - sp.x > 30.0 and (back.is_empty() or back[-1][1] + row_script.width(back[-1][0]) > e + row_script.STRETCH):
+			back_bad.append(b.name)
+	_check(back_bad.is_empty() and row_script.BACK_TINT.get_luminance() < 0.7 and row_script.BACK_RAISE > 0,
+		"a darker row of houses behind every row, within its stretch %s" % [back_bad])
+	var ladies := 0
+	var lady: int = load("res://scripts/world/night_glow.gd").WINDOW_LADY
+	for b in blocks:
+		if b.district == &"wallen" and b._glow:
+			ladies += b._glow.rects.filter(func(r): return r.size() > 3 and r[3] == lady).size()
+	_check(ladies >= 4, "women stand in %d of the red windows at night" % ladies)
+	var life = map.get_node("CityLife")
+	var count := func(prefix: String) -> int:
+		return life.props.filter(func(p): return String(p[1]).begins_with(prefix)).size()
+	var doors := []
+	for d in map.find_children("*", "WorldDoor", true, false):
+		for p: Array in life.props:
+			if absf(p[0] + life.global_position.x - d.global_position.x) < life.KEEP_CLEAR:
+				doors.append("%s at %s" % [p[1], d.name])
+	_check(count.call("parasol") >= 8 and life.patrons.size() >= 10 and count.call("kiosk") >= 2 and count.call("vend") >= 2
+		and life.lights.size() >= 5 and doors.is_empty(),
+		"terraces with people at the tables (%d, %d people), kiosks, vending machines, light strings (%d), doors kept clear %s"
+			% [count.call("parasol"), life.patrons.size(), life.lights.size(), doors])
+	var night = map.get_node("RedLightNight")
+	var out := 0
+	var far := 0
+	for s: Array in night.signs:
+		var x: float = s[0].x + night.global_position.x
+		if night.spans.all(func(sp): return x < sp.x or x > sp.y):
+			out += 1
+			if absf(x - centre) > row_script.CENTRE_EDGE:
+				far += 1
+	var posters: int = life.ads.filter(func(a): return not a[2]).size()
+	_check(out >= 2 and far == 0 and posters >= 4 and life.ads.size() - posters >= 2,
+		"neon on the centre's bars too (%d, none far out), %d posters on the walls, %d billboards on the roofs" % [out, posters, life.ads.size() - posters])
 
 
 func _test_day_night() -> void:

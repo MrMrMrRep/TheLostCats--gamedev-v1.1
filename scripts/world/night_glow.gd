@@ -20,13 +20,25 @@ const LIT_GAIN := 1.9                        # how much a lamp lights someone st
 
 # Life behind some lit windows (by a stable hash of the window): a TV flickering
 # blue, someone moving behind the curtain, a light switched off now and then.
-enum { WINDOW_PLAIN, WINDOW_TV, WINDOW_PERSON, WINDOW_SWITCH }
+enum { WINDOW_PLAIN, WINDOW_TV, WINDOW_PERSON, WINDOW_SWITCH, WINDOW_LADY }
 const TV_SHARE := 0.05
 const PERSON_SHARE := 0.07
 const SWITCH_SHARE := 0.1
 const TV := Color(0.55, 0.72, 1.0, 0.75)
 const BEDTIME_FADE := 0.06                  # awake span over which one window dims out
 const ALWAYS_ON := 0.05                     # windows with a threshold this low (shops, neon, lit by day) never go dark
+# A red window with a woman standing in it, backlit (art px rows, # = her shape;
+# two stances: she shifts her weight now and then).
+const LADY := [
+	["...##....", "..####...", "..#####..", "..#####..", "..####...", "...##....", "..####...", ".######..",
+	 ".#.####..", ".#.###.#.", ".#.###..#", ".#.###.#.", "...####..", "..#####..", "..######.", "..######.",
+	 "..#####..", "...####..", "...##.#..", "...##.#..", "...##.#..", "...#..#..", "...#..#..", "...#..#..",
+	 "..##..##."],
+	["....##...", "...####..", "..#####..", "..#####..", "...####..", "....##...", "...####..", "..######.",
+	 "..####.#.", ".#.###.#.", "#..###.#.", ".#.###.#.", "..####...", "..#####..", ".######..", ".######..",
+	 "..#####..", "..####...", "..#.##...", "..#.##...", "..#.##...", "..#..#...", "..#..#...", "..#..#...",
+	 ".##..##.."],
+]
 const LIFE_STEP := 0.12                     # seconds between redraws of the windows with life (near the camera)
 
 # Every lamp's light in world space, so people under it get lit (light_at):
@@ -116,9 +128,10 @@ var _life_t := 0.0
 
 ## A lit window (local rect), coming on at `threshold`. A few get life
 ## (WINDOW_*): only ordinary warm windows, not neon or shop light.
-func add_window(r: Rect2, threshold: float, color := GLASS_ON) -> void:
+## `lady`: a red window with a woman standing in it (WINDOW_LADY).
+func add_window(r: Rect2, threshold: float, color := GLASS_ON, lady := false) -> void:
 	var h := spot_hash(r.position.x + 0.37, r.position.y + 1.91)
-	var life := WINDOW_PLAIN
+	var life := WINDOW_LADY if lady else WINDOW_PLAIN
 	if color == GLASS_ON and r.size.x >= 3.0 and r.size.y >= 4.0:
 		if h < TV_SHARE:
 			life = WINDOW_TV
@@ -287,8 +300,14 @@ func _draw() -> void:
 				c = Color(TV, TV.a * clampf(f, 0.25, 1.0))
 			if life == WINDOW_PERSON:
 				_window_with_person(rr, Color(c, c.a * a), t, sd)
+			elif life == WINDOW_LADY:
+				_window_with_lady(rr, Color(c, c.a * a), t, sd)
 			else:
 				draw_rect(rr, Color(c, c.a * a))
+			if life == WINDOW_LADY:          # the light spills round the window, not over her
+				_frame(rr.grow(1.5), 1.5, Color(c, c.a * a * 0.18))
+				_frame(rr.grow(3.5), 2.0, Color(c, c.a * a * 0.06))
+				continue
 			draw_rect(rr.grow(1.5), Color(c, c.a * a * 0.18))
 			draw_rect(rr.grow(3.5), Color(c, c.a * a * 0.06))   # the room's light spilling out
 	for k in cones:                         # a lamp's light falling to the ground (under its halo)
@@ -335,6 +354,39 @@ func _window_with_person(r: Rect2, c: Color, t: float, sd: float) -> void:
 	draw_rect(Rect2(s0, r.position.y, h0 - s0, top_sh - r.position.y), c)         # beside the head
 	draw_rect(Rect2(h1, r.position.y, s1 - h1, top_sh - r.position.y), c)
 	draw_rect(Rect2(h0, r.position.y, h1 - h0, maxf(top_head - r.position.y, 0.0)), c)   # above it
+
+
+## A ring `w` wide just inside `r`.
+func _frame(r: Rect2, w: float, c: Color) -> void:
+	draw_rect(Rect2(r.position, Vector2(r.size.x, w)), c)
+	draw_rect(Rect2(r.position.x, r.end.y - w, r.size.x, w), c)
+	draw_rect(Rect2(r.position.x, r.position.y + w, w, r.size.y - w * 2.0), c)
+	draw_rect(Rect2(r.end.x - w, r.position.y + w, w, r.size.y - w * 2.0), c)
+
+
+## A red window with a woman in it: her dark shape against the red light,
+## a little off-centre, drifting a step now and then and shifting her weight
+## (LADY). Drawn as the light around her, row by row (the glow is additive).
+func _window_with_lady(r: Rect2, c: Color, t: float, sd: float) -> void:
+	var rows: Array = LADY[int(fposmod(t / (5.0 + sd * 6.0) + sd * 3.0, 2.0))]
+	var px := r.size.y / (rows.size() + 2.0)   # one art px of her: she fills the window's height
+	var fw: float = rows[0].length() * px
+	var x0 := r.position.x + (r.size.x - fw) * (0.5 + 0.35 * sin(t * (0.08 + sd * 0.1) + sd * 30.0))
+	var y0 := r.end.y - rows.size() * px
+	draw_rect(Rect2(r.position.x, r.position.y, r.size.x, y0 - r.position.y), c)   # over her head
+	for i in rows.size():
+		var row: String = rows[i]
+		var y := y0 + i * px
+		var lit_from := r.position.x
+		for j in row.length():
+			if row[j] != "#":
+				continue
+			var fx := x0 + j * px
+			if fx > lit_from:
+				draw_rect(Rect2(lit_from, y, minf(fx, r.end.x) - lit_from, px), c)
+			lit_from = maxf(lit_from, fx + px)
+		if lit_from < r.end.x:
+			draw_rect(Rect2(lit_from, y, r.end.x - lit_from, px), c)
 
 
 ## A stable 0..1 number for a spot (no RNG calls, so the day art never changes).

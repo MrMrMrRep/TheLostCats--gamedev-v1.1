@@ -70,11 +70,13 @@ const SIDE_W := 24.0
 	set(value):
 		district = value
 		_kit_row = []
+		_back_row = []
 		queue_redraw()
 @export var kit := false:                   ## draw from the SpriteCook canal kit (CanalRow): flat facades at 1:1
 	set(value):
 		kit = value
 		_kit_row = []
+		_back_row = []
 		queue_redraw()
 
 
@@ -241,6 +243,7 @@ func _draw() -> void:
 # --- The canal kit (CanalRow) ---------------------------------------------------
 
 var _kit_row: Array = []
+var _back_row: Array = []
 
 
 ## Door houses by sign: the studio, the venue (anything else with a sign: the café).
@@ -322,16 +325,28 @@ func kit_row() -> Array:
 	var b := int(round((sp.y - origin) * 2.0))
 	if sign_text == "":
 		var g := _door_gables(sp)
-		_kit_row = CanalRow.fill(a, b - a, rng, g.x, g.y, district)
+		_kit_row = CanalRow.fill(a, b - a, rng, g.x, g.y, district, origin, _centre_x())
 		return _kit_row
 	var door := _door_piece()
 	var dw := CanalRow.width(door)
 	var dx := int(round((_door_x() - origin) * 2.0)) - dw / 2
 	var g: int = CanalKit.GABLES[door]
-	var left := CanalRow.fill(a, dx - a, rng, -1, g, district)
-	var right := CanalRow.fill(dx + dw, b - dx - dw, rng, g, -1, district)
+	var left := CanalRow.fill(a, dx - a, rng, -1, g, district, origin, _centre_x())
+	var right := CanalRow.fill(dx + dw, b - dx - dw, rng, g, -1, district, origin, _centre_x())
 	_kit_row = left + right + [[door, dx, 0]]
 	return _kit_row
+
+
+## World x of the middle of the red light district (NAN: none): the city
+## centre's bars and trendy spots gather round it (CanalRow.pool_at).
+func _centre_x() -> float:
+	if not is_inside_tree():
+		return NAN
+	for z in WorldZone.all(self):
+		if z.red_light:
+			var s: Vector2 = z.span()
+			return (s.x + s.y) * 0.5
+	return NAN
 
 
 ## Gables of a door house right before / after this row (-1: none), so the
@@ -367,9 +382,26 @@ func _door_x() -> float:
 	return global_position.x + signed_center()
 
 
+## The darker row of houses behind this one (CanalRow.draw_back): another
+## fill of the same stretch, [] for districts whose pieces stand apart.
+func back_row() -> Array:
+	if not _back_row.is_empty() or CanalRow.OPEN_JOINTS.has(district):
+		return _back_row
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value * 7919 + houses + 4801
+	var sp := kit_span()
+	var origin := global_position.x
+	var a := int(round((sp.x - origin) * 2.0))
+	var b := int(round((sp.y - origin) * 2.0))
+	_back_row = CanalRow.fill(a, b - a, rng, -1, -1, district, origin, _centre_x())
+	return _back_row
+
+
 func _draw_kit() -> void:
 	var row := kit_row()
+	var back := back_row()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(0.5, 0.5))
+	CanalRow.draw_back(self, back)
 	CanalRow.draw(self, row)
 	draw_set_transform(Vector2.ZERO)
 	if sign_text != "":
@@ -379,6 +411,7 @@ func _draw_kit() -> void:
 		var board := Rect2((door[1] + sign.position.x) * 0.5, (top + sign.position.y) * 0.5, sign.size.x * 0.5, sign.size.y * 0.5)
 		PixelFont.draw_string(self, Vector2(board.position.x, board.position.y + 5.0), sign_text,
 			HORIZONTAL_ALIGNMENT_CENTER, board.size.x, 5, WorldPalette.O2)
+	CanalRow.add_back_glow(_glow, back, row)
 	CanalRow.add_glow(_glow, row, Vector2.ZERO, district == &"wallen")
 	if _glow:
 		_glow.queue_redraw()

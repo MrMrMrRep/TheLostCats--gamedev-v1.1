@@ -255,3 +255,38 @@ source `canal_kit_src/intl_a.png`).
 The scene change: `tools/scene_edits/2026_12_10_close_rows.py` (and the
 storage zone's `parked_cars` off).
 
+
+## 14. A livelier city: heights, the centre, the row behind (2026-12-10)
+
+- **Heights.** 54 new SpriteCook facades (13 raw renders, `tools/spritecook/heights_src`,
+  cut by `raw_sheet.py` into `canal_kit_src`, then `canal_kit.py` as before)
+  give every district taller and lower houses: from a two-storey corner shop
+  (169 art px) to a six-storey grand hotel (391), against about 255 for the
+  older kit. `CanalRow.TALL` mixes them into each district's pool; the storey
+  scale is the old kit's (a window about 15 x 29 art px).
+- **The city centre.** The row filler picks each house by where it stands
+  (`CanalRow.pool_at`): within `CENTRE_NEAR` (750 world px) of the red light
+  district's middle the old town and the canal belt get the centre's
+  restaurants, cocktail bars, casino and souvenir shops (`CENTRE`), the Wallen
+  a cocktail bar or a casino between the red windows; out to `CENTRE_EDGE`
+  (1350) the trendy spots: coffee bars, vinyl, vintage, plants, ramen
+  (`TRENDY`). Neon signs (`RedLightNight`) now hang on the centre's bars too,
+  fewer and fewer away from the red light (none past `CENTRE_EDGE`).
+- **The row behind.** Every row (not the park or the sheds) has a second
+  fill of the same stretch behind it (`CityBlock.back_row()`), drawn
+  `BACK_RAISE` (22 art px) higher and darker (`BACK_TINT`): it shows over the
+  lower houses and between the gables. Its windows light up dimly at night,
+  only where they show over the front row.
+- **Red windows.** In about half of them a woman stands, backlit: a dark
+  shape that shifts her weight and drifts a step now and then
+  (`NightGlow.WINDOW_LADY`, `CanalRow.LADY_SHARE`).
+- **On the pavement and the walls** (`WorldCityLife`, added by the map at
+  runtime; props from `tools/spritecook/props_kit.py`, `PropKit`): terraces in
+  front of the cafés, bars and restaurants with people at the tables (they
+  take a sip now and then) and a heater glowing at night; kiosks with papers,
+  vending machines, flower and fries carts, ad columns, more of them in the
+  centre; poster ads where a facade has plain wall (`AdSpots`, from
+  `tools/spritecook/ad_spots.py`) and billboards on the low flat roofs, both
+  lit at night; strings of warm white bulbs from house to house in the
+  centre. They keep `KEEP_CLEAR` (24 world px) from doors and the people you
+  talk to. The numbers are the constants at the top of `city_life.gd`.
