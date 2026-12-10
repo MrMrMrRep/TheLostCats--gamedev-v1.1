@@ -94,8 +94,7 @@ func _ready() -> void:
 		var yard := WorldBackyard.new()
 		yard.name = "Backyard"
 		$Buildings.add_child(yard)
-	COLOR_GRADE.attach(self)                # teal sky and haze towards a clear azure
-	WorldBloom.attach(self)                 # at night the lights bleed a soft glow
+	COLOR_GRADE.attach(self)                # teal sky and haze towards a clear azure; at night the bloom
 	WorldAtmosphere.attach(self)            # morning mist, the sunset glow, rain (WorldWeather)
 	var weather := WorldWeather.new()
 	weather.name = "Weather"

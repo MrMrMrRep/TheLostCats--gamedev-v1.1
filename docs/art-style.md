@@ -142,7 +142,7 @@ Benchmark: a bright pixel street (clear azure sky, white clouds, hazy high-rises
 | Lamp-lit people | `NightGlow.light_at()` (a register of every lamp's light), `WorldMap._process`, `Npc`, `WorldPedestrians` | At night the band, the NPCs and the passers-by get lit in the lamp's colour when they stand under one (up to `LIT_GAIN`), and stay dark in between |
 | Soft shadows | `scripts/fx/soft_shadow.gd` | Under the band (also in levels), the NPCs, the passers-by and the band's van (the traffic draws its own); fainter at night and in the air |
 | Street light by area | `NightGlow.lamp_colour()` | Warm white in town, orange sodium on the motorway, the industry and at the storage, cool white at the airport |
-| Night bloom | `shaders/bloom.gdshader`, `scripts/world/bloom.gd` (layer 31) | Bright lights bleed a soft glow; off by day |
+| Night bloom | `shaders/color_grade_bloom.gdshader` (`bloom`, set by `WorldColorGrade`) | Bright lights bleed a soft glow, from the screen's mipmaps, in the colour grade's own pass (no extra full-screen pass); at night only (by day the plain grade: no mipmaps built) |
 | Living windows | `NightGlow` (`WINDOW_TV`, `WINDOW_PERSON`, `WINDOW_SWITCH`) | A few lit windows flicker with a TV, show someone moving behind the curtain, or switch off for a while; redrawn a few times a second, near the camera only |
 | Canal life | `scripts/world/canal_life.gd` | Tour boats (lit at night), sloops with a flag, rowing boats, all with a wake; ducks and swans leaving ripple rings |
 | Moon on the water | `water_reflection.gdshader` (`moon_x`, `moon`), `WorldSky.moon_uv_x` | A pale shimmering column under the moon |

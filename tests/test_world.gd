@@ -378,9 +378,10 @@ func _test_graphics() -> void:
 	var dc = load("res://scripts/world/day_cycle.gd")
 	var ng = load("res://scripts/world/night_glow.gd")
 	var have := true
-	for n in ["Bloom", "Atmosphere", "Weather", "CanalLife", "StreetDetails"]:
+	for n in ["ColorGrade", "Atmosphere", "Weather", "CanalLife", "StreetDetails"]:
 		have = have and map.get_node_or_null(n) != null
-	_check(have, "bloom, atmosphere, weather, canal life and street details are on the map")
+	_check(have and load("res://shaders/color_grade_bloom.gdshader").code.contains("BLOOM"),
+		"the colour grade (with the night bloom), atmosphere, weather, canal life and street details are on the map")
 	_check(ng.lamp_colour(18400.0).g < 0.7 and ng.lamp_colour(12000.0).g > 0.8 and ng.lamp_colour(19500.0).b > 0.95,
 		"street light: orange sodium by the storage, warm white in town, cool white at the airport")
 	_check(map.leader.get_node_or_null("Shadow") != null and map.leader.get_child(0).name == "Shadow",
