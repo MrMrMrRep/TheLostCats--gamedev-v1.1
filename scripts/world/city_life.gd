@@ -4,8 +4,10 @@ extends Node2D
 ## - terraces in front of the cafés, bars and restaurants: parasols, chairs
 ##   and people at the tables (they take a sip now and then), a heater that
 ##   glows at night, an olive tree, a menu board,
-## - kiosks with papers and magazines, vending machines, flower and fries
-##   carts and ad columns on the pavement, more of them in the city centre,
+## - kiosks with papers and magazines, vending machines, flower, fries, ice
+##   cream and stroopwafel carts, a herring stand, benches, planters, a food
+##   truck, mailboxes and ad columns on the pavement, all over the town and
+##   more of them in the city centre; never two of a kind side by side,
 ## - poster ads on the walls (AdSpots) and billboards on the flat roofs of the
 ##   lower houses, lit like lightboxes at night,
 ## - strings of warm white lights draped from house to house in the city
@@ -15,8 +17,14 @@ extends Node2D
 ## Added by the world map at runtime. Origin: x 0, y = the street line.
 
 const TERRACE_FACADES := ["cafe", "italian", "pizza", "brasserie", "kroeg", "coffee", "ramen", "bakery", "cocktail", "bar"]
-const PARASOLS: Array[StringName] = [&"parasol_red", &"parasol_green", &"parasol_red2"]
+const PARASOLS: Array[StringName] = [&"parasol_red", &"parasol_green", &"parasol_red2", &"parasol_navy", &"parasol_cream", &"parasol_yellow"]
 const PATRONS: Array[StringName] = [&"p_wine", &"p_beer", &"p_coffee", &"p_laugh", &"p_paper", &"p_tourist"]
+## Beside a parasol: one of these; a high table gets someone on their own chair (SOLO).
+const TERRACE_EXTRAS: Array[StringName] = [&"heater", &"heater2", &"olive", &"olive2", &"menu_board", &"menu_board2",
+	&"bar_table", &"bar_table2", &"hedge", &"hedge2", &"easel", &"easel2"]
+const SOLO: Array[StringName] = [&"q_wine", &"q_cap", &"q_laptop", &"q_pastry", &"q_phone", &"q_rain"]
+const SOLO_SHARE := 0.8                     # of the high tables
+const NO_FLIP := ["ad_", "vend", "atm", "mailbox", "paper_rack"]
 const SEATS := [0.16, 0.84]                 # across a parasol set: its two chairs
 const TERRACE_SHARE := 0.6                  # of the cafés and restaurants
 const PATRON_SHARE := 0.75                  # of the chairs
@@ -31,14 +39,23 @@ const LIGHTS_SAG := 6.0
 const BULB_STEP := 3.5
 const KEEP_CLEAR := 24.0                    # world px either side of a door or someone you talk to
 const PROP_GAP := 4.0                       # world px between two things on the pavement
-const STREET := {                           # district -> [prop, share per facade]: pavement things away from the terraces
-	&"centre": [[&"kiosk", 0.06], [&"vend_red", 0.07], [&"vend_blue", 0.05], [&"flower_cart", 0.05],
-		[&"fries_cart", 0.06], [&"ad_column", 0.05], [&"menu_board", 0.05], [&"olive", 0.04]],
-	&"trendy": [[&"kiosk", 0.07], [&"vend_blue", 0.05], [&"flower_cart", 0.06], [&"ad_column", 0.05],
-		[&"menu_board2", 0.06], [&"olive2", 0.08]],
-	&"canal": [[&"flower_cart", 0.03], [&"ad_column", 0.03], [&"olive", 0.04], [&"kiosk", 0.015]],
-	&"hotels": [[&"vend_red", 0.08], [&"ad_column", 0.08], [&"olive2", 0.1], [&"kiosk", 0.05]],
-	&"flats": [[&"vend_red", 0.12], [&"vend_blue", 0.1], [&"ad_column", 0.05]],
+const STREET_GAP := 14.0                    # world px at least before a pavement prop: spread out, not in clumps
+const STREET := {                           # district -> [share of the facades, its props]: away from the terraces
+	&"centre": [0.55, [&"kiosk", &"vend_red", &"vend_blue", &"flower_cart", &"fries_cart", &"ad_column", &"icecream_cart",
+		&"stroop_cart", &"herring_stand", &"paper_rack", &"atm", &"flower_stand", &"tulip_box", &"mailbox", &"menu_board", &"olive"]],
+	&"trendy": [0.5, [&"kiosk", &"vend_blue", &"flower_stand", &"ad_column", &"menu_board2", &"olive2", &"stroop_cart",
+		&"bench", &"tulip_box", &"planter_tree", &"food_truck", &"easel2"]],
+	&"canal": [0.42, [&"flower_cart", &"ad_column", &"olive", &"kiosk", &"bench", &"tulip_box", &"planter_tree",
+		&"mailbox", &"icecream_cart", &"herring_stand", &"paper_rack", &"stroop_cart"]],
+	&"oldtown": [0.45, [&"kiosk", &"paper_rack", &"flower_cart", &"herring_stand", &"bench", &"mailbox", &"tulip_box",
+		&"stroop_cart", &"ad_column"]],
+	&"wallen": [0.4, [&"fries_cart", &"vend_red", &"atm", &"ad_column", &"herring_stand", &"paper_rack"]],
+	&"hotels": [0.45, [&"vend_red", &"ad_column", &"olive2", &"kiosk", &"atm", &"planter_tree", &"paper_rack", &"mailbox",
+		&"flower_stand"]],
+	&"flats": [0.45, [&"vend_red", &"vend_blue", &"ad_column", &"bottle_bank", &"mailbox", &"bench", &"atm", &"food_truck",
+		&"planter_tree"]],
+	&"park": [0.5, [&"bench", &"icecream_cart", &"planter_tree", &"bottle_bank"]],
+	&"industry": [0.4, [&"food_truck", &"bottle_bank", &"vend_blue"]],
 }
 const LIGHTBOX := Color(1.0, 0.92, 0.78)
 const VEND_GLOW := {&"vend_red": Color(1.0, 0.5, 0.45), &"vend_blue": Color(0.6, 0.8, 1.0)}
@@ -103,8 +120,7 @@ func _setup() -> void:
 	blocks.sort_custom(func(p, q): return p.global_position.x < q.global_position.x)
 	var last_end := -INF                    # right edge of the last thing on the pavement
 	for b: CityBlock in blocks:
-		if CanalRow.OPEN_JOINTS.has(b.district):
-			continue
+		var open := CanalRow.OPEN_JOINTS.has(b.district)   # the park and the sheds: only a bench or a truck
 		var row: Array = b.kit_row().duplicate()
 		row.sort_custom(func(p, q): return p[1] < q[1])
 		for i in row.size():
@@ -115,6 +131,11 @@ func _setup() -> void:
 			var wx := x0 + global_position.x
 			var near := 0.0 if is_nan(centre) else clampf(1.0 - absf(wx + w * 0.5 - centre) / CanalRow.CENTRE_EDGE, 0.0, 1.0)
 			var central := CanalRow.CENTRE_DISTRICTS.has(b.district) and near > 0.0
+			if open:
+				if not String(n).contains("gate") and not String(n).begins_with("door_") \
+						and _street_prop(b.district, x0, w, last_end, clear, rng):
+					last_end = props[-1][0] + PropKit.SIZES[props[-1][1]].x * 0.25
+				continue
 			_add_ads(n, x0, near if central else 0.0, b.district == &"hotels", rng)
 			if central and b.district != &"wallen" and i + 1 < row.size() and rng.randf() < lerpf(LIGHTS_SHARE.x, LIGHTS_SHARE.y, near):
 				var n2: StringName = row[i + 1][0]
@@ -125,37 +146,70 @@ func _setup() -> void:
 				continue
 			var mid := x0 + w * 0.5
 			if _terrace_facade(n) and rng.randf() < TERRACE_SHARE:
-				var p: StringName = PARASOLS[rng.randi_range(0, PARASOLS.size() - 1)]
+				var p: StringName = _pick(PARASOLS, rng)
 				var pw: float = PropKit.SIZES[p].x * 0.5
 				if mid - pw * 0.5 > last_end + PROP_GAP and _free(mid, pw * 0.5, clear):
 					props.append([mid, p, false])
 					for k in SEATS.size():
 						if rng.randf() < PATRON_SHARE:
-							patrons.append([mid - pw * 0.5 + pw * SEATS[k], PATRONS[rng.randi_range(0, PATRONS.size() - 1)],
+							var last: StringName = patrons[-1][1] if not patrons.is_empty() else &""
+							var who: Array = PATRONS.filter(func(q): return q != last)
+							patrons.append([mid - pw * 0.5 + pw * SEATS[k], who[rng.randi_range(0, who.size() - 1)],
 								k == 1, rng.randf() * TAU])
 					last_end = mid + pw * 0.5
 					var side := mid + pw * 0.5 + 3.0
-					var extra: StringName = [&"heater", &"olive", &"menu_board"][rng.randi_range(0, 2)]
+					var extra: StringName = _pick(TERRACE_EXTRAS, rng)
 					var ew: float = PropKit.SIZES[extra].x * 0.5
-					if side + ew <= x0 + w + 4.0 and _free(side + ew * 0.5, ew * 0.5, clear):
+					if side <= x0 + w + 2.0 and _free(side + ew * 0.5, ew * 0.5, clear):   # may stand in front of the next house
 						props.append([side + ew * 0.5, extra, false])
 						last_end = side + ew
+						if extra.begins_with("bar_table") and rng.randf() < SOLO_SHARE:
+							var q: StringName = _pick(SOLO, rng)
+							var qw: float = PropKit.SIZES[q].x * 0.5
+							if _free(last_end + qw * 0.5, qw * 0.5, clear):
+								props.append([last_end - 1.0 + qw * 0.5, q, true])   # on their own chair, facing the table
+								last_end += qw - 1.0
 					continue
 			var kind := &"trendy" if String(n).begins_with("trd_") else b.district
 			if central and near > 0.45:
 				kind = &"centre"
-			for e: Array in STREET.get(kind, []):
-				if rng.randf() >= e[1]:
-					continue
-				var pn: StringName = e[0]
-				var hw: float = PropKit.SIZES[pn].x * 0.25
-				var px := x0 + rng.randf_range(hw, maxf(w - hw, hw))
-				if px - hw > last_end + PROP_GAP and _free(px, hw, clear):
-					props.append([px, pn, rng.randf() < 0.5 and not pn.begins_with("ad_") and not pn.begins_with("vend")])
-					last_end = px + hw
-				break
+			if _street_prop(kind, x0, w, last_end, clear, rng):
+				last_end = props[-1][0] + PropKit.SIZES[props[-1][1]].x * 0.25
 	_drawn = Vector2.ZERO
 	queue_redraw()
+
+
+## One pavement prop in front of a facade (x0, w: local world px), now and
+## then (STREET), never the same kind as the two before it. True: placed.
+func _street_prop(kind: StringName, x0: float, w: float, last_end: float, clear: Array[float],
+		rng: RandomNumberGenerator) -> bool:
+	var spec: Array = STREET.get(kind, [0.0, []])
+	if rng.randf() >= spec[0]:
+		return false
+	var pn: StringName = _pick(spec[1], rng)
+	var hw: float = PropKit.SIZES[pn].x * 0.25
+	var px := x0 + rng.randf_range(hw, maxf(w - hw, hw))
+	if px - hw <= last_end + STREET_GAP or not _free(px, hw, clear):
+		return false
+	props.append([px, pn, rng.randf() < 0.5 and NO_FLIP.all(func(k): return not String(pn).begins_with(k))])
+	return true
+
+
+## A prop of `pool`, not of the same family (name without its number) as
+## the last two on the pavement.
+func _pick(pool: Array, rng: RandomNumberGenerator) -> StringName:
+	var recent: Array[String] = []
+	for i in range(maxi(props.size() - 2, 0), props.size()):
+		recent.append(family(props[i][1]))
+	var ok: Array = pool.filter(func(n): return not recent.has(family(n)))
+	if ok.is_empty():
+		ok = pool
+	return ok[rng.randi_range(0, ok.size() - 1)]
+
+
+## parasol_red2 -> parasol_red: two of those side by side look the same.
+static func family(n: StringName) -> String:
+	return String(n).rstrip("0123456789")
 
 
 func _terrace_facade(n: StringName) -> bool:

@@ -133,7 +133,7 @@ Benchmark: a bright pixel street (clear azure sky, white clouds, hazy high-rises
 ## Water and night lights (2026-12-10)
 
 - **Reflections**: `shaders/water_reflection.gdshader` mirrors the screen above the water. The Water node draws at z 4, after the band, the van (z 2), the traffic (z 1, 3) and the quay trees, before the front layers (viaducts, tree clumps) that stand in front of the canal. The houseboats and the water life float on top (z 4, after the Water node). The mirror starts 24 world rows above the waterline (halfway across the road: `WorldWater.street_gap`), so the order down the water is: the road and what's on it, the pavement and the band, the houses, the sky.
-- **Ripples**: the mirror sways sideways (`wobble`, world px) and stretches up and down (`stretch`) in slow rolling waves anchored to the world, calm by the quay and livelier further out; thin glints and troughs drift along the surface in lanes and shimmer (`glints`). The title screen's water is a little livelier and mirrors the cats (it draws after them).
+- **Ripples**: the mirror sways sideways (`wobble`, world px) and stretches up and down (`stretch`) in slow rolling waves anchored to the world, calm by the quay and livelier further out; thin glints and troughs drift along the surface in lanes and shimmer (`glints`). The mirror is broken into two-row bands that slide apart (`band_shift`), the ripple troughs hide part of it (`trough_hide`), so the reflection is never complete; the water gets darker and bluer further down (`depth_rows`, `tint_far`) and towards the bottom of the view (`deep_dark`). The title screen's water is a little livelier and mirrors the cats (it draws after them).
 - **Lamps** (`NightGlow.add_lamp`): a halo with a soft 1/d²-like falloff, a cone of light down to the ground and a warm pool where it lands; the motorway lamps too (`add_cone`). Lit windows spill a little light around their frame.
 
 ## The graphics pass (2026-12-10)
@@ -151,6 +151,6 @@ Benchmark: a bright pixel street (clear azure sky, white clouds, hazy high-rises
 | Sky | `scripts/world/sky.gd` | A third, high thin cloud layer; twinkling stars; now and then a shooting star |
 | Street details | `scripts/world/street_details.gd` | Chimney smoke, Dutch flags on the landmarks and Amsterdam flags on a few houses, curtains moving by day, pigeons on the roofs that fly off when the band comes close |
 | The International | `PaintedRoomArt.lights`, `dust` | The painted lamps glow and flicker a touch; dust drifts in the attic window's light |
-| Zoom | the pause menu (Zoom in / out), `+` / `-` | `Game.view_zoom`: 70%, 85%, 100%, 115%, 130% on top of the camera's own, on the map and in the levels. Zoomed out the map's view tilts: the far layers rise (`WorldParallax.tilt`, up to `WorldMap.TILT_LIFT`), so we look over the roofs and further away, and more water shows |
+| Zoom | the pause menu (Zoom in / out), `+` / `-` | `Game.view_zoom`: 55%, 70%, 85%, 100%, 115%, 130%, 145% on top of the camera's own, on the map and in the levels. Zoomed out the map's view tilts: the far layers rise (`WorldParallax.tilt`, up to `WorldMap.TILT_LIFT`), so we look over the roofs and further away, and more water shows |
 | Sky changes | `WorldSky._Gradient` | When the sky's palette colours change (dawn, dusk) the new sky blends in over 2.5 s instead of jumping |
 

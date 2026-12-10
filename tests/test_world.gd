@@ -6,7 +6,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 118
+const EXPECTED_CHECKS := 119
 const GY := 288.0
 const WALK_SPEED := 180.0                   # Joep, px/s
 const ACTIONS := ["move_left", "move_right", "jump", "interact"]
@@ -315,6 +315,18 @@ func _test_city_life() -> void:
 		and life.lights.size() >= 5 and doors.is_empty(),
 		"terraces with people at the tables (%d, %d people), kiosks, vending machines, light strings (%d), doors kept clear %s"
 			% [count.call("parasol"), life.patrons.size(), life.lights.size(), doors])
+	var kinds := {}
+	var twins := []
+	var gap := 0.0
+	for i in life.props.size():
+		var pr: Array = life.props[i]
+		kinds[pr[1]] = true
+		if i > 0:
+			gap = maxf(gap, pr[0] - life.props[i - 1][0])
+			if life.family(pr[1]) == life.family(life.props[i - 1][1]):
+				twins.append("%s at %.0f" % [pr[1], pr[0] + life.global_position.x])
+	_check(twins.is_empty() and kinds.size() >= 30 and gap < 700.0,
+		"%d kinds of props all over the town (largest gap %.0f px), never two of a kind side by side %s" % [kinds.size(), gap, twins])
 	var night = map.get_node("RedLightNight")
 	var out := 0
 	var far := 0

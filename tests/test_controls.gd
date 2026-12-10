@@ -164,10 +164,12 @@ func _test_pause() -> void:
 	pause.choose(pause._actions.find(&"zoom_out"))
 	var z_out: Vector2 = cam.zoom
 	pause.choose(pause._actions.find(&"zoom_out"))
+	pause.choose(pause._actions.find(&"zoom_out"))
 	var z_min: Vector2 = cam.zoom
 	_check(pause.is_open and is_equal_approx(z_in.x, z0.x * 1.15) and is_equal_approx(z_out.x, z0.x * 0.7)
-		and is_equal_approx(z_min.x, z0.x * 0.7),
-		"Zoom in / out: 70%%, 85%%, 100%%, 115%%, 130%%, the menu stays open (%.2f -> %.2f / %.2f)" % [z0.x, z_in.x, z_out.x])
+		and is_equal_approx(z_min.x, z0.x * 0.55) and game.VIEW_ZOOMS.max() == 1.45,
+		"Zoom in / out: 55%%, 70%%, 85%%, 100%%, 115%%, 130%%, 145%%, the menu stays open (%.2f -> %.2f / %.2f / %.2f)" % [z0.x, z_in.x, z_out.x, z_min.x])
+	game.zoom_view(1)
 	game.zoom_view(1)
 	game.zoom_view(1)
 	_check(is_equal_approx(cam.zoom.x, z0.x) and is_equal_approx(game.view_zoom, 1.0), "back to normal zoom")

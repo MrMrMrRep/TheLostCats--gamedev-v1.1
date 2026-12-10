@@ -30,9 +30,12 @@ uniform vec4 world_tint : source_color = vec4(1.0);   // the night tint, for the
 uniform float night_clear = 0.3;            // at night this much less water colour over the mirror (lights show)
 uniform float streak = 0.3;                 // strength of the light columns at night
 uniform float streak_reach = 44.0;          // world rows above the mirrored part a light can come from
-uniform float depth_rows = 160.0;         // world rows over which the water darkens
-uniform float tint_near = 0.22;             // a light teal wash by the quay; the houses stay visible
-uniform float tint_far = 0.5;               // ...a little more colour further out
+uniform float depth_rows = 75.0;          // world rows over which the water darkens
+uniform float tint_near = 0.3;              // a teal wash by the quay; the houses stay visible
+uniform float tint_far = 0.72;              // ...much more colour further out: the mirror fades into the deep
+uniform float band_shift = 2.6;             // world px the rows of the mirror slide apart, out on the water (stepped, like pixel ripples)
+uniform float trough_hide = 0.55;                // how much of the mirror the ripple troughs hide, out on the water
+uniform float deep_dark = 0.35;             // the bottom of the view this much darker (depth)
 uniform float squash = 1.0;                 // 1 = the canal is a straight mirror of the street
 uniform float ripple = 0.08;                // (old, unused) almost still: a few lines, not a smear
 uniform float wobble = 1.1;                 // world px the mirror sways sideways, out on the water
@@ -84,6 +87,11 @@ void fragment() {
 	float w2 = sin(row * 0.37 - wxf * 0.021 - t * 1.1 + 2.3);
 	float w3 = sin(row * 2.1 + wxf * 0.11 + t * 2.7);
 	float sway = (w1 * 0.5 + w2 * 0.35 + w3 * 0.15) * calm * wobble;           // world px
+	// Rows of the mirror slide apart in bands of two (a whole world px at a
+	// time, slowly): the reflection breaks up into shifted strips.
+	float band = floor(row / 2.0);
+	float bs = sin(band * 1.93 + wxf * 0.013 + t * 1.15) * 0.6 + sin(band * 0.71 - t * 0.75 + 1.7) * 0.4;
+	sway += floor(bs * band_shift * calm + 0.5);
 	float lift = sin(wxf * 0.07 + row * 0.6 - t * 1.3) * stretch * calm;      // world rows
 	float src_row = max(row * squash + skip_rows + lift, skip_rows);         // a flip of the street side
 	vec2 ruv = vec2(SCREEN_UV.x + sway * px_per_world * px.x, water_top_uv - (src_row + 0.5) * px_per_world * px.y);
@@ -96,7 +104,14 @@ void fragment() {
 	// The example canal: the street upside down, only a little darker and teal.
 	vec3 tint = world_tint.rgb;
 	vec3 water = mix(water_color.rgb, deep_color.rgb, depth) * tint;
-	vec3 c = mix(s * 0.92, water, mix(tint_near, tint_far, depth) * (1.0 - night_clear * night));
+	vec3 c = mix(s * mix(0.92, 0.78, depth), water, mix(tint_near, tint_far, depth) * (1.0 - night_clear * night));
+	// The troughs of the ripples don't mirror the street: lanes of plain
+	// water drifting along, more of them further out.
+	if (row > 2.0) {
+		float tr = 0.5 + 0.5 * sin(band * 2.7 + wxf * 0.06 - t * (band - floor(band / 2.0) * 2.0 > 0.5 ? 1.3 : -1.0));
+		float hide = smoothstep(0.55, 0.85, tr) * trough_hide * mix(0.45, 1.0, depth);
+		c = mix(c, water * 0.95, hide * (1.0 - 0.5 * night));
+	}
 	// The waves catch the light: a soft brighter/darker roll with the ripple...
 	c *= 1.0 + 0.06 * w1 * calm;
 	// ...and thin glints (light) and troughs (dark) drift along the surface,
@@ -166,6 +181,9 @@ void fragment() {
 		float on = step(0.45, h) * (1.0 - age) * (1.0 - smoothstep(0.4, 1.0, ring));
 		c = mix(c, highlight.rgb * tint, on * 0.5 * rain);
 	}
+	// Depth: the water darkens towards the bottom of the view.
+	float view = clamp((SCREEN_UV.y - water_top_uv) / max(1.0 - water_top_uv, 0.05), 0.0, 1.0);
+	c *= 1.0 - deep_dark * view * view;
 	// The dark line along the quay.
 	if (row < 1.0) {
 		c = T0 * tint;

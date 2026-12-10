@@ -9,7 +9,7 @@ signal view_zoom_changed(zoom: float)
 
 const MEMBERS: Array[StringName] = [&"joep", &"jay", &"nikki", &"germ", &"geoff"]
 const CHARM_DISCOUNT := 0.7                 # Geoff selected: everything costs 30% less
-const VIEW_ZOOMS: Array[float] = [0.7, 0.85, 1.0, 1.15, 1.3]   # the pause menu's zoom: 70%, 85%, 100%, 115%, 130%
+const VIEW_ZOOMS: Array[float] = [0.55, 0.7, 0.85, 1.0, 1.15, 1.3, 1.45]   # the pause menu's zoom: 55% .. 145%
 
 var active_member: int = 0
 var coins: int = 0
