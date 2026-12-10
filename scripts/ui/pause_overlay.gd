@@ -19,6 +19,7 @@ const CONTROLS := [
 
 const TITLE_SCENE := "res://scenes/ui/title.tscn"
 const MAP_SCENE := "res://scenes/world/world_map.tscn"
+const BASE_SCENE := "res://scenes/levels/base.tscn"
 
 var is_open := false
 
@@ -78,29 +79,46 @@ func toggle() -> void:
 		_build_menu(scene)
 
 
-## What the menu offers here: in a level also restart the room / back to the map.
+## What the menu offers here: in a level also restart the room (everyone in
+## it back to its checkpoint), restart the whole level from its entrance, or
+## go back to the map. The base is no level to restart.
 func _build_menu(scene: Node) -> void:
 	_actions = [&"resume"]
 	var names: Array = ["Resume"]
-	if scene == null:
-		scene = get_tree().get_first_node_in_group(&"level")
-	if scene is Level and scene.party_only:     # a real level (not the base)
-		_actions.append_array([&"restart", &"map"])
-		names.append_array(["Restart room", "Back to the map"])
+	var level := _level()
+	if level and level.scene_file_path != BASE_SCENE:
+		_actions.append_array([&"restart", &"restart_level", &"map"])
+		names.append_array(["Restart room", "Restart level", "Back to the map"])
 	_actions.append(&"title")
 	names.append("Title screen")
 	_menu.selected = 0
 	_menu.set_options(names)
 
 
+## The level being played (the current scene, or in tests the one in the tree).
+func _level() -> Level:
+	var level := get_tree().current_scene as Level
+	if level == null:
+		level = get_tree().get_first_node_in_group(&"level") as Level
+	return level
+
+
+## Menu entry `i`, as the menu shows it (also for tests).
+func choose(i: int) -> void:
+	_on_chosen(i)
+
+
 func _on_chosen(i: int) -> void:
 	var what: StringName = _actions[i]
 	toggle()                                # close first: unpaused
+	var level := _level()
 	match what:
 		&"restart":
-			var level := get_tree().current_scene as Level
 			if level:
 				level.restart_room()
+		&"restart_level":                   # from the start: the level as it was when you came in
+			if level and level.scene_file_path != "":
+				SceneRouter.go_to(level.scene_file_path)
 		&"map":
 			SceneRouter.go_to(MAP_SCENE, StringName(Game.get_flag(&"map_return", "")))
 		&"title":

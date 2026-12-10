@@ -26,7 +26,7 @@ Design decisions come from [`gdd-review.md`](gdd-review.md) (§2 fixes, §4 valu
 - **Camera:** deadzone, look-ahead, room bounds, zoom 1× (map) / 2× (rooms), tween on switch and door.
 - **Pace & juice:** two music loops with crossfade, dust, squash/stretch, hit-stop, screen shake, placeholder SFX.
 - **End-of-level screen:** Finished / Completed (NPCs talked to x/y).
-- **Pause menu** (resume, restart room, quit) and a simple title screen.
+- **Pause menu** (resume, restart room, restart level, quit) and a simple title screen.
 
 ### Not in v1 (later versions)
 Procedural map, day/night and police, money/fans/merch economy, studio and van upgrades, shops that sell, festival/stadium/harbor, Whiskey/Joint rage modes, traps (Joep), cable bridge (Nikki), Karl/Beth/Frank/Gwinny, hard mode, save system, final band sprites, controller rebinding.
@@ -180,7 +180,7 @@ Blockout with grey tiles first, then dress with the amwoods tileset. One new ide
 - [ ] Zoom tween 1× ↔ 2× on world ↔ level transitions (doors fade; no zoom tween yet)
 - [x] Landing dust, jump puff, squash/stretch on jump/land, hit-stop on hits, screen shake on ground-pound/break/hurt (`scripts/fx/`)
 - [x] Placeholder SFX (`audio/sfx/`, made by `tools/make_audio.py`): jump, land, hit, death, pickup, coin, door, switch, bass, hack, lever, break, pound, punch, squeak, talk, sleep, gwinny
-- [x] Title screen + pause menu (resume / restart room / back to the map)
+- [x] Title screen + pause menu (resume / restart room / restart level / back to the map)
 
 ### M11 — Playtest, tune & balance
 - [ ] Run the full slice start → finish without errors in the console
