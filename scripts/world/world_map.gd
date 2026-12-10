@@ -454,10 +454,19 @@ func board(v: Vehicle, anywhere := false) -> void:
 		v.riders.clear()
 		for m in [leader] + party.filter(func(x: BandMember) -> bool: return x != leader):
 			v.riders.append(m.profile.sprite_frames)
+		var geordie := _geordie()           # Geordie drives the van: he gets in too
+		v.driver = geordie.sprite_frames if geordie else null
+		if geordie:
+			geordie.visible = false
 		radio.power(true)
 		Audio.hush_music(true)
 	_cooldown = INTERACT_COOLDOWN
 	_update_vehicle_hint()
+
+
+## Geordie, the van's driver (the NPC by the storage).
+func _geordie() -> Npc:
+	return get_node_or_null("Places/Storage/Geordie") as Npc
 
 
 func leave_vehicle() -> bool:
@@ -480,6 +489,8 @@ func leave_vehicle() -> bool:
 		m.visible = true
 		_bikes[m].visible = false
 		BikeRiders.unmount(m)
+	if v.kind == Vehicle.Kind.VAN and _geordie():   # back at his spot by the storage
+		_geordie().visible = true
 	leader.set_physics_process(true)
 	if v.kind == Vehicle.Kind.BIKES:        # everyone gets off where they are; the bikes park by the leader
 		leader.respawn(Vector2(v.global_position.x, GROUND_Y), leader.health.hp)

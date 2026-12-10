@@ -42,6 +42,7 @@
 [ext_resource type="Script" path="res://scripts/world/quay_trees.gd" id="92_qtree"]
 [ext_resource type="Script" path="res://scripts/world/kit_landmark.gd" id="93_kitlm"]
 [ext_resource type="Script" path="res://scripts/world/red_light.gd" id="94_redlt"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/characters/npc_geordie/npc_geordie_frames.tres" id="95_geord"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ao3qg"]
 shader = ExtResource("27_078hn")
@@ -856,8 +857,11 @@ collision_layer = 32
 collision_mask = 4
 monitorable = false
 script = ExtResource("22_2eufk")
+tint = Color(1, 1, 1, 1)
+sprite_frames = ExtResource("95_geord")
 tour_quest = true
 talk_lines = PackedStringArray("Lovely day for it.")
+idle_extras = PackedStringArray("idle_drinking", "idle_smoking", "rock_out")
 area_size = Vector2(36, 36)
 
 [node name="ParkingStorage" type="Node2D" parent="Places/Storage" unique_id=880753896]
