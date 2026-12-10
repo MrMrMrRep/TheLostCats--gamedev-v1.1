@@ -42,21 +42,26 @@ music = &"level_tense"
 [node name="BarWall" type="Node2D" parent="Backdrops" unique_id=410768419]
 script = ExtResource("2_kfuru")
 texture = ExtResource("3_te8ly")
+lights = PackedVector3Array(95, 93, 22, 208, 93, 22, 20, 111, 15, 294, 122, 15, 460, 127, 15, 518, 100, 14)
 
 [node name="StairsWall" type="Node2D" parent="Backdrops" unique_id=299915409]
 position = Vector2(1200, 0)
 script = ExtResource("2_kfuru")
 texture = ExtResource("4_wu2ue")
+lights = PackedVector3Array(287, 55, 26, 287, 97, 15)
 
 [node name="CorridorWall" type="Node2D" parent="Backdrops" unique_id=1129050407]
 position = Vector2(2400, 0)
 script = ExtResource("2_kfuru")
 texture = ExtResource("5_ytyw6")
+lights = PackedVector3Array(22, 143, 16, 298, 143, 16, 451, 145, 16)
 
 [node name="AtticWall" type="Node2D" parent="Backdrops" unique_id=988050714]
 position = Vector2(3600, 0)
 script = ExtResource("2_kfuru")
 texture = ExtResource("6_ru31q")
+lights = PackedVector3Array(160, 46, 22)
+dust = Rect2(22, 86, 60, 110)
 
 [node name="Ground" type="TileMapLayer" parent="." unique_id=2087762260]
 visible = false

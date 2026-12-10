@@ -106,19 +106,21 @@ func _draw() -> void:
 	var s := (0.94 if back else 1.0) * 0.5
 	for p in _people:
 		var k: float = 0.7 if p.kid else 1.0
+		SoftShadow.ellipse(self, Vector2(p.x, y + 0.5), 14.0 * k)
 		draw_set_transform(Vector2(p.x, y), 0.0, Vector2(p.dir * s * k, s * k))
-		_person(p, back)
+		_person(p, back, NightGlow.light_at(global_position + Vector2(p.x, y)))
 	draw_set_transform(Vector2.ZERO)
 
 
 ## A walking person in art px, ~54 tall, facing right, feet on y 0.
-func _person(p: Dictionary, back: bool) -> void:
+## `lit`: the street lamps' light on them (NightGlow.light_at), white by day.
+func _person(p: Dictionary, back: bool, lit := Color.WHITE) -> void:
 	var haze := 0.12 if back else 0.0
-	var o := PixelArt.OUTLINE
-	var skin: Color = (p.skin as Color).lerp(WorldPalette.HAZE, haze)
-	var shirt: Color = (p.shirt as Color).lerp(WorldPalette.HAZE, haze)
-	var pants: Color = (p.pants as Color).lerp(WorldPalette.HAZE, haze)
-	var hair: Color = (p.hair as Color).lerp(WorldPalette.HAZE, haze)
+	var o := PixelArt.OUTLINE * lit
+	var skin: Color = (p.skin as Color).lerp(WorldPalette.HAZE, haze) * lit
+	var shirt: Color = (p.shirt as Color).lerp(WorldPalette.HAZE, haze) * lit
+	var pants: Color = (p.pants as Color).lerp(WorldPalette.HAZE, haze) * lit
+	var hair: Color = (p.hair as Color).lerp(WorldPalette.HAZE, haze) * lit
 	var walking: bool = p.pause <= 0.0
 	var swing := sin(p.phase * 0.35) * 7.0 if walking else 0.0
 	# legs (far leg darker), shoes

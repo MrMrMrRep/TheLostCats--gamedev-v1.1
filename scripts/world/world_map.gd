@@ -95,6 +95,22 @@ func _ready() -> void:
 		yard.name = "Backyard"
 		$Buildings.add_child(yard)
 	COLOR_GRADE.attach(self)                # teal sky and haze towards a clear azure
+	WorldBloom.attach(self)                 # at night the lights bleed a soft glow
+	WorldAtmosphere.attach(self)            # morning mist, the sunset glow, rain (WorldWeather)
+	var weather := WorldWeather.new()
+	weather.name = "Weather"
+	add_child(weather)
+	var canal := WorldCanalLife.new()       # boats and birds on the canal, floating on the water
+	canal.name = "CanalLife"
+	canal.position = Vector2(0, GROUND_Y)
+	canal.z_index = $Water.z_index
+	add_child(canal)
+	move_child(canal, $Water.get_index() + 1)
+	var details := WorldStreetDetails.new() # chimney smoke, flags, curtains, pigeons on the roofs
+	details.name = "StreetDetails"
+	details.map = self
+	add_child(details)
+	move_child(details, $Buildings.get_index() + 1)
 	Audio.music(&"map_calm")
 	_read_markers()
 	zoom = cam_cfg.zoom_walk
@@ -180,6 +196,12 @@ func _ready() -> void:
 	hud.set_member(leader, band.members.find(leader))
 	_update_vehicle_hint()
 	MapCapture.from_args(self)              # dev: -- --capture=3:11800,... (screenshots, then quit)
+
+
+## At night the street lamps light the band when they walk under one.
+func _process(_delta: float) -> void:
+	for m in party:
+		m.modulate = NightGlow.light_at(m.global_position)
 
 
 func _physics_process(delta: float) -> void:
@@ -310,8 +332,9 @@ func _update_zoom(delta: float) -> void:
 ## Camera zoom + view height: the street sits low, with a band of canal below.
 func _apply_zoom() -> void:
 	var cam := band.camera
-	cam.zoom = Vector2(zoom, zoom)
-	var view_h := 360.0 / zoom
+	var z := zoom * Game.view_zoom          # the player's zoom (pause menu) on top of the camera's own
+	cam.zoom = Vector2(z, z)
+	var view_h := 360.0 / z
 	var c := cam_cfg
 	var water_visible := clampf(view_h * c.water_share, c.water_min, c.water_max)   # a strip of canal; facades get the rest
 	cam.fixed_y = WATER_LINE + water_visible - view_h / 2.0

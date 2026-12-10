@@ -149,6 +149,12 @@ func _ready() -> void:
 	sprite.animation_finished.connect(_on_animation_finished)
 	_placeholder_frames = sprite.sprite_frames
 	_apply_profile()
+	var shadow := SoftShadow.new()          # a soft shadow on the ground, behind the sprite
+	shadow.name = "Shadow"
+	shadow.follow = sprite
+	shadow.body = self
+	add_child(shadow)
+	move_child(shadow, 0)
 
 
 func set_profile(value: MovementProfile) -> void:

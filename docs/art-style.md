@@ -135,3 +135,20 @@ Benchmark: a bright pixel street (clear azure sky, white clouds, hazy high-rises
 - **Ripples**: the mirror sways sideways (`wobble`, world px) and stretches up and down (`stretch`) in slow rolling waves anchored to the world, calm by the quay and livelier further out; thin glints and troughs drift along the surface in lanes and shimmer (`glints`). The title screen's water is a little livelier and mirrors the cats (it draws after them).
 - **Lamps** (`NightGlow.add_lamp`): a halo with a soft 1/d²-like falloff, a cone of light down to the ground and a warm pool where it lands; the motorway lamps too (`add_cone`). Lit windows spill a little light around their frame.
 
+## The graphics pass (2026-12-10)
+
+| What | Where | Notes |
+|---|---|---|
+| Lamp-lit people | `NightGlow.light_at()` (a register of every lamp's light), `WorldMap._process`, `Npc`, `WorldPedestrians` | At night the band, the NPCs and the passers-by get lit in the lamp's colour when they stand under one (up to `LIT_GAIN`), and stay dark in between |
+| Soft shadows | `scripts/fx/soft_shadow.gd` | Under the band (also in levels), the NPCs, the passers-by and the band's van (the traffic draws its own); fainter at night and in the air |
+| Street light by area | `NightGlow.lamp_colour()` | Warm white in town, orange sodium on the motorway, the industry and at the storage, cool white at the airport |
+| Night bloom | `shaders/bloom.gdshader`, `scripts/world/bloom.gd` (layer 31) | Bright lights bleed a soft glow; off by day |
+| Living windows | `NightGlow` (`WINDOW_TV`, `WINDOW_PERSON`, `WINDOW_SWITCH`) | A few lit windows flicker with a TV, show someone moving behind the curtain, or switch off for a while; redrawn a few times a second, near the camera only |
+| Canal life | `scripts/world/canal_life.gd` | Tour boats (lit at night), sloops with a flag, rowing boats, all with a wake; ducks and swans leaving ripple rings |
+| Moon on the water | `water_reflection.gdshader` (`moon_x`, `moon`), `WorldSky.moon_uv_x` | A pale shimmering column under the moon |
+| Weather and air | `scripts/world/weather.gd`, `scripts/world/atmosphere.gd`, `shaders/atmosphere.gdshader` (layer 29) | Morning mist over the canal, the sunset (and sunrise) glow around the sun, now and then a shower: streaks, a duller overcast scene, the wet street mirroring what's above it, rings on the water. Dev: `-- --weather=rain / mist / dry` |
+| Sky | `scripts/world/sky.gd` | A third, high thin cloud layer; twinkling stars; now and then a shooting star |
+| Street details | `scripts/world/street_details.gd` | Chimney smoke, Dutch flags on the landmarks and Amsterdam flags on a few houses, curtains moving by day, pigeons on the roofs that fly off when the band comes close |
+| The International | `PaintedRoomArt.lights`, `dust` | The painted lamps glow and flicker a touch; dust drifts in the attic window's light |
+| Zoom | the pause menu (Zoom in / out), `+` / `-` | `Game.view_zoom`: x0.5, x0.67, x1, x1.5, x2 on top of the camera's own, on the map and in the levels |
+

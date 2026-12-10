@@ -41,10 +41,12 @@ func _initialize() -> void:
 	tm.visible = false
 	_add(scene, tm, "Ground")
 	var rooms := _add(scene, Node2D.new(), "Rooms")
-	_bar(_room(rooms, backs, "Bar", 0, "bar", S.MOSAIC))
-	_stairs(_room(rooms, backs, "Stairs", STEP, "stairs", S.BOARDS))
-	_corridor(_room(rooms, backs, "Corridor", STEP * 2, "corridor", S.CARPET))
-	_attic(_room(rooms, backs, "Attic", STEP * 3, "attic", S.BOARDS))
+	_bar(_room(rooms, backs, "Bar", 0, "bar", S.MOSAIC,
+		PackedVector3Array([95, 93, 22, 208, 93, 22, 20, 111, 15, 294, 122, 15, 460, 127, 15, 518, 100, 14])))
+	_stairs(_room(rooms, backs, "Stairs", STEP, "stairs", S.BOARDS, PackedVector3Array([287, 55, 26, 287, 97, 15])))
+	_corridor(_room(rooms, backs, "Corridor", STEP * 2, "corridor", S.CARPET,
+		PackedVector3Array([22, 143, 16, 298, 143, 16, 451, 145, 16])))
+	_attic(_room(rooms, backs, "Attic", STEP * 3, "attic", S.BOARDS, PackedVector3Array([160, 46, 22]), Rect2(22, 86, 60, 110)))
 	scene.set("start_room", NodePath("Rooms/Bar"))
 	scene.set("start_spawn", NodePath("Rooms/Bar/Start"))
 	scene.set("party_only", false)          # the whole band searches (Geoff is up in the attic)
@@ -140,11 +142,15 @@ func _attic(room: Node2D) -> void:
 
 ## A room at x `ox`: floor, side walls (painted, so hidden), camera bounds and
 ## the painting behind it.
-func _room(rooms: Node, backs: Node, room_name: String, ox: int, art: String, floor_style: int) -> Node2D:
+## `lights`: the painted lamps that glow (x, y, reach); `dust`: the window beam's dust.
+func _room(rooms: Node, backs: Node, room_name: String, ox: int, art: String, floor_style: int,
+		lights := PackedVector3Array(), dust := Rect2()) -> Node2D:
 	var a := Node2D.new()
 	a.set_script(load("res://scripts/levels/painted_room_art.gd"))
 	a.position = Vector2(ox, 0)
 	a.set("texture", load(ART + art + ".png"))
+	a.set("lights", lights)
+	a.set("dust", dust)
 	_add(backs, a, room_name + "Wall")
 	var room := Node2D.new()
 	room.set_script(load("res://scripts/levels/room.gd"))

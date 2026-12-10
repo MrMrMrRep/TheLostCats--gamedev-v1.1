@@ -65,3 +65,6 @@ func _process(_delta: float) -> void:
 	_mat.set_shader_parameter("px_per_world", maxf(final.get_scale().y * canvas.get_scale().y, 0.25))
 	_mat.set_shader_parameter("night", WorldDayCycle.night_now)
 	_mat.set_shader_parameter("world_tint", WorldDayCycle.tint_now)
+	_mat.set_shader_parameter("moon_x", WorldSky.moon_uv_x)
+	_mat.set_shader_parameter("moon", WorldSky.moon_amount)
+	_mat.set_shader_parameter("rain", WorldWeather.rain_now)

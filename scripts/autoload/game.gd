@@ -5,14 +5,17 @@ extends Node
 signal member_switched(index: int)
 signal flag_changed(flag: StringName, value: Variant)
 signal coins_changed(amount: int)
+signal view_zoom_changed(zoom: float)
 
 const MEMBERS: Array[StringName] = [&"joep", &"jay", &"nikki", &"germ", &"geoff"]
 const CHARM_DISCOUNT := 0.7                 # Geoff selected: everything costs 30% less
+const VIEW_ZOOMS: Array[float] = [0.5, 1.0 / 1.5, 1.0, 1.5, 2.0]   # the pause menu's zoom: out x2, x1.5, normal, in x1.5, x2
 
 var active_member: int = 0
 var coins: int = 0
 var party: Array[StringName] = MEMBERS.duplicate()   # who goes out on the world map (chosen at the base)
 var base_level := 1                         # the base (storage) upgrades: 1 = one room with a couch
+var view_zoom := 1.0                        # the player's zoom on top of the camera's own (VIEW_ZOOMS)
 var time_of_day := -1.0                     # clock hour 0..24 on the world map (-1: not started, uses DayConfig.start_hour)
 var _flags: Dictionary = {}
 
@@ -42,6 +45,18 @@ func set_flag(flag: StringName, value: Variant = true) -> void:
 
 func get_flag(flag: StringName, default: Variant = false) -> Variant:
 	return _flags.get(flag, default)
+
+
+## Zoom in (`step` 1) or out (-1) one step of VIEW_ZOOMS; returns the new zoom.
+func zoom_view(step: int) -> float:
+	var i := VIEW_ZOOMS.find(view_zoom)
+	if i < 0:
+		i = 2
+	i = clampi(i + step, 0, VIEW_ZOOMS.size() - 1)
+	if VIEW_ZOOMS[i] != view_zoom:
+		view_zoom = VIEW_ZOOMS[i]
+		view_zoom_changed.emit(view_zoom)
+	return view_zoom
 
 
 func in_party(id: StringName) -> bool:

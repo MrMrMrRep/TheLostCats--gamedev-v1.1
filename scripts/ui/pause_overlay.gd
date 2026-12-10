@@ -15,6 +15,7 @@ const CONTROLS := [
 	["Switch member", "1-5, Tab, Q"],
 	["Gather the band (hold)", "G"],
 	["Pause", "Esc / P"],
+	["Zoom in / out", "+ / -   (or in this menu)"],
 ]
 
 const TITLE_SCENE := "res://scenes/ui/title.tscn"
@@ -66,6 +67,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		toggle()
 		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo:   # + / -: zoom, anywhere
+		var k: Key = event.physical_keycode
+		if k in [KEY_EQUAL, KEY_KP_ADD, KEY_PLUS]:
+			Game.zoom_view(1)
+		elif k in [KEY_MINUS, KEY_KP_SUBTRACT]:
+			Game.zoom_view(-1)
+		else:
+			return
+		if is_open:
+			_build_menu(get_tree().current_scene)
+		get_viewport().set_input_as_handled()
 
 
 func toggle() -> void:
@@ -89,6 +101,8 @@ func _build_menu(scene: Node) -> void:
 	if level and level.scene_file_path != BASE_SCENE:
 		_actions.append_array([&"restart", &"restart_level", &"map"])
 		names.append_array(["Restart room", "Restart level", "Back to the map"])
+	_actions.append_array([&"zoom_in", &"zoom_out"])
+	names.append_array(["Zoom in  (%d%%)" % roundi(Game.view_zoom * 100.0), "Zoom out"])
 	_actions.append(&"title")
 	names.append("Title screen")
 	_menu.selected = 0
@@ -110,6 +124,13 @@ func choose(i: int) -> void:
 
 func _on_chosen(i: int) -> void:
 	var what: StringName = _actions[i]
+	if what == &"zoom_in" or what == &"zoom_out":   # stays open: see it change behind the menu
+		Game.zoom_view(1 if what == &"zoom_in" else -1)
+		var keep := _menu.selected
+		_build_menu(get_tree().current_scene)
+		_menu.selected = keep
+		_menu.select(keep)
+		return
 	toggle()                                # close first: unpaused
 	var level := _level()
 	match what:

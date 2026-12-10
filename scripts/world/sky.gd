@@ -12,11 +12,18 @@ const FAR_PARALLAX := 0.04
 const NEAR_PARALLAX := 0.1
 const FAR_DRIFT := 3.0                      # px/s
 const NEAR_DRIFT := 7.0
+const HIGH_PARALLAX := 0.015                # a third, high thin layer: the slowest of all
+const HIGH_DRIFT := 1.2
+
+static var moon_uv_x := -1.0                # the moon's screen x (0..1) when it's up at night, else < 0 (the water reflects it)
+static var moon_amount := 0.0
+static var sun_uv := Vector2(-1, -1)        # the sun's screen position (0..1), for the sunset glow
 
 var _gradient: _Gradient
 var _stars: _Stars
 var _sun: _Disc
 var _moon: _Disc
+var _high: _CloudBand
 var _far: _CloudBand
 var _near: _CloudBand
 
@@ -32,6 +39,9 @@ func _ready() -> void:
 	add_child(_moon)
 	_sun = _Disc.new()
 	add_child(_sun)
+	_high = _CloudBand.new()                # high, thin and pale: depth above the other two
+	_high.setup(37, 0.5, 8.0, 60.0, 9)
+	add_child(_high)
 	_far = _CloudBand.new()
 	_far.setup(11, 0.75, 30.0, 110.0, 7)
 	add_child(_far)
@@ -56,7 +66,11 @@ func set_time(hour: float, colours: Array[Color], night: float, cloud_tint: Colo
 	_moon.visible = m < 1.0 and night > 0.01
 	_moon.position = Vector2(lerpf(w - 40.0, 40.0, m), 210.0 - sin(m * PI) * 160.0).round()
 	_moon.modulate.a = night
-	_far.modulate = cloud_tint
+	moon_uv_x = _moon.position.x / w if _moon.visible else -1.0
+	moon_amount = night if _moon.visible else 0.0
+	sun_uv = Vector2(_sun.position.x / w, _sun.position.y / 360.0) if _sun.visible else Vector2(-1, -1)
+	_high.modulate = Color(cloud_tint, 0.5)
+	_far.modulate = Color(cloud_tint, 0.85)
 	_near.modulate = cloud_tint
 
 
@@ -64,6 +78,7 @@ func _process(_delta: float) -> void:
 	var cam := get_viewport().get_camera_2d()
 	var cx := cam.get_screen_center_position().x if cam else 0.0
 	var t := Time.get_ticks_msec() / 1000.0
+	_high.offset_x = -(cx * HIGH_PARALLAX + t * HIGH_DRIFT)
 	_far.offset_x = -(cx * FAR_PARALLAX + t * FAR_DRIFT)
 	_near.offset_x = -(cx * NEAR_PARALLAX + t * NEAR_DRIFT)
 
@@ -196,9 +211,37 @@ class _Stars:
 			visible = night > 0.0
 			queue_redraw()
 
+	var _since := 0.0
+	var _shoot := Vector4(-1, 0, 0, 0)      # a shooting star: x, y, age (s), direction
+	var _next_shoot := 12.0
+
+	func _process(delta: float) -> void:
+		if not visible:
+			return
+		_since += delta
+		_next_shoot -= delta
+		if _next_shoot <= 0.0 and _amount > 0.6:     # now and then, deep in the night
+			_shoot = Vector4(randf_range(80.0, WorldSky.VIEW.x - 80.0), randf_range(20.0, 120.0), 0.0, -1.0 if randf() < 0.5 else 1.0)
+			_next_shoot = randf_range(18.0, 45.0)
+		if _shoot.x >= 0.0:
+			_shoot.z += delta
+			if _shoot.z > 0.7:
+				_shoot.x = -1.0
+		if _since > 0.1 or _shoot.x >= 0.0:     # twinkle at 10 Hz
+			_since = 0.0
+			queue_redraw()
+
 	func _draw() -> void:
-		for s in _pts:
-			draw_rect(Rect2(int(s.x), int(s.y), 1, 1), Color(1, 1, 0.92, s.z * _amount))
+		var t := Time.get_ticks_msec() / 1000.0
+		for i in _pts.size():
+			var s := _pts[i]
+			var tw := 0.65 + 0.35 * sin(t * (0.8 + s.z * 2.5) + i * 1.7)      # twinkling
+			draw_rect(Rect2(int(s.x), int(s.y), 1, 1), Color(1, 1, 0.92, s.z * _amount * tw))
+		if _shoot.x >= 0.0:
+			var f := _shoot.z / 0.7
+			var head := Vector2(_shoot.x + _shoot.w * f * 160.0, _shoot.y + f * 60.0)
+			var tail := head - Vector2(_shoot.w * 26.0, 10.0)
+			draw_line(tail, head, Color(1, 1, 0.95, 0.8 * (1.0 - f) * _amount), 1.0)
 
 
 ## A repeating band of clouds, redrawn only when the offset moves a pixel.

@@ -38,6 +38,9 @@ uniform float ripple = 0.08;                // (old, unused) almost still: a few
 uniform float wobble = 1.1;                 // world px the mirror sways sideways, out on the water
 uniform float stretch = 0.9;                // world rows it stretches up and down, out on the water
 uniform float glints = 0.3;                 // strength of the drifting light glints
+uniform float moon_x = -1.0;                // the moon's screen x (0..1) at night, < 0: none
+uniform float moon = 0.0;                   // how strong its reflection is (night, the moon up)
+uniform float rain = 0.0;                   // rain: rings on the water, a duller mirror
 uniform float world_left = 0.0;           // world x of the screen's left edge (keeps ripples in place)
 uniform float skip_rows = 22.0;             // world rows between the waterline and the street (the mirror shows what stands on it)
 
@@ -139,6 +142,29 @@ void fragment() {
 		float broken = wave * mix(0.35, 1.0, step(0.3, dash));
 		float fade = 1.0 - depth * 0.6;
 		c = mix(c, mix(O2, O3, 0.4), clamp(best * broken * fade * streak * night, 0.0, 0.3));
+	}
+	// The moon: a pale column of broken, shimmering light straight below it.
+	if (moon > 0.01 && moon_x >= 0.0 && row > 2.0) {
+		float dxm = abs(SCREEN_UV.x - moon_x) / px.x / px_per_world;     // world px from the column
+		float width = 2.5 + depth * 9.0;
+		float col = 1.0 - smoothstep(width * 0.5, width, dxm + sway * 1.5);
+		float dashm = hash(vec2(floor((wxf + t * 2.0 * (mod(row, 2.0) * 2.0 - 1.0)) / 2.0), floor(row / 2.0)));
+		float shim = (0.55 + 0.45 * sin(row * 1.7 + t * 2.3)) * mix(0.4, 1.0, step(0.35, dashm));
+		c = mix(c, vec3(0.86, 0.88, 0.78) * tint * 1.6, clamp(col * shim * moon * 0.55, 0.0, 0.55));
+	}
+	// Rain: the mirror goes dull and rings spread where the drops fall.
+	if (rain > 0.01 && row > 2.0) {
+		c = mix(c, water_color.rgb * tint, 0.25 * rain);
+		vec2 cell = vec2(14.0, 6.0);
+		vec2 p = vec2(wxf, row);
+		vec2 id = floor(p / cell);
+		float h = hash(id);
+		float age = fract(t * 0.9 + h * 7.0);
+		vec2 centre = (id + vec2(0.2 + 0.6 * hash(id + 3.1), 0.5)) * cell;
+		vec2 d = (p - centre) * vec2(1.0, 3.2);                       // flat rings: we see the water at a low angle
+		float ring = abs(length(d) - age * 7.0);
+		float on = step(0.45, h) * (1.0 - age) * (1.0 - smoothstep(0.4, 1.0, ring));
+		c = mix(c, highlight.rgb * tint, on * 0.5 * rain);
 	}
 	// The dark line along the quay.
 	if (row < 1.0) {

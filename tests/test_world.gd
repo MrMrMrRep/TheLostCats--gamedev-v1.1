@@ -6,7 +6,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 98
+const EXPECTED_CHECKS := 102
 const GY := 288.0
 const WALK_SPEED := 180.0                   # Joep, px/s
 const ACTIONS := ["move_left", "move_right", "jump", "interact"]
@@ -34,6 +34,7 @@ func _run() -> void:
 	_test_lanes()
 	await _test_zoom_walking()
 	await _test_day_night()
+	await _test_graphics()
 	await _test_band_line()
 	await _test_road_block()
 	await _test_geordie_quest()
@@ -369,6 +370,35 @@ func _test_band_line() -> void:
 	Input.action_release("move_right")
 	_check(not map.jamming and not leader.playing_instrument(), "moving ends the jam")
 	map.band_cfg.jam_after = jam_after
+
+
+## The graphics on top: bloom, the air, the weather, canal life, street
+## details; the street light's colour per area; shadows; lamps light people.
+func _test_graphics() -> void:
+	var dc = load("res://scripts/world/day_cycle.gd")
+	var ng = load("res://scripts/world/night_glow.gd")
+	var have := true
+	for n in ["Bloom", "Atmosphere", "Weather", "CanalLife", "StreetDetails"]:
+		have = have and map.get_node_or_null(n) != null
+	_check(have, "bloom, atmosphere, weather, canal life and street details are on the map")
+	_check(ng.lamp_colour(18400.0).g < 0.7 and ng.lamp_colour(12000.0).g > 0.8 and ng.lamp_colour(19500.0).b > 0.95,
+		"street light: orange sodium by the storage, warm white in town, cool white at the airport")
+	_check(map.leader.get_node_or_null("Shadow") != null and map.leader.get_child(0).name == "Shadow",
+		"the band casts a soft shadow (behind their sprite)")
+	var was: float = dc.night_now
+	dc.night_now = 1.0
+	var lamp := Vector2.INF
+	for list in ng._lamps.values():
+		for l in list:
+			if l[3] < 0.5:
+				lamp = l[0]
+	var under: Color = ng.light_at(lamp + Vector2(0, 60)) if lamp != Vector2.INF else Color.WHITE
+	var above: Color = ng.light_at(lamp + Vector2(0, -10)) if lamp != Vector2.INF else Color.RED
+	dc.night_now = 0.0
+	var day: Color = ng.light_at(lamp + Vector2(0, 60)) if lamp != Vector2.INF else Color.RED
+	dc.night_now = was
+	_check(under.r > 1.3 and above == Color.WHITE and day == Color.WHITE,
+		"at night a lamp lights whoever stands under it (%s), not by day" % under)
 
 
 func _test_road_block() -> void:
