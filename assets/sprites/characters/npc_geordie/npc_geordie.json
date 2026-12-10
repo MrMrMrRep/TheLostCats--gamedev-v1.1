@@ -1,0 +1,824 @@
+{
+ "meta": {
+  "app": "TheLostCats sprite pipeline (tools/spritecook/geordie.py)",
+  "image": "npc_geordie_sheet.png",
+  "size": {
+   "w": 1536,
+   "h": 480
+  },
+  "cell": [
+   96,
+   96
+  ],
+  "origin": [
+   48,
+   95
+  ],
+  "facing": "right",
+  "member": "npc_geordie",
+  "frameTags": [
+   {
+    "name": "idle_breathing",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   },
+   {
+    "name": "walk",
+    "from": 8,
+    "to": 15,
+    "direction": "forward"
+   },
+   {
+    "name": "idle_drinking",
+    "from": 16,
+    "to": 31,
+    "direction": "forward"
+   },
+   {
+    "name": "idle_smoking",
+    "from": 32,
+    "to": 47,
+    "direction": "forward"
+   },
+   {
+    "name": "rock_out",
+    "from": 48,
+    "to": 81,
+    "direction": "forward"
+   }
+  ]
+ },
+ "frames": {
+  "idle_breathing_01": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 167
+  },
+  "idle_breathing_02": {
+   "frame": {
+    "x": 96,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 167
+  },
+  "idle_breathing_03": {
+   "frame": {
+    "x": 192,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 167
+  },
+  "idle_breathing_04": {
+   "frame": {
+    "x": 288,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 167
+  },
+  "idle_breathing_05": {
+   "frame": {
+    "x": 384,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 167
+  },
+  "idle_breathing_06": {
+   "frame": {
+    "x": 480,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 167
+  },
+  "idle_breathing_07": {
+   "frame": {
+    "x": 576,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 167
+  },
+  "idle_breathing_08": {
+   "frame": {
+    "x": 672,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 167
+  },
+  "walk_01": {
+   "frame": {
+    "x": 0,
+    "y": 96,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "walk_02": {
+   "frame": {
+    "x": 96,
+    "y": 96,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "walk_03": {
+   "frame": {
+    "x": 192,
+    "y": 96,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "walk_04": {
+   "frame": {
+    "x": 288,
+    "y": 96,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "walk_05": {
+   "frame": {
+    "x": 384,
+    "y": 96,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "walk_06": {
+   "frame": {
+    "x": 480,
+    "y": 96,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "walk_07": {
+   "frame": {
+    "x": 576,
+    "y": 96,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "walk_08": {
+   "frame": {
+    "x": 672,
+    "y": 96,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "idle_drinking_01": {
+   "frame": {
+    "x": 0,
+    "y": 192,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_drinking_02": {
+   "frame": {
+    "x": 96,
+    "y": 192,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_drinking_03": {
+   "frame": {
+    "x": 192,
+    "y": 192,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_drinking_04": {
+   "frame": {
+    "x": 288,
+    "y": 192,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_drinking_05": {
+   "frame": {
+    "x": 384,
+    "y": 192,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_drinking_06": {
+   "frame": {
+    "x": 480,
+    "y": 192,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_drinking_07": {
+   "frame": {
+    "x": 576,
+    "y": 192,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_drinking_08": {
+   "frame": {
+    "x": 672,
+    "y": 192,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_drinking_09": {
+   "frame": {
+    "x": 768,
+    "y": 192,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_drinking_10": {
+   "frame": {
+    "x": 864,
+    "y": 192,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_drinking_11": {
+   "frame": {
+    "x": 960,
+    "y": 192,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_drinking_12": {
+   "frame": {
+    "x": 1056,
+    "y": 192,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_drinking_13": {
+   "frame": {
+    "x": 1152,
+    "y": 192,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_drinking_14": {
+   "frame": {
+    "x": 1248,
+    "y": 192,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_drinking_15": {
+   "frame": {
+    "x": 1344,
+    "y": 192,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_drinking_16": {
+   "frame": {
+    "x": 1440,
+    "y": 192,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_smoking_01": {
+   "frame": {
+    "x": 0,
+    "y": 288,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_smoking_02": {
+   "frame": {
+    "x": 96,
+    "y": 288,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_smoking_03": {
+   "frame": {
+    "x": 192,
+    "y": 288,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_smoking_04": {
+   "frame": {
+    "x": 288,
+    "y": 288,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_smoking_05": {
+   "frame": {
+    "x": 384,
+    "y": 288,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_smoking_06": {
+   "frame": {
+    "x": 480,
+    "y": 288,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_smoking_07": {
+   "frame": {
+    "x": 576,
+    "y": 288,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_smoking_08": {
+   "frame": {
+    "x": 672,
+    "y": 288,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_smoking_09": {
+   "frame": {
+    "x": 768,
+    "y": 288,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_smoking_10": {
+   "frame": {
+    "x": 864,
+    "y": 288,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_smoking_11": {
+   "frame": {
+    "x": 960,
+    "y": 288,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_smoking_12": {
+   "frame": {
+    "x": 1056,
+    "y": 288,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_smoking_13": {
+   "frame": {
+    "x": 1152,
+    "y": 288,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_smoking_14": {
+   "frame": {
+    "x": 1248,
+    "y": 288,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_smoking_15": {
+   "frame": {
+    "x": 1344,
+    "y": 288,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "idle_smoking_16": {
+   "frame": {
+    "x": 1440,
+    "y": 288,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 125
+  },
+  "rock_out_01": {
+   "frame": {
+    "x": 0,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_02": {
+   "frame": {
+    "x": 96,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_03": {
+   "frame": {
+    "x": 192,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_04": {
+   "frame": {
+    "x": 288,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_05": {
+   "frame": {
+    "x": 384,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_06": {
+   "frame": {
+    "x": 480,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_07": {
+   "frame": {
+    "x": 576,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_08": {
+   "frame": {
+    "x": 672,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_09": {
+   "frame": {
+    "x": 768,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_10": {
+   "frame": {
+    "x": 864,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_11": {
+   "frame": {
+    "x": 960,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_12": {
+   "frame": {
+    "x": 1056,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_13": {
+   "frame": {
+    "x": 192,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_14": {
+   "frame": {
+    "x": 288,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_15": {
+   "frame": {
+    "x": 384,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_16": {
+   "frame": {
+    "x": 480,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_17": {
+   "frame": {
+    "x": 576,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_18": {
+   "frame": {
+    "x": 672,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_19": {
+   "frame": {
+    "x": 768,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_20": {
+   "frame": {
+    "x": 864,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_21": {
+   "frame": {
+    "x": 960,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_22": {
+   "frame": {
+    "x": 1056,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_23": {
+   "frame": {
+    "x": 192,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_24": {
+   "frame": {
+    "x": 288,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_25": {
+   "frame": {
+    "x": 384,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_26": {
+   "frame": {
+    "x": 480,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_27": {
+   "frame": {
+    "x": 576,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_28": {
+   "frame": {
+    "x": 672,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_29": {
+   "frame": {
+    "x": 768,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_30": {
+   "frame": {
+    "x": 864,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_31": {
+   "frame": {
+    "x": 960,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_32": {
+   "frame": {
+    "x": 1056,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_33": {
+   "frame": {
+    "x": 96,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "rock_out_34": {
+   "frame": {
+    "x": 0,
+    "y": 384,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  }
+ },
+ "animations": {
+  "idle_breathing": {
+   "frames": 8,
+   "fps": 6,
+   "loop": true,
+   "row": 0
+  },
+  "walk": {
+   "frames": 8,
+   "fps": 10,
+   "loop": true,
+   "row": 1
+  },
+  "idle_drinking": {
+   "frames": 16,
+   "fps": 8,
+   "loop": false,
+   "row": 2
+  },
+  "idle_smoking": {
+   "frames": 16,
+   "fps": 8,
+   "loop": false,
+   "row": 3
+  },
+  "rock_out": {
+   "frames": 34,
+   "fps": 10,
+   "loop": false,
+   "row": 4
+  }
+ }
+}

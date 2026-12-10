@@ -33,6 +33,9 @@ const EXHAUST := Vector2(-39, -7)           # tailpipe (world px, facing right)
 const VAN_WINDOWS := [Rect2(75, 11, 12, 10), Rect2(31, 12, 18, 9), Rect2(9, 12, 18, 9)]
 const VAN_SEATS := [Vector2(80, 0), Vector2(43, 1), Vector2(35, 1), Vector2(21, 2), Vector2(13, 2)]   # head x, window
 const HEAD := Vector2(48, 41)               # top of the head in a member's 96 px cell
+const DRIVER_HEAD := Vector2(48, 34)        # Geordie's (under his hair), so the cab shows his face
+# With Geordie driving, the five sit in the back: two at the front window, three at the rear one.
+const BACK_SEATS := [Vector2(45, 1), Vector2(36, 1), Vector2(24, 2), Vector2(18, 2), Vector2(12, 2)]
 const HEAD_SCALE := 0.56                    # sheet px per cell px: a head fills a window
 const HEAD_TOP := 11.5                      # sheet y of the tops of their heads
 const SMOKE_LIFE := 1.4
@@ -53,7 +56,8 @@ var occupied := false:
 	set(value):
 		occupied = value
 		queue_redraw()
-var riders: Array[SpriteFrames] = []        # in the van: the driver first, then the others
+var riders: Array[SpriteFrames] = []        # in the van: the band (the leader first)
+var driver: SpriteFrames                    # at the wheel (Geordie); none: the leader drives
 var _idle_t := 0.0
 
 
@@ -209,31 +213,41 @@ func _draw_van() -> void:
 
 
 ## The band inside: each rider's head and shoulders (their idle animation)
-## behind a window, then the glass again, faintly, over them.
+## behind a window, then the glass again, faintly, over them. With a `driver`
+## (Geordie) he has the cab and the band all sit in the back.
 func _draw_riders(frame_at: Vector2) -> void:
 	var origin := Vector2(-VAN_FRAME.x / 2.0, -VAN_GROUND)
-	for i in mini(riders.size(), VAN_SEATS.size()):
-		var frames := riders[i]
-		print("DBG i ", i, " ", frames, " ", frames.has_animation(&"idle_breathing") if frames else null)
-		if frames == null or not frames.has_animation(&"idle_breathing"):
-			continue
-		var n := frames.get_frame_count(&"idle_breathing")
-		var tex := frames.get_frame_texture(&"idle_breathing", int(_idle_t * 6.0 + i * 3) % n) as AtlasTexture
-		if tex == null:
-			continue
-		var seat: Vector2 = VAN_SEATS[i]
-		var clip: Rect2 = VAN_WINDOWS[int(seat.y)]
-		var at := Vector2(seat.x, HEAD_TOP) - HEAD * HEAD_SCALE    # the cell's corner, sheet px
-		var cell := Rect2(at, Vector2(96, 96) * HEAD_SCALE)
-		var dest := clip.intersection(cell)
-		if dest.size.x <= 0.0:
-			continue
-		var from := Rect2((dest.position - at) / HEAD_SCALE, dest.size / HEAD_SCALE)
-		var shade := Color(0.78, 0.8, 0.88) if i in [2, 4] else Color.WHITE   # the far seat, in the van's shade
-		draw_texture_rect_region(tex.atlas, Rect2(origin + dest.position, dest.size),
-			Rect2(tex.region.position + from.position, from.size), shade)
+	var seats: Array = VAN_SEATS
+	var far: Array = [2, 4]
+	if driver:
+		_draw_head(driver, VAN_SEATS[0], DRIVER_HEAD, 0, Color.WHITE, origin)
+		seats = BACK_SEATS
+		far = [1, 3]
+	for i in mini(riders.size(), seats.size()):
+		var shade := Color(0.78, 0.8, 0.88) if i in far else Color.WHITE   # the far seats, in the van's shade
+		_draw_head(riders[i], seats[i], HEAD, i + (1 if driver else 0), shade, origin)
 	for w: Rect2 in VAN_WINDOWS:            # the glass with its glare over them
 		draw_texture_rect_region(VAN_SHEET, Rect2(origin + w.position, w.size), Rect2(frame_at + w.position, w.size), Color(1, 1, 1, 0.3))
+
+
+## One rider's head through a window: `seat` = (head x, window), `head` = the
+## top of the head in their 96 px cell, `phase` staggers the breathing.
+func _draw_head(frames: SpriteFrames, seat: Vector2, head: Vector2, phase: int, shade: Color, origin: Vector2) -> void:
+	if frames == null or not frames.has_animation(&"idle_breathing"):
+		return
+	var n := frames.get_frame_count(&"idle_breathing")
+	var tex := frames.get_frame_texture(&"idle_breathing", int(_idle_t * 6.0 + phase * 3) % n) as AtlasTexture
+	if tex == null:
+		return
+	var clip: Rect2 = VAN_WINDOWS[int(seat.y)]
+	var at := Vector2(seat.x, HEAD_TOP) - head * HEAD_SCALE    # the cell's corner, sheet px
+	var cell := Rect2(at, Vector2(96, 96) * HEAD_SCALE)
+	var dest := clip.intersection(cell)
+	if dest.size.x <= 0.0:
+		return
+	var from := Rect2((dest.position - at) / HEAD_SCALE, dest.size / HEAD_SCALE)
+	draw_texture_rect_region(tex.atlas, Rect2(origin + dest.position, dest.size),
+		Rect2(tex.region.position + from.position, from.size), shade)
 
 
 ## Head and tail lights while someone drives it, at night.
