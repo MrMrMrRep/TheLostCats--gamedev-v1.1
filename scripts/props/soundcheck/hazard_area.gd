@@ -18,6 +18,7 @@ const LIVE_COLOR := Color(0.55, 0.85, 1.0, 0.65)
 @export var size := Vector2(48, 24)
 @export var live := true                     ## LIVE: current on
 @export var disabled_by_flag: StringName
+@export var drained_by_flag: StringName      ## WATER/LIVE: a level flag drains it (gone for good: the pump)
 @export var damage := 1
 
 var _members := {}                           # BandMember -> seconds to next tick
@@ -26,6 +27,8 @@ var _members := {}                           # BandMember -> seconds to next tic
 func _ready() -> void:
 	collision_layer = 0
 	collision_mask = (1 << 2) | (1 << 6)    # player + pushable (crates)
+	if mode == Mode.KO:
+		collision_mask |= 1 << 3            # enemies fall in too
 	monitorable = false
 	var col := CollisionShape2D.new()
 	var r := RectangleShape2D.new()
@@ -36,6 +39,37 @@ func _ready() -> void:
 	body_entered.connect(_on_enter)
 	body_exited.connect(_on_exit)
 	add_to_group(&"hazard_area")
+	if drained_by_flag != &"":
+		_watch_drain.call_deferred()
+
+
+func _watch_drain() -> void:
+	var level := Level.of(self)
+	if level == null:
+		return
+	if level.flag(drained_by_flag):
+		_drain()
+	level.flag_changed.connect(func(f: StringName, v: Variant) -> void:
+		if v and f == drained_by_flag:
+			_drain())
+
+
+func is_drained() -> bool:
+	var level := Level.of(self)
+	return drained_by_flag != &"" and level != null and level.flag(drained_by_flag)
+
+
+## The pump empties it: no water, no current, crates settle on the floor.
+func _drain() -> void:
+	for b in _members.keys():
+		if is_instance_valid(b) and b is BandMember and is_wet():
+			b.water = maxi(b.water - 1, 0)
+	_members.clear()
+	for b in get_overlapping_bodies():
+		if b is FlightCase:
+			b.water_surface = INF
+	set_deferred("monitoring", false)
+	queue_redraw()
 
 
 func is_live() -> bool:
@@ -55,6 +89,12 @@ func is_wet() -> bool:
 
 
 func _on_enter(body: Node) -> void:
+	if is_drained():
+		return
+	if body is Enemy:
+		if mode == Mode.KO and body.has_method(&"defeat"):
+			body.defeat.call_deferred()
+		return
 	if body is BandMember:
 		if is_wet():
 			body.water += 1
@@ -101,6 +141,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if is_drained():
+		draw_rect(Rect2(0, size.y - 2, size.x, 2), Color(0.3, 0.36, 0.42, 0.6))
+		return
 	var r := Rect2(Vector2.ZERO, size)
 	match mode:
 		Mode.KO:

@@ -123,7 +123,20 @@ func bridge_ready() -> bool:
 
 
 ## Cast a bridge: `rise` +1 up, -1 down, 0 level. Returns the bridge.
+## No chaining bridges across a pit: she has to stand on real floor to play.
+func _on_bridge() -> bool:
+	if not member.is_on_floor():
+		return false
+	for i in member.get_slide_collision_count():
+		if member.get_slide_collision(i).get_collider() is NoteBridge:
+			return true
+	return false
+
+
 func cast_bridge(rise := 0, free := false) -> NoteBridge:
+	if _on_bridge():
+		FloatText.spawn(member.get_parent(), member.global_position + Vector2(0, -36), "Need solid ground", Color("e0d0a0"))
+		return null
 	if not free and not pay(config.bridge_cost if config else 0.0):
 		return null
 	if is_instance_valid(bridge):

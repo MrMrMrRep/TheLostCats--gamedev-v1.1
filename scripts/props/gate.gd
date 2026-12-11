@@ -86,6 +86,14 @@ func trigger() -> void:
 	solid = not solid
 
 
+## A pressure plate holds it open (R8's stage plate).
+func on_plate(pressed: bool) -> void:
+	if pressed:
+		open()
+	else:
+		close()
+
+
 ## A gate opens / a bridge extends (for switches that only ever open).
 func open() -> void:
 	solid = style == Style.BRIDGE

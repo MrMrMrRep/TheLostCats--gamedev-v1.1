@@ -113,7 +113,10 @@ func showstopper() -> int:
 		e.take_hit(0, center, 4.0, &"showstopper")
 		n += 1
 	for s in member.get_tree().get_nodes_in_group(&"showstopper"):
-		if s is Node2D and s.global_position.distance_to(center) <= radius + (s.get(&"reach") if &"reach" in s else 0.0):
+		if not s is Node2D:
+			continue
+		var d: float = s.distance_to(center) if s.has_method(&"distance_to") else s.global_position.distance_to(center)
+		if d <= radius:
 			s.on_showstopper(member)
 			n += 1
 	if level:

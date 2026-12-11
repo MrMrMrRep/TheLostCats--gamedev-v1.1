@@ -52,7 +52,7 @@ const COLORS := {
 @export var start_dir := 1.0
 @export var sight_tiles := 5.0               ## wakes / aggroes when a member is this close (and visible)
 @export var loop := Rect2()                  ## pipe crawler: the wall loop it crawls (local px)
-@export var hidden := false                  ## not there until appear() (rats out of a pipe when a hack starts)
+@export var lurking := false                 ## not there until appear() (rats out of a pipe when a hack starts)
 
 var hp := 1
 var state := State.PATROL
@@ -97,7 +97,7 @@ func _ready() -> void:
 	add_to_group(&"resettable")
 	if kind == Kind.RAT:
 		add_to_group(&"rat")
-	if hidden:
+	if lurking:
 		visible = false
 		collision_layer = 0
 		process_mode = Node.PROCESS_MODE_DISABLED
@@ -105,7 +105,7 @@ func _ready() -> void:
 
 ## Out of the pipe (a SwitchPanel's `wakes`).
 func appear() -> void:
-	hidden = false
+	lurking = false
 	visible = true
 	collision_layer = 1 << 3
 	process_mode = Node.PROCESS_MODE_INHERIT

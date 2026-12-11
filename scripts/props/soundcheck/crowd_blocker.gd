@@ -11,7 +11,6 @@ signal dispersed
 @export var push_force := 200.0
 @export var push_dir := -1.0
 @export var sets_flag: StringName = &"corridor_cleared"
-@export var reach := 96.0                    ## Showstopper reach on top of its radius (the crowd is long)
 
 var gone := false
 var _t := 0.0
@@ -19,7 +18,7 @@ var _t := 0.0
 
 func _ready() -> void:
 	collision_layer = 0
-	collision_mask = 1 << 2
+	collision_mask = (1 << 2) | (1 << 3)    # members + enemies (a roadie that falls in is carried off)
 	monitorable = false
 	var col := CollisionShape2D.new()
 	var r := RectangleShape2D.new()
@@ -32,6 +31,14 @@ func _ready() -> void:
 	var level := Level.of(self) if is_inside_tree() else null
 	if level and sets_flag != &"" and level.flag(sets_flag):
 		_disperse_now()
+
+
+## How far `p` is from the crowd (0 inside): the Showstopper measures to the
+## nearest fan, not to the corner.
+func distance_to(p: Vector2) -> float:
+	var r := Rect2(global_position, size)
+	var q := Vector2(clampf(p.x, r.position.x, r.end.x), clampf(p.y, r.position.y, r.end.y))
+	return p.distance_to(q)
 
 
 func on_showstopper(_by: BandMember) -> void:
@@ -57,7 +64,9 @@ func _physics_process(delta: float) -> void:
 	if gone:
 		return
 	for b in get_overlapping_bodies():
-		if b is BandMember and not b.is_dead:
+		if b is Enemy:
+			b.defeat()
+		elif b is BandMember and not b.is_dead:
 			b.push.x += push_dir * push_force
 			b.hurt(1, b.global_position - Vector2(push_dir * 10.0, 0))
 

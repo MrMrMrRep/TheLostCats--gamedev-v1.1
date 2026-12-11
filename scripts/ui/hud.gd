@@ -16,6 +16,8 @@ func bind_band(band: Band) -> void:
 	var show_missing: bool = get_parent().get(&"shows_missing") == true
 	for k in Game.MEMBERS.size():
 		var m := band.member_by_id(Game.MEMBERS[k])
+		if m and show_missing and band.asleep.has(m):
+			m = null                        # in the level, but not found yet
 		if m == null and not show_missing:
 			continue
 		var card := MemberCard.new()
