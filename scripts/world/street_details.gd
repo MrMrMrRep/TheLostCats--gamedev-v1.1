@@ -15,7 +15,7 @@ const CURTAIN_SHARE := 0.06                 # of the windows
 const PIGEON_SHARE := 0.14
 const SCARE := 52.0                         # world px: pigeons fly off when the band is this close
 const AWAY := 22.0                          # seconds before they come back
-const LANDMARK_FLAGS := {                   # piece -> where its flagpole stands (0..1 across, 0..1 down from the top)
+const LANDMARK_FLAGS := {                   # piece -> where its flagpole stands: x 0..1 across (its foot goes on the roof there, landmark_pole)
 	&"lm_theatre": Vector2(0.5, 0.0), &"lm_grand_hotel": Vector2(0.5, 0.02), &"lm_international": Vector2(0.86, 0.04),
 	&"lm_waag": Vector2(0.5, 0.0), &"lm_band_storage": Vector2(0.2, 0.06), &"lm_ahotel_a": Vector2(0.5, 0.0),
 }
@@ -73,10 +73,22 @@ func _draw() -> void:
 		var s := l.span()
 		if not ViewWindow.overlaps(win, s.x, s.y - s.x):
 			continue
-		var f: Vector2 = LANDMARK_FLAGS[l.piece]
-		var top := STREET_Y - (CanalRow.height(l.piece) + (CanalRow.LIFT if l.on_pavement else 0)) * 0.5
-		var pole := Vector2(lerpf(s.x, s.y, f.x), top + f.y * CanalRow.height(l.piece) * 0.5)
-		_pole_flag(pole, t, DUTCH)
+		_pole_flag(landmark_pole(l), t, DUTCH)
+
+
+## Where a landmark's flagpole stands: LANDMARK_FLAGS' spot across it, its
+## foot on the roof (the piece's first opaque pixel in that column, sunk one
+## px in), never in the air above a sloping roof.
+static func landmark_pole(l: KitLandmark) -> Vector2:
+	var s := l.span()
+	var f: Vector2 = LANDMARK_FLAGS[l.piece]
+	var w := CanalRow.width(l.piece)
+	var x := roundf(s.x + f.x * w * 0.5)   # a whole world px: the pole is one wide ...
+	var col := clampi(int(round((x - s.x) * 2.0)), 0, w - 2)
+	var tops := CanalRow.column_tops(l.piece)
+	var roof := float(maxi(tops[col], tops[col + 1]))   # ... two art px: its foot on the lower of the two
+	var top := STREET_Y - (CanalRow.height(l.piece) + (CanalRow.LIFT if l.on_pavement else 0)) * 0.5
+	return Vector2(x, top + roof * 0.5 + 1.0)
 
 
 func _facade(name: StringName, x0: float, w: float, t: float, night: float, lx: float) -> void:

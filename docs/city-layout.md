@@ -314,12 +314,8 @@ storage zone's `parked_cars` off).
 ## 16. Refinement: the second row, people, the UI, the west bank (2026-12-10)
 
 - **The row behind** (`BackRowLayer`, made by each kit `CityBlock` at
-  runtime): only the houses whose top shows at least `SHOW_ART` (34) art px
-  over the front row across `SHOW_SHARE` (55%) of their width stay; the rest
-  were a doubled roofline. They sit on their own layer that slides
-  `PARALLAX` (0.07) of the camera's offset from the block's middle, at most
-  `MAX_SHIFT` (22) world px, in whole art px. The editor draws the same
-  houses in place. The hazy strip behind (`Background/CanalBackRow`, `base`
+  runtime): see §17 (whole houses only, behind every front row).
+  The hazy strip behind (`Background/CanalBackRow`, `base`
   292) sits lower and is tinted blue with distance (`CanalBackdrop.BACK_HAZE`).
 - **Street props** (`WorldCityLife`): wall props (`WALL_PROPS`: vending
   machines, the cash machine, kiosks, paper racks) stand against the party
@@ -357,3 +353,35 @@ storage zone's `parked_cars` off).
   the dialogue box has a gold frame, a name plate and a bouncing arrow, and
   the controls line hides while someone talks. NPC quest marks are gold
   badges.
+
+## 17. Phone playtest fixes: whole back houses, tree clumps (2026-12-10)
+
+- **Layering**: every block's back row hangs from one node, `BackRows`
+  (`BackRowLayer.back_host`), which the game puts right before `Buildings`.
+  So back houses are drawn behind *every* front row and landmark. Before,
+  a block's back row was part of the block and painted over whatever came
+  before it in the tree. With the parallax slide, that put it over the
+  neighbouring block, the churches, the Waag and the International.
+- **Whole houses only** (`BackRowLayer.placed`): a back house stands only
+  where the row in front is low over its whole width, plus the parallax
+  slide on either side (`reach_for`). Every column has to show at least
+  `MIN_SHOW` (18) art px, `MEAN_SHOW` (40) on average. Its gable and both its
+  sides always show: no slivers through a slot between two tall gables, no
+  side cut through its windows. The ends of a block count as tall, so
+  nothing slides out over a neighbour. The facades come from the block's
+  fill, then the district pool. The least used one that fits goes in the
+  middle of the room it fits in, never the same as either of the last two.
+  The slide is gentler (`PARALLAX` 0.05, `MAX_SHIFT` 10 world px).
+- **Backyard trees** (`Background/CanalYards`): whole clumps
+  (`yard_a_clump`, `yard_b_clump`, made by `tools/spritecook/yard_clumps.py`
+  from the seamless strips): round crown ends, a scalloped underside and three
+  trunks each down to the ground. `CanalBackdrop.YARD_TRUNKS` (56) draws them
+  that much lower, so the crowns stay where they were. A clump stands whole
+  or not at all. Where the street opens up (the Waag's square, the park,
+  the town edge), they're trees standing on the ground, not floating
+  rectangles.
+- **Flags**: a landmark's flagpole stands on its roof
+  (`WorldStreetDetails.landmark_pole`: the piece's first opaque pixel under
+  both of the pole's art columns). The storage's flag no longer hangs in the
+  air over its sloping roof.
+
