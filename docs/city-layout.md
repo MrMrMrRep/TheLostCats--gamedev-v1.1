@@ -465,3 +465,49 @@ way the fronts are:
   cars from about the knees up, the doors, the houses, the sky. Scene edit:
   `tools/scene_edits/2026_12_11_canal_mirror.py`. The ditches keep the old
   values (no quay wall there).
+
+## 20. Steegjes as drawn (2026-12-11, later)
+
+The cut-down steegjes of §18 and §19 didn't look like their SpriteCook
+drawings. Their flanking walls were cut off, their colours were merged to
+64, and, the main thing, the whole map's palette filter
+(`WorldPalette.snap_tree`) snapped them to the 32 colours. A white gable
+came out grey in the shade and yellow in the sun, and the brick side walls
+came out flat navy. Now:
+
+- **Four drawings, chosen by hand** (SpriteCook, sources in
+  `canal_kit_src/`):
+  - `steeg_alley`: a set-back brick house with a stepped gable, bins and a
+    bike. Piece `gap_alley`, 150 × 426 art px, 75 world px wide.
+  - `steeg_bell`: a white bell gable with hollyhocks. Piece `gap_bell`.
+  - `steeg_hofje`: a hofje gate under a tree, a bench. Piece `gap_hofje`.
+  - `steeg_warehouse`: an old warehouse house with shutters and crates.
+    Piece `gap_warehouse`.
+
+  Bell, hofje and warehouse are 107 × ~288 art px, 53.5 world px wide. All
+  four are drawn at the band's scale (the bikes match). They replace
+  gap_steeg and the earlier hofje, warehouse and bell renders.
+- **Kept whole**: `canal_kit.py` (`GAPS`, `keep_colours`) only cuts off the
+  strips of the neighbours' own brick fronts at the render's outer edges. It
+  keeps the shaded side walls, the alley floor and every colour, and makes
+  no pure black. The side walls' columns go to `CanalKit.GAP_SIDES`.
+- **Side walls to the neighbours' height**: `KitLandmark` draws a steeg in
+  three parts. Each side wall is cut from the top to the height of the kit
+  house beside it in the row (`side_heights()`), so a wall never stands up
+  above its own house.
+- **Not palette-snapped**: `WorldPalette._snap_one` skips the steegjes, like
+  the kit rows beside them.
+- **Placed** (`tools/scene_edits/2026_12_11_steegjes_redo.py`), each with
+  the block after it moved to its right edge:
+
+  | Steeg | Piece | x | Block moved |
+  |---|---|---|---|
+  | Steeg1 | alley | 10706 | Block50_1 → 10781 |
+  | Steeg3 | bell | 11564 | Block70_0 → 11617.5 |
+  | Steeg4 | warehouse | 12516 | Block80_1 → 12569.5 |
+  | Steeg2 | alley | 13242 | Block90_1 → 13317 |
+  | Steeg5 | hofje (with the quay steps in front) | 13718 | Block100_0 → 13771.5 |
+  | Steeg6 | bell | 15956 | Block140_0 → 16009.5 |
+- **Night**: the set-back houses' windows (found, none narrower than 10 px,
+  so flowers and crates don't light up) and each lantern's glass
+  (`GAP_LAMPS`) light up.

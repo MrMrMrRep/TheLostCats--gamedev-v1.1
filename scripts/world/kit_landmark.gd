@@ -27,11 +27,64 @@ extends Node2D
 		queue_redraw()
 
 var _glow: NightGlow
+var _sides := Vector2(-1, -1)              # a steeg: the heights of the houses beside it (art px), -1: not looked up yet
 
 
 func _ready() -> void:
 	_glow = NightGlow.attach(self)
 	queue_redraw()
+
+
+## A steeg (CanalKit.GAP_SIDES): drawn whole, but the shaded side walls of
+## the houses beside it only as high as those houses are in the row, so a
+## side wall never stands up above the house it belongs to.
+func _draw_gap(tex: Texture2D, top: float) -> void:
+	var size := tex.get_size()
+	var sides: Vector2i = CanalKit.GAP_SIDES[piece]
+	var hs := side_heights()
+	var cut_l := maxf(size.y - hs.x, 0.0) if hs.x > 0.0 else 0.0
+	var cut_r := maxf(size.y - hs.y, 0.0) if hs.y > 0.0 else 0.0
+	draw_texture_rect_region(tex, Rect2(0, top + cut_l, sides.x, size.y - cut_l), Rect2(0, cut_l, sides.x, size.y - cut_l))
+	draw_texture_rect_region(tex, Rect2(sides.x, top, sides.y - sides.x, size.y), Rect2(sides.x, 0, sides.y - sides.x, size.y))
+	draw_texture_rect_region(tex, Rect2(sides.y, top + cut_r, size.x - sides.y, size.y - cut_r),
+		Rect2(sides.y, cut_r, size.x - sides.y, size.y - cut_r))
+
+
+## The heights (art px) of the kit houses right before and after it in the
+## row (0: none there, the side wall is drawn whole).
+func side_heights() -> Vector2:
+	if _sides.x >= 0.0:
+		return _sides
+	var out := Vector2.ZERO
+	var parent := get_parent()
+	if parent == null:
+		return out
+	var sp := span()
+	for b in parent.get_children():
+		if not (b is CityBlock and b.kit):
+			continue
+		var ks: Vector2 = b.kit_span()
+		var near_end := absf(ks.y - sp.x) < 0.5
+		var near_start := absf(ks.x - sp.y) < 0.5
+		if not (near_end or near_start):
+			continue
+		var row: Array = b.kit_row()
+		if row.is_empty():
+			continue
+		var first: Array = row[0]
+		var last: Array = row[0]
+		for it: Array in row:
+			if it[1] < first[1]:
+				first = it
+			if it[1] > last[1]:
+				last = it
+		if near_end:
+			out.x = CanalRow.height(last[0])
+		if near_start:
+			out.y = CanalRow.height(first[0])
+	if is_inside_tree():
+		_sides = out
+	return out
 
 
 ## World x range it covers.
@@ -51,8 +104,12 @@ func _draw() -> void:
 	var w := CanalRow.width(piece)
 	var top := -CanalRow.height(piece) - _lift()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(0.5, 0.5))
-	for i in repeat:
-		draw_texture(CanalRow.texture(piece), Vector2(w * i, top))
+	var tex := CanalRow.texture(piece)
+	if CanalKit.GAP_SIDES.has(piece):
+		_draw_gap(tex, top)
+	else:
+		for i in repeat:
+			draw_texture(tex, Vector2(w * i, top))
 	draw_set_transform(Vector2.ZERO)
 	if sign_text != "" and CanalKit.SIGNS.has(piece):
 		var sign: Rect2i = CanalKit.SIGNS[piece]

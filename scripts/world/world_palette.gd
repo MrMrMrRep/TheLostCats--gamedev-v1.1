@@ -164,6 +164,8 @@ static func _snap_one(n: Node) -> void:
 		return
 	if ci is CityBlock or (ci is WorldBuilding and (ci as WorldBuilding).kind != WorldBuilding.Kind.ROUND_HOTEL):
 		return
+	if ci is KitLandmark and CanalKit.GAP_SIDES.has((ci as KitLandmark).piece):
+		return                              # the steegjes: kept as drawn, like the kit rows beside them
 	ci.material = snap_material()
 
 
