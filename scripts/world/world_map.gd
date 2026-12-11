@@ -198,6 +198,7 @@ func _ready() -> void:
 		v.restore_position()
 		if v.kind == Vehicle.Kind.VAN:      # parked along the kerb, in front of the band and the pavement
 			v.z_index = VAN_Z
+			radio.van = v                   # its radio plays on from where it's parked
 			_lane_y = RoadLanes.park_y(v.global_position.x)
 			v.global_position.y = GROUND_Y + _lane_y
 	var spawn := _spawn_from_router()
@@ -213,6 +214,7 @@ func _ready() -> void:
 			if v.kind == Vehicle.Kind.VAN:
 				place_band(v.global_position.x - 40.0, 1.0)
 	hud.set_member(leader, band.members.find(leader))
+	radio.listener = leader
 	_update_vehicle_hint()
 	if Game.get_flag(&"intro_pending") and not Game.get_flag(&"intro_seen"):
 		var intro := WorldIntro.new()        # chapter A's opening scene
@@ -813,6 +815,7 @@ func switch_leader(m: BandMember) -> void:
 	_fstate[old].v = 0.0
 	band.switch_to(band.members.find(m))
 	leader = m
+	radio.listener = leader
 	leader.set_physics_process(true)
 	leader.velocity = Vector2.ZERO
 	_fstate[m].v = 0.0
@@ -1110,7 +1113,7 @@ func _update_vehicle_hint() -> void:
 	elif vehicle.kind == Vehicle.Kind.BIKES:
 		hud.set_vehicle_hint("On the bikes: E to get off anywhere")
 	else:
-		hud.set_vehicle_hint("Driving the van: park at a P sign and press E.  R: radio")
+		hud.set_vehicle_hint("Driving the van: park at a P sign and press E.  R: radio (1-4, 5 off)")
 
 
 func _say_at(node: Node2D, text: String) -> void:

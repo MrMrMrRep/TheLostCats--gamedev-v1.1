@@ -820,13 +820,14 @@ func _test_van() -> void:
 		"Geordy gets in and drives the van (gone from the storage)")
 	var station: int = map.radio.channel
 	await _tap("use_item")
-	_check(map.radio.channel != station and map.radio.CHANNELS[map.radio.channel].region == "NL", "R: next Dutch station (%s)" % map.radio.now_playing())
-	map.radio.channel = 0
-	map.radio._start_song(3, false)
+	_check(map.radio.channel == (station + 1) % 5 and map.hud._radio.text.contains(map.radio.now_playing()),
+		"R: the next station on the dial (%s)" % map.radio.now_playing())
+	map.radio.channel = 4
+	await _tap("use_item")
+	await _frames(40)
 	var rs = map.radio._player.stream
-	_check(map.radio.now_playing().contains("Drums Motif") and rs != null and rs.resource_path == "res://audio/music/drums_motif.wav"
-		and rs.loop_mode == AudioStreamWAV.LOOP_FORWARD and map.radio._player.playing,
-		"Kat FM plays the band's own song on a loop (%s)" % map.radio.now_playing())
+	_check(map.radio.channel == 0 and map.radio.now_playing().contains("ChillX") and rs is AudioStreamOggVorbis and map.radio._player.playing,
+		"after 5 (off) back to 1: ChillX plays (%s)" % map.radio.now_playing())
 	Input.action_press("move_right")
 	await _frames(150)
 	var speed: float = van.velocity.x
