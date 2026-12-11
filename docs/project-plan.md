@@ -14,17 +14,17 @@ _Snapshot 2026-10-28, `main` at `03a59f8` (122 commits); Phase A (§6) done the 
 | Controls | Celeste | Tight shared controller (coyote, buffer, jump cut, corner correction); members differ only in speed, jump height and one verb |
 | Look and pace | Kingdom Eighties | A calm, reflective world map (walk, bike, van) between tense levels (gigs) |
 
-**Cast and skills** (v2, 2026-10-28; full reference and gating matrix in [`skills.md`](skills.md)). Everyone walks, runs, crouches, wall-slides and punches (with a weapon if one is selected).
+**Cast and skills** (v3, 2026-12-11; full reference and gating matrix in [`skills.md`](skills.md)). One speed per member (no run), ropes for everyone; two buttons per member, A (J) and B (K). Power / HP / slots grow with weight: Geoff and Joep 2, Nikki 3, Jay 4, the Germ 5.
 
-| Member | Instrument | Special (K) | Instrument skill (L) |
-|---|---|---|---|
-| Joep | keys | hack panels, doors, cameras, amps; through wall plugs | electric shockwave: rats out/stunned, devices switched |
-| Jay | bass | lift and throw flight cases (and band members) | slap bass: rats back, glass breaks, cases fly, defence bubble |
-| The Germ | drums | rage punch on fire through rats and crates (slam in the air) | Drumbeat Master: stop, rewind, play time |
-| Nikki | guitar | grapple hooks and swing | guitar solo: a note bridge or ramp for the whole band |
-| Geoff | vocals | bubble gun: distracts some people | the voice and the charm: persuades people, opens staff doors; better prices; 1 HP |
+| Member | Instrument | A | B | Extras |
+|---|---|---|---|---|
+| Geoff | vocals | persuade people, staff doors | the Showstopper (1-2 per level): security become fans, crowds clear | cheaper prices |
+| Nikki | guitar | poke, 10 tiles, aimed | Riff bridge, 6 tiles, held when you switch away | loud: wakes enemies |
+| Jay | bass | slap: stun, fragile walls, chains | slap; armed for Four + Slap | heavy plates |
+| Joep | keys | hack (a 1 s channel) | boost a bandmate (8 s) | double jump, wall jump, crawl, head-bop |
+| the Germ | drums | sticks (3-hit chain) | Four on the Floor: stun, cracked floors; armed for Four + Slap | guard (hold down) |
 
-**Loop** ([`story.md`](story.md)): chapter A — an intro film at the band's storage, Geordie's gate code, Joep hacks the broken keypad (a wiring puzzle), the storage level (the four of them; Geoff is still lost): every member's one skill up to unit 13, Beth's key, the instruments one each into the van, everybody in → chapter B — drive to Hotel-Café International (park in the P by the door), where Geoff sits at the bar without his flip-flop; find it, all five back in the van → chapter C — the first gig at Café De Kat → "Where is Geoff?" finale → "Tour day 1 complete!" (the end, for now). The base is in the studio.
+**Loop** ([`story.md`](story.md)): chapter A — an intro film at the band's storage, Geordie's gate code, Joep hacks the broken keypad (a wiring puzzle), the storage level (the four of them; Geoff is still lost): every member's one skill up to unit 13, Beth's key, the instruments one each into the van, everybody in → chapter B — drive to Hotel-Café International (park in the P by the door), where Geoff sits at the bar without his flip-flop; find it, all five back in the van → chapter C — Level 1 "Soundcheck Gone Wrong" behind the Café De Kat door: eleven rooms, Geoff asleep in the green rooms, the stage and the encore → "Tour day 1 complete!" (the end, for now). The title menu's Level selection (for testing) starts any chapter or soundcheck room. The base is in the studio.
 
 **v1 goal** (from `v1-plan.md`): a vertical slice that proves the controls feel good for all 5, the co-op puzzles are fun, and the calm map balances the tense levels. It should *play* right; it doesn't have to look final.
 
@@ -98,6 +98,7 @@ Not relevant (can be removed to cut noise): `fps-shooter`, `card-game`, `tower-d
 | Story level "The International" (2026-11-02) | ✅ | `scenes/levels/the_international.tscn`: Bar, Stairs, Corridor, Attic, on SpriteCook paintings of the real Hotel-Café International (Warmoesstraat). Geoff starts lost (`Game.missing`: not on the map, at the base or on the party board) and sleeps in the attic; Nikki's ramp to the key, The Germ through the luggage and holding the lift gate, Joep hacking the camera's wall plug; exit sets `geoff_found`, then Geordie: "load the van" (`quest_geoff`) before the café gig. Generator: `tools/scene_edits/2026_11_02_make_the_international.gd`; art: `tools/spritecook/international.py` |
 | Story chapters A and B, one skill per member (2026-12-10) | ✅ | Intro film (`WorldIntro`), the wiring-puzzle hack (`HackPuzzle`), the storage level (`scenes/levels/storage.tscn`: Dock, Floor2, BethRoom, Unit), `VanDock` / `InstrumentPickup` / `LevelNpc`; The International reworked (Geoff at the bar, flip-flop in the attic). Each member has one skill (K); L only plays the instrument. Base moved into the studio. See [`story.md`](story.md); test `tests/test_story.gd` |
 | Story swap, city room and skyline (2026-12-11) | ✅ | Chapters reordered: A the gear (storage, four of them), B get Geoff at The International (P by its door), C the gig, then "Tour day 1 complete!". Smooth zoom (per-frame smooth damp; +/- glides), subtler night windows on real windows only, steady tourist boats, pocket parks and lanes between the houses, landmarks over the roofs, smoking factories by the east motorway. See [`story.md`](story.md), city-layout §21 |
+| Skills v3 + Level 1 "Soundcheck Gone Wrong" (2026-12-11) | ✅ | New skill set from CHARACTERSKILLS ([`skills.md`](skills.md)); `scenes/levels/soundcheck.tscn` (11 rooms, enemies on one state machine, side quests) replaces the old venue puzzle as chapter C; storage, The International and the practice hall reworked for the new skills; title menu Level selection. Tests `test_abilities` (52), `test_soundcheck` |
 | M10 Pace, audio & juice | ✅ (one item open) | crossfade 1.5 s (`audio.gd`), dust/squash/hit-stop/shake (`scripts/fx/`), 18 SFX, title + pause. Open: zoom tween on world ↔ level doors (they fade only) |
 | M11 Playtest, tune & balance | ❌ not started | no `docs/v1-playtest-notes.md` |
 
@@ -130,7 +131,7 @@ Performance pass (2026-11-02): the map-wide drawings (the street, the polder, th
 
 ### Medium: repo hygiene (costs every clone and every agent)
 5. ✅ _removed in Phase A (still in history)_ — **~17 MB of binaries that don't belong in git**: `docs/art/v3_ingame/branch.bundle` (8.2 MB), `mac.bundle` (3.1 MB), `lostcats.bundle` (3.1 MB), `TheLostCats -gamedev-v1.1.zip` (1.9 MB, an export output), `docs/art/v3_ingame/v3res.tgz` (1 MB). Git bundles inside the repo duplicate history. Pack is 37 MB.
-6. **Stand-in assets**: `assets/sprites/characters/_temp/` (old Germ/Nikki/Geoff sheets) are no longer used by the game, but `tools/make_bike_riders.py` still reads them, so they stay. The `public/assets/amwoods/` knight is still the stand-in for NPCs (bouncer, Gwinny); Geordie has his own sheet (2026-12-10).
+6. **Stand-in assets**: `assets/sprites/characters/_temp/` (old Germ/Nikki/Geoff sheets) are no longer used by the game, but `tools/make_bike_riders.py` still reads them, so they stay. The `public/assets/amwoods/` knight is still the stand-in for NPCs (bouncer); Geordie has his own sheet (2026-12-10).
 7. **Machine-specific files committed**: ✅ `.claude/launch.json` removed (stale `/private/tmp/...` paths). `.vscode/settings.json` (`/Users/jaya/...`) kept so the owner's editor setup isn't deleted on pull.
 8. **Generator scripts and one-off edits pile up in `tools/`** (`style_mock*.gd`, `scene_edits/2026_10_*`, the retired `build_world_map.gd`). Fine as history, but they should be marked or moved to `tools/archive/`.
 9. ✅ _removed_ — **Leftover `[dotnet]` section** in `project.godot` (review §5 said to drop it).
@@ -170,7 +171,7 @@ Performance pass (2026-11-02): the map-wide drawings (the street, the polder, th
 ### Phase C — v1.x / v2 (after the playtest)
 9. Save system (`save-systems` skill): quest flags, coins, van/bike positions, packages, base level, clock.
 10. Second level, to check the gating matrix holds up beyond one venue; decide on Nikki's cable bridge / Joep's traps.
-11. Real NPC sprites (bouncer, Gwinny; Geordie done), real music (dub map / ska-punk levels), OGG audio.
+11. Real NPC sprites (bouncer, the soundcheck crew and enemies; Geordie done), real music (dub map / ska-punk levels), OGG audio.
 12. The road trip to the Ruhrpott (art-style §10), then police at night, economy, upgrades — one at a time, as in the GDD review.
 
 ### Skills / tools per phase

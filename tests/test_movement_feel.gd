@@ -64,8 +64,9 @@ func _test_variable_jump() -> void:
 
 func _test_coyote_time() -> void:
 	# Run off the 4-tile ledge (top y=192, right edge x=576) and jump late.
+	# Nikki: no double jump (Joep's would fire in the air anyway).
 	for late in [4, 9]:
-		await _reset(Vector2(560, 192), profiles.joep)
+		await _reset(Vector2(560, 192), profiles.nikki)
 		Input.action_press("move_right")
 		var guard := 0
 		while player.is_on_floor() and guard < 60:
@@ -85,7 +86,7 @@ func _test_coyote_time() -> void:
 func _test_jump_buffer() -> void:
 	# Press jump N frames before landing from a drop; the jump fires on landing.
 	for early in [5, 12]:
-		await _reset(Vector2(72, 100), profiles.joep)
+		await _reset(Vector2(72, 100), profiles.nikki)
 		var guard := 0
 		while GROUND_Y - player.global_position.y > player.velocity.y / 60.0 * early and guard < 200:
 			await physics_frame
@@ -141,21 +142,25 @@ func _test_fast_fall() -> void:
 
 
 func _test_gating() -> void:
-	# 2-tile ledge at x 288..336: Jay (2 tiles) makes it, The Germ (1.5) doesn't.
-	for id in ["jay", "germ"]:
-		await _reset(Vector2(270, GROUND_Y), profiles[id])
-		Input.action_press("move_right")
-		Input.action_press("jump")
-		var on_top := false
-		for i in 45:
-			await physics_frame
-			if player.is_on_floor() and player.global_position.y < GROUND_Y - 2 * TILE + 1.0:
-				on_top = true
-		_release_all()
-		if id == "jay":
-			_check(on_top, "gating: Jay (2.3 tiles) climbs the 2-tile ledge")
-		else:
-			_check(not on_top, "gating: The Germ (1.3 tiles) can't climb the 2-tile ledge")
+	# 2-tile ledge at x 288..336: Jay (2.15 tiles, the shortest jump) just
+	# makes it. The 4-tile ledge (top y 192, right edge x 576): Nikki (3.15)
+	# can't; that's Joep's double jump.
+	await _reset(Vector2(270, GROUND_Y), profiles.jay)
+	_check(await _climbs(1.0, 2), "gating: Jay (2.15 tiles) climbs the 2-tile ledge")
+	await _reset(Vector2(600, GROUND_Y), profiles.nikki)
+	_check(not await _climbs(-1.0, 4), "gating: Nikki (3.15 tiles) can't climb the 4-tile ledge")
+
+
+func _climbs(dir: float, tiles: int) -> bool:
+	Input.action_press("move_right" if dir > 0.0 else "move_left")
+	Input.action_press("jump")
+	var on_top := false
+	for i in 45:
+		await physics_frame
+		if player.is_on_floor() and player.global_position.y < GROUND_Y - tiles * TILE + 1.0:
+			on_top = true
+	_release_all()
+	return on_top
 
 
 # --- Stamina ---------------------------------------------------------------

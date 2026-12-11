@@ -34,6 +34,8 @@ func _ready() -> void:
 	_gate = get_node_or_null(green_gate) as Gate
 	if geoff and not flag(&"singer_found"):
 		_hide_geoff()
+	elif geoff:
+		showstopper_charges = maxi(showstopper_charges, 1)   # (level selection: started after he's found)
 	flag_changed.connect(_on_flag)
 
 

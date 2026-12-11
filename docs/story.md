@@ -2,8 +2,8 @@
 
 Three chapters. The state lives in `Game` flags; `scripts/story/story.gd`
 (`Story.chapter()`, `Story.objective()`) reads them, and the map HUD shows
-`Story.objective()`. Tests: `tests/test_story.gd` (chapter A end to end; B and C: test_world, test_the_international),
-`tests/test_the_international.gd`, `tests/test_world.gd`.
+`Story.objective()`. Tests: `tests/test_story.gd` (chapter A end to end; B and C: test_world, test_the_international, test_soundcheck),
+`tests/test_the_international.gd`, `tests/test_soundcheck.gd`, `tests/test_world.gd`.
 
 ## Chapter A: the gear
 
@@ -12,7 +12,7 @@ Three chapters. The state lives in `Game` flags; `scripts/story/story.gd`
 | Intro film | map, in front of the storage | Starting the tour from the title screen plays `WorldIntro` (`scripts/story/world_intro.gd`): black → white → the street, letterbox bars, camera zoom 2 → 1.5 with Jay in the middle of the screen. Jay cycles in and passes Nikki and Joep on foot (out of step with each other) ("eyo!" "Jay!!" "What is up guys!"), locks his bike by the gate; Joep and Jay light up. The band van comes in from the east playing the band's Drums Motif (Geordie driving, The Germ in the back), parks; they get out, say hi, light up. The camera closes in (zoom 2.4) for the conversation. "Anyone seen or heard anything from Geoff?" "Nope." Then Geordie's mission: the gear first (it's all up in the storage), then pick up Geoff (he was at the International this morning), and "come here a sec, I've got the gate code for you". E / Enter / Space skips. | `intro_pending` (set by the title) → `intro_seen` |
 | Talk to Geordie | map, Geordie at the storage | "Gate code's 4-0-2-5... that keypad's been playing up." … "Then we pick up Geoff. He's got his mic with him, at least." | `gate_code` |
 | The keypad | map, the keypad on the gate's right post | It's broken: only Joep can hack it (E with Joep selected). The hack is the wiring puzzle `HackPuzzle` (`scripts/ui/hack_puzzle.gd`, Circix-style): match every node's number, one connected circuit, straight wires that don't cross, at most two per pair; undo, redo, hint, back. Two boards. | `storage_gate_open` |
-| The storage | `scenes/levels/storage.tscn` (generator: `tools/scene_edits/2026_12_10_make_storage.gd`; Geoff taken out by `tools/scene_edits/2026_12_11_story_swap.py`) | The four of them (Geoff is still lost). **Dock**: the van backed into the yard, Geordie by it; the goods lift is dead → Joep hacks it. **Floor 2**: unit 13 is locked (Beth has the key); pallets → The Germ; 8 tiles of broken floor → Nikki's bridge (and a hop at its end); Beth's hatch 4 tiles up → Jay throws a mate up. **Beth's room** (hidden): Beth counts t-shirts and hands over the key (and the spare if it's lost, e.g. after Restart level, while unit 13 is still locked); optional: a Monster on the shelf for Geordie (+25 coins). **Unit 13**: the four instruments (`Story.INSTRUMENTS`; Geoff has his mic with him), each member takes only their own (`InstrumentPickup`). Down to the van: walking up to its back doors loads them (`VanDock`). All together to Geordie: "Everybody in the van!" | `beth_key`, `loaded_<member>`, `monster_can_given`; at the end `van_loaded`, `storage_unlocked`, `by_the_van` |
+| The storage | `scenes/levels/storage.tscn` (generator: `tools/scene_edits/2026_12_10_make_storage.gd`; Geoff taken out by `tools/scene_edits/2026_12_11_story_swap.py`) | The four of them (Geoff is still lost). **Dock**: the van backed into the yard, Geordie by it; the goods lift is dead → Joep hacks it (A, hold still). **Floor 2**: unit 13 is locked (Beth has the key); pallets → the Germ's sticks (A); 6 tiles of broken floor (`tools/scene_edits/2026_12_11_storage_six_gap.gd`) → Nikki's Riff bridge, held while the others cross; Beth's hatch 4 tiles up → Joep's double jump. **Beth's room** (hidden): Beth counts t-shirts and hands over the key (and the spare if it's lost, e.g. after Restart level, while unit 13 is still locked); optional: a Monster on the shelf for Geordie (+25 coins). **Unit 13**: the four instruments (`Story.INSTRUMENTS`; Geoff has his mic with him), each member takes only their own (`InstrumentPickup`). Down to the van: walking up to its back doors loads them (`VanDock`). All together to Geordie: "Everybody in the van!" | `beth_key`, `loaded_<member>`, `monster_can_given`; at the end `van_loaded`, `storage_unlocked`, `by_the_van` |
 | Into the van | map, the band van at the storage | The map opens with the band on the street beside the van; E at the van gets everybody in (`Story.boarded_van()`): "Next stop: the International!" | `quest_geoff` = `searching` |
 
 ## Chapter B: get Geoff
@@ -20,14 +20,38 @@ Three chapters. The state lives in `Game` flags; `scripts/story/story.gd`
 | Step | Where | What happens | Flags |
 |---|---|---|---|
 | Drive there | map, west by the red lights | Park in the P by the door (`ParkingInternational`, x 8760 under `Places/OldTown`). | |
-| Find his flip-flop | The International (`scenes/levels/the_international.tscn`) | Geoff waits at the bar: he lost his flip-flop. It's up in the attic: Nikki's ramp to the HOTEL key, The Germ through the luggage, Joep hacks the camera's plug, Jay throws a mate up to the lift button. Back to Geoff with it, then all five out of the front door. | `geoff_found` |
+| Find his flip-flop | The International (`scenes/levels/the_international.tscn`) | Geoff waits at the bar: he lost his flip-flop. It's up in the attic: Joep double-jumps to the HOTEL key, the Germ's sticks through the luggage, Joep hacks the camera's plug, Joep double-jumps up to the lift button's ledge. Back to Geoff with it, then all five out of the front door. | `geoff_found` |
 | Into the van | map, the van in the P | E at the van with Geoff in the party: "To Café De Kat: the first gig!" | `quest_geoff` = `done`, `quest_cafe` = `active` |
 
-## Chapter C: the first gig
+## Chapter C: Soundcheck Gone Wrong
 
-Café De Kat (`scenes/levels/venue_puzzle.tscn`), unchanged for now:
-`quest_cafe` = `active` → `cafe_finished`. The HUD then reads "Tour day 1
-complete! (to be continued...)": the end, for now.
+Level 1 (`scenes/levels/soundcheck.tscn`, class `SoundcheckLevel`;
+generator `tools/scene_edits/2026_12_11_make_soundcheck.gd`), behind the Café
+De Kat door on the map (`VenueDoor`; the place may move later). Four of the
+band arrive in the rain; Geoff is asleep somewhere in the green rooms (a
+MISSING card on the HUD). The rules: solo respawn at your own checkpoint,
+doors take only the active member.
+
+| Room | What it teaches / needs | Level flags |
+|---|---|---|
+| R0 Alley | the basics: a crate (heavy push), pillars, a fragile wall (Jay), a plate, a live puddle (cut the cable), a pit | `alley_cable_off` |
+| R1 Hub | three floors and a freight lift; the side-quest NPCs (driver, sound engineer, stage hand, merch, promoter); doors everywhere | |
+| R2 Loading bay | a ramp on a chain (Jay slaps it down) + Nikki's bridge, a plate and goods lift, the main fuse → the Hub's fuse box | `fuse_installed` |
+| R3 Basement | the Germ stomps down two floors, Joep hacks the gate, a boosted stomp down the chimney, the breaker | `breaker_on` |
+| R4 Cellar | water and gators, the thick wall (Four + Slap), the pump clog | `broken_pump_clog` → `pump_running`, `combo_done` |
+| R5a Fire escape | light feet only: landings, crumbling steps, Joep's wall-jump shaft, the gondola | |
+| R5b Neon roof | the blinking JAYATHECAT letters, wind, a roof guard, the skylight hatch (Joep crawls) | `sign_fixed` |
+| R6 Green rooms | beams over a crowded corridor: hack + poke drop the case on the gate, Geoff's found; his Showstopper clears the corridor | `case_dropped`, `singer_found`, `corridor_cleared` |
+| R7 Rig / R7G Gallery | catwalks, spotlights, truss B on a counterweight (someone heavy on the gallery plate), the winch pin | `gallery_plate`, `pin_out`, `truss_lowered` |
+| R8 Stage | the truss over the pit, waves of security, five cue marks (everyone on theirs) → the encore exit | `wave_started`, `wave_cleared`, `encore` |
+
+Out of the exit: `cafe_finished` (Game flag) and the end screen (`GigResult`:
+FINISHED, or COMPLETED with all five side quests). The map HUD then reads
+"Tour day 1 complete! (to be continued...)": the end, for now.
+
+**Testing**: the title menu's **Level selection** starts any chapter (map or
+level) or any soundcheck room, with the story flags (`TitleScreen.story_flags`)
+and level flags (`Game.level_flags`) it would have by then.
 
 After chapter A the storage is the band's garage-to-be: the yard shows "THE
 GARAGE: coming soon" (paint and upgrade the van, unlock instruments) — to be

@@ -89,6 +89,9 @@ func _ready() -> void:
 	showstopper_charges = showstopper_start
 	for m in band.members:
 		_member_checkpoint[m] = m.global_position
+	for f: StringName in Game.level_flags:       # level selection: start part-way in
+		set_flag(f, Game.level_flags[f])
+	Game.level_flags = {}
 
 
 # --- Level flags and the Showstopper -------------------------------------------

@@ -30,7 +30,7 @@ const TITLE_SCENE := "res://scenes/ui/title.tscn"   # no pad here: the menu is t
 # on the right half stay the same distance from the right edge on wider screens.
 const BUTTONS := [
 	[&"jump", "JUMP", Vector2(598, 306), 24.0],
-	[&"action_a", "PUNCH", Vector2(546, 322), 18.0],
+	[&"action_a", "HIT", Vector2(546, 322), 18.0],
 	[&"action_b", "SPCL", Vector2(562, 264), 16.0],
 	[&"interact", "E", Vector2(612, 248), 15.0],
 	[&"instrument", "INST", Vector2(510, 280), 15.0],
@@ -39,7 +39,7 @@ const BUTTONS := [
 	[&"pause", "II", Vector2(614, 82), 12.0],
 ]
 ## The level set, when nothing else was asked for.
-const LEVEL := {&"jump": "JUMP", &"action_a": "PUNCH", &"action_b": "SPCL", &"instrument": "INST",
+const LEVEL := {&"jump": "JUMP", &"action_a": "HIT", &"action_b": "SPCL", &"instrument": "INST",
 	&"interact": "E", &"gather": "GATHER", &"pause": "II"}
 
 const COL_FILL := Color(0.05, 0.06, 0.1, 0.35)

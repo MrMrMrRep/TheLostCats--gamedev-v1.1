@@ -1,31 +1,36 @@
 class_name GigResult
 extends CanvasLayer
-## After Café De Kat: Finished if you only played, Completed if you also
-## found Gwinny. Enter (or the button) goes back to the world map.
+## After the soundcheck at Café De Kat: Finished if you only played the gig,
+## Completed if you also did every side quest (the level's flags: QUESTS).
+## Enter (or the button) goes back to the world map.
 
 signal finished
 
-const HIDDEN_NPCS := 1
+## The soundcheck's side quests (level flags set by the Hub's NPCs).
+const QUESTS: Array[StringName] = [&"quest_driver", &"quest_engineer", &"quest_stagehand", &"vip", &"tour_shirt"]
+
+var flags := {}                               # the level's flags when the band left
 
 
 static func present(host: Node) -> void:
 	var layer := GigResult.new()
+	var f = host.get("flags")
+	layer.flags = f if f is Dictionary else {}
 	host.add_child(layer)
 	await layer.finished
 
 
-static func _game() -> Node:
-	return Engine.get_main_loop().root.get_node("Game")
-
-
-## title / npcs / blurb. Pure, so the headless test can read it.
-static func verdict() -> Dictionary:
-	var talked := 1 if _game().get_flag(&"gwinny_met") else 0
-	var done := talked >= HIDDEN_NPCS
+## title / quests / blurb for the level flags `f`. Pure, so the headless test can read it.
+static func verdict(f: Dictionary) -> Dictionary:
+	var done := 0
+	for q in QUESTS:
+		if f.get(q, false):
+			done += 1
+	var all := done >= QUESTS.size()
 	return {
-		"title": "COMPLETED" if done else "FINISHED",
-		"npcs": "%d/%d" % [talked, HIDDEN_NPCS],
-		"blurb": "Gwinny heard every song." if done else "Gwinny is still hiding in the club.",
+		"title": "COMPLETED" if all else "FINISHED",
+		"npcs": "%d/%d" % [done, QUESTS.size()],
+		"blurb": "Every favour done: the whole venue's singing along." if all else "The gig's played. Some of the crew still need a hand.",
 	}
 
 
@@ -42,7 +47,7 @@ func _ready() -> void:
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shade.add_child(frame)
 	ScreenFit.pin(frame, 0.5)
-	var v := verdict()
+	var v := verdict(flags)
 	var title := _label(v.title, Vector2(0, 78), 28, Color("f2bc58"))
 	title.size.x = 640
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -51,7 +56,7 @@ func _ready() -> void:
 	sub.size.x = 640
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	frame.add_child(sub)
-	var npcs := _label("NPCs  " + v.npcs, Vector2(0, 156), 14, Color("b0dcc9"))
+	var npcs := _label("Side quests  " + v.npcs, Vector2(0, 156), 14, Color("b0dcc9"))
 	npcs.size.x = 640
 	npcs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	frame.add_child(npcs)

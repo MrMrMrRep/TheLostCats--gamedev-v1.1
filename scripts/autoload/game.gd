@@ -22,6 +22,9 @@ var view_zoom_shown := 1.0                  # ...and where the glide is now (wha
 var _zoom_tween: Tween
 var time_of_day := -1.0                     # clock hour 0..24 on the world map (-1: not started, uses DayConfig.start_hour)
 var _flags: Dictionary = {}
+## Level selection (title menu, for testing): level flags the next level starts
+## with (Level._ready applies them once, then clears this).
+var level_flags: Dictionary = {}
 
 
 func _ready() -> void:
@@ -49,6 +52,12 @@ func set_flag(flag: StringName, value: Variant = true) -> void:
 
 func get_flag(flag: StringName, default: Variant = false) -> Variant:
 	return _flags.get(flag, default)
+
+
+## Forget the whole story so far (the title menu's level selection starts
+## each level from a known state).
+func clear_flags() -> void:
+	_flags.clear()
 
 
 ## Zoom in (`step` 1) or out (-1) one step of VIEW_ZOOMS; returns the new zoom.

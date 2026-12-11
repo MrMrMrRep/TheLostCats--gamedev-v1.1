@@ -41,21 +41,21 @@ func _run() -> void:
 	var ui = base.get_children().filter(func(n): return n.get_script() and n.get_script().get_global_name() == &"PartySelect")
 	_check(ui.size() == 1 and base.band.locked, "E at the board: the party choice opens (the band waits)")
 	var sel = ui[0]
-	for i in [2, 3, 4]:                         # Nikki, The Germ, Geoff stay home
+	for i in [0, 1, 4]:                         # Geoff, Nikki, the Germ stay home (rows in key order 1-5)
 		sel.toggle(i)
-	sel.toggle(1)                               # Jay too...
-	sel.toggle(0)                               # ...and Joep can't: someone has to go
+	sel.toggle(2)                               # Jay too...
+	sel.toggle(3)                               # ...and Joep can't: someone has to go
 	_check(sel._going == [&"joep"], "at least one has to go (%s)" % [sel._going])
-	sel.toggle(1)                               # Jay goes after all
+	sel.toggle(2)                               # Jay goes after all
 	sel.confirm()
 	await _frames(2)
-	_check(game.party == [&"joep", &"jay"] and not base.band.locked, "done: Joep and Jay go out (%s)" % [game.party])
+	_check(game.party == [&"jay", &"joep"] and not base.band.locked, "done: Jay and Joep go out (%s)" % [game.party])
 
 	base.queue_free()
 	await _frames(2)
 	var level = await _load("res://scenes/levels/level_test.tscn")
 	var ids: Array = level.band.members.map(func(m): return m.profile.id)
-	_check(ids == [&"joep", &"jay"], "only the party comes into a level (%s)" % [ids])
+	_check(ids == [&"jay", &"joep"], "only the party comes into a level (%s)" % [ids])
 	level.queue_free()
 	await _frames(2)
 	game.party.assign(game.MEMBERS)

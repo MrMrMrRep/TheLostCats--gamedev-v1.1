@@ -55,7 +55,7 @@ enum Weight { LIGHT, MEDIUM, HEAVY }
 @export var wall_jump_tiles := 2.5          ## height of a wall kick
 
 @export_group("Forgiveness")
-@export var coyote_time := 0.06             ## jump still works this long after leaving a ledge
+@export var coyote_time := 0.1              ## jump still works this long after leaving a ledge
 @export var jump_buffer := 0.12             ## jump pressed this long before landing still fires
 @export var ceiling_correction_px := 4      ## slide past ceiling corners clipped by up to N px
 @export var ledge_correction_px := 3        ## pop onto ledges missed by up to N px
