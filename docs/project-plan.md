@@ -24,7 +24,7 @@ _Snapshot 2026-10-28, `main` at `03a59f8` (122 commits); Phase A (§6) done the 
 | Joep | keys | hack (a 1 s channel) | boost a bandmate (8 s) | double jump, wall jump, crawl, head-bop |
 | the Germ | drums | sticks (3-hit chain) | Four on the Floor: stun, cracked floors; armed for Four + Slap | guard (hold down) |
 
-**Loop** ([`story.md`](story.md)): chapter A — an intro film at the band's storage, Geordie's gate code, Joep hacks the broken keypad (a wiring puzzle), the storage level (the four of them; Geoff is still lost): every member's one skill up to unit 13, Beth's key, the instruments one each into the van, everybody in → chapter B — drive to Hotel-Café International (park in the P by the door), where Geoff sits at the bar without his flip-flop; find it, all five back in the van → chapter C — Level 1 "Soundcheck Gone Wrong" behind the Café De Kat door: eleven rooms, Geoff asleep in the green rooms, the stage and the encore → "Tour day 1 complete!" (the end, for now). The title menu's Level selection (for testing) starts any chapter or soundcheck room. The base is in the studio.
+**Loop** ([`story.md`](story.md)): chapter A — an intro film at the band's storage, Geordie's gate code, Joep hacks the broken keypad (a wiring puzzle), the storage level (the four of them; Geoff is still lost): every member's one skill up to unit 13, Beth's key, the instruments one each into the van, everybody in → chapter B — drive to Hotel-Café International (park in the P by the door), where Geoff sits at the bar without his flip-flop; find it, all five back in the van → chapter C — Level 1 "Soundcheck Gone Wrong" behind the Café De Kat door: eleven rooms, Geoff asleep in the green rooms, the stage and the encore → chapter D — "Static Between Stations": a 65 s film (the van radio glitches the band into the Static), then Level 2 "Sync Signal": five rooms of simultaneous multi-member gates, Joep's Signal Rewire hack panels ([`level-sync-signal.md`](level-sync-signal.md)) → back on the map, "Tour day 1 complete!" (the end, for now). The title menu's Level selection (for testing) starts any chapter, soundcheck room or Sync Signal room. The base is in the studio.
 
 **v1 goal** (from `v1-plan.md`): a vertical slice that proves the controls feel good for all 5, the co-op puzzles are fun, and the calm map balances the tense levels. It should *play* right; it doesn't have to look final.
 
@@ -104,6 +104,8 @@ Not relevant (can be removed to cut noise): `fps-shooter`, `card-game`, `tower-d
 
 Extra work outside the v1 plan: day/night cycle (`day_config.tres`), base / party board (`scenes/levels/base.tscn`), touch gamepad + mobile fullscreen for the web, title "pick who starts", canal loading screen, final sprite sheets for Joep, Jay, Nikki, The Germ and Geoff.
 
+Chapter D (2026-12-11): "Static Between Stations" — the van-radio film out of the soundcheck, Level 2 "Sync Signal" (five rooms, simultaneous multi-member gates), the Signal Rewire hack minigame (Joep's panels), the Static props and enemies, its own palette and placeholder sounds; tests `test_signal_rewire`, `test_sync_signal` ([`level-sync-signal.md`](level-sync-signal.md)).
+
 Performance pass (2026-11-02): the map-wide drawings (the street, the polder, the skyline) only draw what's near the camera (`scripts/world/view_window.gd`), about 980 → 180 draw calls a frame in town; the van radio plays pre-rendered loops (`audio/radio/`, `tools/make_radio.py`) instead of synthesising every sample in GDScript, which stuttered whenever a frame ran long.
 
 ### Code and tests
@@ -149,6 +151,7 @@ Performance pass (2026-11-02): the map-wide drawings (the street, the polder, th
 17. **Placeholder audio** (generated chiptunes, ~1.6 MB of WAV); web build would benefit from OGG.
 18. **Open design questions**: road trip as semi-cutscene or driven; junctions; police at night; Nikki's cable bridge and Joep's traps (cut from v1); five-character switching fatigue (review §3.3).
 19. **Real-people risk** (review §6): agree with the band on likenesses and the drinking/joint jokes before any public release; age rating for stores.
+20. **The Static's overworld map** (design doc §7) and the later Static levels aren't built: after Sync Signal the band is back on the city map. Two wiring minigames exist side by side: `HackPuzzle` (the storage keypad, the city) and `SignalRewireMinigame` (the Static); merge them if a third use comes up.
 
 ---
 

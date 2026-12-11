@@ -49,6 +49,14 @@ const COL_TEXT := Color(1, 1, 1, 0.8)
 
 var enabled := false
 var forced := false                 # dev switch on: mouse acts as a finger
+## A full-screen minigame (Signal Rewire) takes every touch: the pad hides and
+## lets them through while this is on.
+var suspended := false:
+	set(value):
+		suspended = value
+		if value:
+			_release_all()
+		visible = enabled and not _on_title and not value
 
 var _view: Control
 var _fingers := {}                  # finger index -> "stick" or button index
@@ -116,7 +124,7 @@ func _process(_delta: float) -> void:
 		_on_title = title
 		if title:
 			_release_all()
-		visible = enabled and not title
+		visible = enabled and not title and not suspended
 
 
 func _notification(what: int) -> void:
@@ -130,6 +138,8 @@ func _input(event: InputEvent) -> void:
 		forced = not forced
 		_set_enabled(forced)
 		get_viewport().set_input_as_handled()
+		return
+	if suspended:
 		return
 
 	if event is InputEventScreenTouch:
@@ -246,7 +256,7 @@ func _release_all() -> void:
 
 func _set_enabled(on: bool) -> void:
 	enabled = on
-	visible = on and not _on_title
+	visible = on and not _on_title and not suspended
 	if not on:
 		_release_all()
 

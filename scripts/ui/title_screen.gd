@@ -13,6 +13,8 @@ const STORAGE := "res://scenes/levels/storage.tscn"
 const INTERNATIONAL := "res://scenes/levels/the_international.tscn"
 const SOUNDCHECK := "res://scenes/levels/soundcheck.tscn"
 const PRACTICE := "res://scenes/levels/abilities_test.tscn"
+const STATIC_FILM := "res://scenes/story/static_transition.tscn"
+const SYNC_SIGNAL := "res://scenes/levels/sync_signal.tscn"
 ## The story so far at the start of each chapter (Game flags, cumulative).
 const CHAPTER_FLAGS := {
 	"A": {&"intro_pending": true},
@@ -20,8 +22,9 @@ const CHAPTER_FLAGS := {
 	"B": {&"loaded_joep": true, &"loaded_jay": true, &"loaded_nikki": true, &"loaded_germ": true,
 		&"van_loaded": true, &"storage_unlocked": true, &"quest_geoff": "searching"},
 	"C": {&"geoff_found": true, &"quest_geoff": "done", &"quest_cafe": "active"},
+	"D": {&"cafe_finished": true},
 }
-const CHAPTER_ORDER := ["A", "A2", "B", "C"]
+const CHAPTER_ORDER := ["A", "A2", "B", "C", "D"]
 ## Level selection (for testing): label, scene, spawn node, chapter (story
 ## flags up to and including it), level flags to start with.
 const LEVELS := [
@@ -41,6 +44,12 @@ const LEVELS := [
 	["Soundcheck R7: the rig", SOUNDCHECK, &"C7", "C", {&"alley_cable_off": true, &"fuse_installed": true, &"breaker_on": true, &"pump_running": true, &"sign_fixed": true, &"case_dropped": true, &"singer_found": true, &"corridor_cleared": true}],
 	["Soundcheck R7G: the gallery", SOUNDCHECK, &"C7G", "C", {&"alley_cable_off": true, &"fuse_installed": true, &"breaker_on": true, &"pump_running": true, &"sign_fixed": true, &"case_dropped": true, &"singer_found": true, &"corridor_cleared": true}],
 	["Soundcheck R8: the stage", SOUNDCHECK, &"C8", "C", {&"alley_cable_off": true, &"fuse_installed": true, &"breaker_on": true, &"pump_running": true, &"sign_fixed": true, &"case_dropped": true, &"singer_found": true, &"corridor_cleared": true, &"pin_out": true, &"truss_lowered": true, &"gallery_plate": true}],
+	["Chapter D: into the Static (film)", STATIC_FILM, &"", "D", {}],
+	["Sync Signal R1: split frequency", SYNC_SIGNAL, &"", "D", {}],
+	["Sync Signal R2: carrier lock", SYNC_SIGNAL, &"C2", "D", {}],
+	["Sync Signal R3: echo sync", SYNC_SIGNAL, &"C3", "D", {}],
+	["Sync Signal R4: phase gauntlet", SYNC_SIGNAL, &"FromR3", "D", {}],
+	["Sync Signal R5: master sync", SYNC_SIGNAL, &"C5", "D", {}],
 	["The base", BASE, &"BaseEntry", "C", {}],
 	["The practice hall", PRACTICE, &"", "", {}],
 ]
@@ -323,7 +332,7 @@ func _build_levels(ui: CanvasLayer) -> void:
 	_levels = MenuList.new()
 	_levels.position = Vector2(0, 22)
 	_levels.size = Vector2(400, 300)
-	_levels.spacing = 15.0
+	_levels.spacing = 12.0                   # 24 lines in the 300 px panel
 	_levels.font_size = 9
 	_levels_panel.add_child(_levels)
 	var names: Array = []

@@ -525,7 +525,7 @@ func _stage() -> void:
 		marks.append(NodePath("../" + n))
 	_obj(P_SC + "encore_gate.gd", "EncoreGate", _f(74, 10), StaticBody2D, {"marks": marks, "size": Vector2(16, 3 * T)})
 	_door("Exit", 77, 10, "", {"requires_flags": _sn([&"encore"]), "locked_text": "Everyone on their mark first!",
-		"target_scene": "res://scenes/world/world_map.tscn", "target_spawn": &"VenueDoor", "set_flag": &"cafe_finished"})
+		"target_scene": "res://scenes/story/static_transition.tscn", "set_flag": &"cafe_finished"})   # the van-radio film, then Sync Signal
 	var spawns: Array[NodePath] = []
 	for c in [57, 72, 60]:
 		var m := _marker("Wave%d" % c, c, 10)

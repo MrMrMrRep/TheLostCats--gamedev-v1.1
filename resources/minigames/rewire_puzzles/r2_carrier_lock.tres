@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="RewirePuzzle" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/signal_rewire/rewire_puzzle.gd" id="1_qto17"]
+
+[resource]
+script = ExtResource("1_qto17")
+title = "WIDEN THE WINDOW"
+difficulty_tag = "single-network"
+grid_width = 4
+grid_height = 4
+nodes = Array[Dictionary]([{
+"grid_pos": Vector2i(3, 0),
+"required_wires": 2
+}, {
+"grid_pos": Vector2i(3, 2),
+"required_wires": 3
+}, {
+"grid_pos": Vector2i(1, 0),
+"required_wires": 3
+}, {
+"grid_pos": Vector2i(0, 2),
+"required_wires": 3
+}, {
+"grid_pos": Vector2i(0, 0),
+"required_wires": 2
+}, {
+"grid_pos": Vector2i(0, 3),
+"required_wires": 1
+}, {
+"grid_pos": Vector2i(0, 1),
+"required_wires": 1
+}, {
+"grid_pos": Vector2i(1, 1),
+"required_wires": 1
+}])

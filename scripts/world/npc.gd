@@ -108,6 +108,11 @@ func lines() -> Array[String]:
 				"Geoff's at the International: west, on the Warmoesstraat, by the red lights.",
 				"There's a P right by it. Park the van, go in and drag him out!",
 			]
+	if Game.get_flag(&"sync_signal_finished"):
+		return [
+			"We're back. Café De Kat, same kerb, same parking ticket. Was any of that real?",
+			"That van radio stays OFF from now on. Sleep, legends. Tomorrow we do it all again.",
+		]
 	if Game.get_flag(&"cafe_finished"):
 		return [
 			"You played Café De Kat?! The whole street is talking about it.",

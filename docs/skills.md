@@ -107,6 +107,14 @@ by a level flag), `PressurePlate`, `Lift`, `RopeClimb`, `OneWayLedge`,
 `FuseBox`, `Hatch`, `TimedPlatform`, `WindZone`, `WetWall`, `SteamVent`,
 `Spotlight`, `ShadowZone`, `CueMark` + `EncoreGate`, `QuestNpc`,
 `QuestAmp`, `QuestCase`.
+The Static set (`scripts/props/static/`, [`level-sync-signal.md`](level-sync-signal.md)):
+`SignalHackPanel` (Joep only: the Signal Rewire board), `SignalPlatform`,
+`FrequencyHunter` (slap knocks back + stuns, persuade looks away,
+Showstopper stuns), `EchoDouble` + `EchoSpawner` + `EchoTrapFloor` (stomp),
+`CarrierLaser`, `SyncLever`, `SyncLock`, `FrequencyDoor`, `SyncCore`,
+`ResidualVoice` (Geoff), `CableLink` (Nikki's sustained bridge),
+`StompTrigger` (the Germ's stomp), `MasterSwitch`, `ClearSignalFragment`.
+None of them changes a member's abilities.
 
 ## The test level
 

@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="RewirePuzzle" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/signal_rewire/rewire_puzzle.gd" id="1_wx30m"]
+
+[resource]
+script = ExtResource("1_wx30m")
+title = "ARM THE POWER NODE"
+difficulty_tag = "hardest"
+grid_width = 5
+grid_height = 5
+nodes = Array[Dictionary]([{
+"grid_pos": Vector2i(2, 1),
+"required_wires": 4
+}, {
+"grid_pos": Vector2i(4, 1),
+"required_wires": 3
+}, {
+"grid_pos": Vector2i(2, 2),
+"required_wires": 8
+}, {
+"grid_pos": Vector2i(2, 4),
+"required_wires": 5
+}, {
+"grid_pos": Vector2i(3, 4),
+"required_wires": 1
+}, {
+"grid_pos": Vector2i(4, 2),
+"required_wires": 4
+}, {
+"grid_pos": Vector2i(4, 4),
+"required_wires": 2
+}, {
+"grid_pos": Vector2i(0, 4),
+"required_wires": 4
+}, {
+"grid_pos": Vector2i(0, 1),
+"required_wires": 3
+}, {
+"grid_pos": Vector2i(4, 0),
+"required_wires": 4
+}, {
+"grid_pos": Vector2i(0, 2),
+"required_wires": 2
+}, {
+"grid_pos": Vector2i(0, 0),
+"required_wires": 2
+}, {
+"grid_pos": Vector2i(1, 2),
+"required_wires": 2
+}, {
+"grid_pos": Vector2i(2, 0),
+"required_wires": 2
+}])
+max_wire_length = 2

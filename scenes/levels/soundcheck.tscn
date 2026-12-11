@@ -2206,8 +2206,7 @@ marks = Array[NodePath]([NodePath("../Cue_geoff"), NodePath("../Cue_nikki"), Nod
 [node name="Exit" type="Area2D" parent="Rooms/Stage" unique_id=540354686]
 position = Vector2(16164, 264)
 script = ExtResource("22_imppv")
-target_scene = "res://scenes/world/world_map.tscn"
-target_spawn = &"VenueDoor"
+target_scene = "res://scenes/story/static_transition.tscn"
 set_flag = &"cafe_finished"
 requires_flags = Array[StringName]([&"encore"])
 locked_text = "Everyone on their mark first!"
