@@ -52,6 +52,12 @@ MEMBERS = {
     "geoff": {"sheet": "_temp/singer_geoff/singer_geoff.png", "idle": (0, 0, 64), "head_scale": 1.5, "head_box": (24, 21, 40, 38),
               "shirt": ["#f5f7fa", "#d2d7df", "#b5bbc4", "#6e2053"], "skin": ["#ffcdb2", "#ffcdb2", "#f2a687", "#f2a687"],
               "pants": ["#d442a6", "#1a0d14"], "shoes": ["#de7d3a", "#180c12"]},
+    # Geoff dressed for the gig (singer_geoff_gig, 96 px cells): black shirt, tattooed arms, grey trousers,
+    # flip-flops; his own bike. Written as bike_ride_geoff_gig.png.
+    "geoff_gig": {"sheet": "singer_geoff_gig/singer_geoff_gig_sheet.png", "idle": (0, 0, 96), "head_scale": 1.0,
+                  "head_box": (30, 42, 67, 67), "bike": "geoff",
+                  "shirt": ["#323133", "#212024", "#212024", "#020102"], "skin": ["#e7b898", "#c48d76", "#6b5855", "#773e2a"],
+                  "pants": ["#a5a6a6", "#7f8080"], "shoes": ["#e7b898", "#212024"]},
 }
 
 
@@ -165,7 +171,7 @@ def build(member, m, frames, bikecols):
     cmap.update(rank_map(PANTS, [rgb(c) for c in m["pants"]]))
     cmap.update(rank_map(SHOES, [rgb(c) for c in m["shoes"]]))
     cmap[J["eye_white"]] = rgb(m["shirt"][0])  # below the head, white is the tee's highlight
-    bmap = bike_map(member)
+    bmap = bike_map(m.get("bike", member))
     head = member_head(m)
     rider = set(SHIRT + SKIN + PANTS + SHOES) | HEADC
     parked = Image.open(os.path.join(VEH, "bike_parked_joep.png")).convert("RGBA").load()

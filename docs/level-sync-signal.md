@@ -23,28 +23,34 @@ differs from the doc.
 
 1. Soundcheck R8, out of the encore exit: `cafe_finished`, the gig result,
    then the **film** (the soundcheck's `Exit` door now targets it).
-2. The film (92 s, E / Enter / Space skips after 0.6 s), an animated comic
+2. The film (75.5 s, E / Enter / Space skips after 0.6 s), an animated comic
    on a paper page: panels slide in, the camera pans inside them, captions
    and balloons type on. Café De Kat at 02:14 in the rain, all five into the
-   van; Geordie at the wheel, Geoff in front; the hand on the radio dial; the
-   rear-view mirror, four faces; the moon over the road, then the page tears
-   down the middle; the skull in the mirror ("Geordie didn't blink"); the
-   Static (the eye in the sea, the van on the causeway); the tower; the
+   van; Geordy at the wheel, Geoff in front (in his gig clothes); the hand on
+   the radio dial, static crawling out; the rear-view mirror, four scared
+   faces. Then it goes wild (`chaos()`): hard cuts faster and faster (the
+   radio, the faces, the cab, the road; `CUTS`), lightning and thunder
+   (`LIGHTNING`), driving rain, the page shaking, TV snow, the radio's noise
+   flat out (`static_burst`), everyone shouting; the van head-on through the
+   storm; a quick pan past the red moon; the page tears; the whole world rips
+   open on the Static; then calm: the skull in the mirror ("Geordy didn't
+   blink"), the Static (the eye in the sea, the van on the causeway), the
    title card. The colours start as the city's and turn into the Static's
-   between 42 s and 62 s. Sets `static_film_seen`, puts all five in the
-   party, goes to the Static map.
+   between 43 s and 56 s. Sets `static_film_seen`, puts all five in the
+   party, goes to the Static map (where the van breaks down; the old tower
+   page is gone, the map's arrival tells that now).
 3. The Static map (`static_map.tscn`): the same side view as the city map,
    at the map's 1x scale, 9,600 px of road on a causeway. It opens with **the
    arrival** (`scripts/story/static_arrival.gd`, `StaticArrival`, 71 s, E /
    Enter / Space skips, once: Game flag `static_map_arrived`): from black the
-   van crawls east (48 px/s) with all five in the back and Geordie at the
+   van crawls east (48 px/s) with all five in the back and Geordy at the
    wheel, and they talk (where are we, the green moon, the eye in the water,
    the dead radio, the clock stuck at 02:14). Halfway (28.5 s) the engine
    coughs, clunks, groans and dies in black smoke; it stops at x 2,000. They
-   get out and talk: what now? Geordie saw a big door way down the road
+   get out and talk: what now? Geordy saw a big door way down the road
    coming in (the camera pulls out wide, looking east), stays with
    the van to fix it, and sends the band to have a look. Then the game starts
-   (Joep). Geordie stays at the bonnet (`FIX_LINES`, a clank now and then);
+   (Joep). Geordy stays at the bonnet (`FIX_LINES`, a clank now and then);
    the van keeps smoking. East of it: floating coral rocks, the eye in the
    sea (it blinks), dishes and pylons, the dark sea mirroring all of it, the
    tower at the east end. Its door (`TowerDoor`, sets `static_map_walked`)
@@ -96,17 +102,17 @@ plates, the damper, the cable, the power node) must be live at the same time.
 
 | Room | Size (tiles) | The gate | Hazards / enemies | Also |
 |---|---|---|---|---|
-| R1 Split Frequency | 88×18 | three at once: LeverA on the high ledge (Joep: wall-jump shaft), LeverB on the middle platform, the plate in the pit (Jay or the Germ) → the frequency door (`r1_gate_open`) | phase floor (solid 3.2 s, gone 2.0 s; waveform platforms rise when it goes), a Frequency Hunter asleep over the middle | Geordie and the van at the start; residual voice 1 |
+| R1 Split Frequency | 88×18 | three at once: LeverA on the high ledge (Joep: wall-jump shaft), LeverB on the middle platform, the plate in the pit (Jay or the Germ) → the frequency door (`r1_gate_open`) | phase floor (solid 3.2 s, gone 2.0 s; waveform platforms rise when it goes), a Frequency Hunter asleep over the middle | residual voice 1 (Geordy and the van stayed behind on the map) |
 | R2 Carrier Lock | 36×32 | three armed levers (each stays armed 4.0 s) → the stair appears (`r2_stairs`) | scan-line platforms, a patrolling hunter (its trail lights while it patrols), a cracked floor over Lever1 (the Germ) | Lever3 in an alcove |
 | R3 Echo Sync | 56×22 | three cats on the Core for 3 s (`core_synced`) | Echo Doubles: one cat alone in the open for 2 s spawns one (max 3), it replays that cat 1.2 s late and hurts on touch; switching member breaks them; the trap floor drops them (the Germ stomps it at the right time) | a void to bridge (Nikki), the calm node (Geoff), residual voice 2 |
 | R4 Phase Gauntlet | 88×14 | LeverL + LeverR held together → a 4 s safe corridor (`r4_corridor`, `r4_synced`) | sweeping, rotating and fixed carrier lasers, a tunnel hunter, a bass wall (Jay) | the Clear Signal fragment (secret), the shut-off node (Geoff: nearest laser off 6 s) |
 | R5 Master Sync | 44×28 | four at once within 2.5 s: plate, damper (the Germ's stomp), cable (Nikki's sustained bridge spans it), power node (Joep's hack) → `master_unlocked` → the Master Switch | the tower laser, the elite hunter (arrives 1 s after the first of the four goes live) | Geoff throwing the switch after a Showstopper: the final voice; residual voice 3 |
 
-Each room has a checkpoint; Geordie comes on the van radio after 20 s
-without input (a hint for the room) and at the big moments.
+Each room has a checkpoint; Geordy (back at the van on the map) comes on
+the radio after 20 s without input (a hint for the room) and at the big moments.
 
 The rooms were made wider (2026-12-11) by stretching open ground into the
-doc's layouts (`splits` in the generator: R1 walks 28 tiles from the van to
+doc's layouts (`splits` in the generator: R1 walks 28 tiles from the start to
 the first phase floor), so every room has a stretch to just walk and look.
 Each room has its own painted backdrop (`StaticScenery` preset `r1`–`r5`):
 an orange dusk with a cream sun (R1), a blood-red storm (R2), a dish
@@ -139,12 +145,14 @@ the Clear Signal fragment; otherwise FINISHED, with what was missed.
 
 ## Where the build differs from the design doc
 
-- **The film**: the doc's revised beat sheet (§6: Geordie drives, Geoff in
-  the front, four in the back) is used, told as an animated comic; it runs
-  92 s, longer than the doc's 75 s limit (asked for: "it can be a bit
-  longer").
-- **Names**: the project's spelling "Geordie" (the doc has "Geordy"); file
-  and node paths are snake_case like the rest of the project.
+- **The film**: the doc's revised beat sheet (§6: Geordy drives, Geoff in
+  the front, four in the back) is used, told as an animated comic, with more
+  chaos when the radio turns; it runs 75.5 s.
+- **Names**: "Geordy" (the user's spelling; the doc and older code had
+  "Geordie"). Identifiers keep `geordie` (node names, `npc_geordie` sprites,
+  `GEORDIE_AT`, the arrival's `geordie` export) so scenes and saves don't
+  break; every word on screen says Geordy. File and node paths are snake_case
+  like the rest of the project.
 - **Room layout**: the doc's room-by-room layout (§3) is followed; every
   number the doc gives is in `sync_signal_config.tres`, so it can be tuned
   without touching scripts.

@@ -10,7 +10,7 @@ extends SceneTree
 ## Run: godot --headless --path . --script res://tests/test_soundcheck.gd
 ## Game classes stay untyped (see test_level.gd).
 
-const EXPECTED_CHECKS := 39
+const EXPECTED_CHECKS := 42
 const SOUNDCHECK := "res://scenes/levels/soundcheck.tscn"
 const TITLE := "res://scripts/ui/title_screen.gd"
 ## LEVELS spawn -> the room it should start in.
@@ -65,6 +65,16 @@ func _test_start() -> void:
 	await _frames(3)
 	_check(not band.asleep.has(geoff) and lv.flag(&"singer_found"), "the green-room gate open: Geoff's found")
 	_check(lv.showstopper_charges >= 1, "Geoff brings a Showstopper charge")
+	var gig: SpriteFrames = geoff.profile.gig_frames
+	var old: SpriteFrames = geoff.profile.sprite_frames
+	_check(gig != null and geoff.sprite.sprite_frames == gig and geoff.sprite_data != null,
+		"Geoff's in his gig clothes (black shirt, grey trousers, shades)")
+	_check(Array(old.get_animation_names()).all(func(a): return gig.has_animation(a)),
+		"the gig outfit has all his animations")
+	load("res://scripts/world/bike_riders.gd").ensure(geoff)
+	_check(geoff.sprite.sprite_frames.has_animation(&"bike_pedal")
+		and (geoff.sprite.sprite_frames.get_frame_texture(&"bike_pedal", 0) as AtlasTexture).atlas.resource_path.ends_with("bike_ride_geoff_gig.png"),
+		"on a bike he rides in the gig clothes too")
 	lv.queue_free()
 	await _frames(2)
 

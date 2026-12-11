@@ -1,6 +1,6 @@
 extends SceneTree
 ## Headless checks for the M8 world map (exits 1 on failure): band line,
-## road blocks, Geordie's quest, bikes, van + parking, packages, coming back
+## road blocks, Geordy's quest, bikes, van + parking, packages, coming back
 ## from the gig, the venue door.
 ## Run: Summer --headless --path . --script res://tests/test_world.gd
 ## Game classes stay untyped: naming them here would compile them before the
@@ -120,7 +120,7 @@ func _test_canal_kit() -> void:
 	var storage_gate = map.get_node("Places/Storage/StorageGate")
 	_check(parked_bad.is_empty() and clear.any(func(r): return geordie.global_position.x > r.x and geordie.global_position.x < r.y)
 		and clear.any(func(r): return storage_gate.global_position.x > r.x and storage_gate.global_position.x < r.y),
-		"no cars parked at the storage, on the P spots or in front of doors and Geordie %s" % [parked_bad])
+		"no cars parked at the storage, on the P spots or in front of doors and Geordy %s" % [parked_bad])
 	# The water mirrors the screen as it is when it's drawn: it comes after the
 	# van, the traffic and the quay trees (so they're reflected) and before the
 	# front layers; what floats on it comes after it.
@@ -686,24 +686,24 @@ func _test_geordie_quest() -> void:
 	var ids: Array = map.party.map(func(m): return m.profile.id)
 	_check(ids.size() == 4 and not ids.has(&"geoff"), "the start of the tour: Geoff is lost, four on the map %s" % [ids])
 	var geordie = _place("Geordie")
-	_check(geordie.marker() == "!", "Geordie shows ! (has a quest)")
+	_check(geordie.marker() == "!", "Geordy shows ! (has a quest)")
 	var gf: SpriteFrames = geordie.sprite_frames
 	var now: StringName = geordie.current_animation()   # breathing, or one of his extras (they start on a timer)
 	_check(gf != null and gf.resource_path.ends_with("npc_geordie_frames.tres")
 		and (now == &"idle_breathing" or String(now) in geordie.idle_extras)
 		and geordie._sprite.scale.x == 0.5 and geordie.tint == Color.WHITE,
-		"Geordie has his own sprite, at the band's size (%s)" % now)
+		"Geordy has his own sprite, at the band's size (%s)" % now)
 	var anims := ["idle_breathing", "walk", "idle_drinking", "idle_smoking", "rock_out"]
 	_check(anims.all(func(a): return gf.has_animation(a)) and geordie.play_extra(&"rock_out") and geordie.current_animation() == &"rock_out",
-		"Geordie walks, drinks, smokes and rocks out (%s)" % [gf.get_animation_names()])
+		"Geordy walks, drinks, smokes and rocks out (%s)" % [gf.get_animation_names()])
 	geordie._sprite.animation_finished.emit()
 	_check(geordie.current_animation() == &"idle_breathing", "after an extra he goes back to breathing")
 	await _place_leader(geordie.global_position.x)
 	await _tap("interact")
 	await _frames(2)
-	_check(map.dialogue.is_open and map.talking, "E opens the dialogue with Geordie")
+	_check(map.dialogue.is_open and map.talking, "E opens the dialogue with Geordy")
 	await _finish_talk()
-	_check(game.get_flag(&"gate_code") and not map.talking and geordie.marker() == "", "chapter A: Geordie gives the gate code (the gear first)")
+	_check(game.get_flag(&"gate_code") and not map.talking and geordie.marker() == "", "chapter A: Geordy gives the gate code (the gear first)")
 	_check(map.hud._objective.text.contains("keypad"), "HUD objective: %s" % map.hud._objective.text)
 	await _test_international_door()
 	# (The loading is tests/test_story.gd.) The van's loaded: in, and off to get Geoff.
@@ -817,7 +817,7 @@ func _test_van() -> void:
 	_check(audio.music_hushed() and van.riders.size() == map.party.size(),
 		"in the van only the radio plays, and the %d of them sit in it (%d at the windows)" % [map.party.size(), van.riders.size()])
 	_check(van.driver == _place("Geordie").sprite_frames and not _place("Geordie").visible,
-		"Geordie gets in and drives the van (gone from the storage)")
+		"Geordy gets in and drives the van (gone from the storage)")
 	var station: int = map.radio.channel
 	await _tap("use_item")
 	_check(map.radio.channel != station and map.radio.CHANNELS[map.radio.channel].region == "NL", "R: next Dutch station (%s)" % map.radio.now_playing())
@@ -894,7 +894,7 @@ func _test_van() -> void:
 	await _tap("interact")
 	await _frames(2)
 	_check(map.vehicle == null and map.leader.visible and not audio.music_hushed(), "at the venue's P sign the band gets out (the music comes back)")
-	_check(_place("Geordie").visible, "out of the van: Geordie is back at the storage")
+	_check(_place("Geordie").visible, "out of the van: Geordy is back at the storage")
 	_check(absf(float(game.get_flag(&"van_x", 0.0)) - spot.global_position.x) < 1.0, "the van's parking spot is remembered")
 
 
@@ -942,7 +942,7 @@ func _test_studio_door() -> void:
 
 func _test_storage_gate() -> void:
 	var gate = _place("StorageGate")
-	_check(absf(_place("Geordie").global_position.x - gate.global_position.x) < 160.0, "Geordie waits in front of the storage")
+	_check(absf(_place("Geordie").global_position.x - gate.global_position.x) < 160.0, "Geordy waits in front of the storage")
 	_check(gate.is_open(), "after chapter B the gate stays open")
 	var target := [""]
 	router.transition_started.connect(func(p): target[0] = p, CONNECT_ONE_SHOT)

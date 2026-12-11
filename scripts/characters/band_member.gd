@@ -147,6 +147,7 @@ var _air_speed := 0.0
 var _ai_jump_queued := false
 var _ai_jump_hold := 0.0
 var _placeholder_frames: SpriteFrames
+var _worn_frames: SpriteFrames              # the profile frames now on (before map copies add bike clips)
 var _idle_time := 0.0
 var _fidget: StringName = &""               # idle variation playing (FIDGETS)
 var _fidget_time := 0.0
@@ -170,6 +171,7 @@ func _ready() -> void:
 	sprite.animation_finished.connect(_on_animation_finished)
 	_placeholder_frames = sprite.sprite_frames
 	_apply_profile()
+	Game.flag_changed.connect(_on_game_flag)
 	var shadow := SoftShadow.new()          # a soft shadow on the ground, behind the sprite
 	shadow.name = "Shadow"
 	shadow.follow = sprite
@@ -184,17 +186,42 @@ func set_profile(value: MovementProfile) -> void:
 		_apply_profile()
 
 
+## A story flag changed: into other clothes if that's what it means
+## (Geoff's gig outfit), the same animation going on.
+func _on_game_flag(_flag: StringName, _value: Variant) -> void:
+	if profile == null or profile.gig_frames == null or sprite.sprite_frames == null:
+		return
+	var frames := profile.frames_now()
+	if frames == _worn_frames or sprite.sprite_frames == _placeholder_frames:
+		return
+	var anim := sprite.animation
+	var frame := sprite.frame
+	var had_bike := sprite.sprite_frames.has_animation(JTCBike.RIDE_PEDAL)
+	sprite.sprite_frames = frames
+	_worn_frames = frames
+	if had_bike:
+		BikeRiders.ensure(self)                # the map's bike clips, on the new clothes too
+	frames = sprite.sprite_frames
+	var data := profile.sprite_data_now()
+	sprite_data = JTCSpriteData.load_member(data) if data != "" else null
+	if frames.has_animation(anim):
+		sprite.play(anim)
+		sprite.frame = mini(frame, frames.get_frame_count(anim) - 1)
+
+
 func _apply_profile() -> void:
 	if profile == null:
 		return
 	_gravity = profile.gravity()
 	_jump_velocity = profile.jump_velocity()
 	if profile.sprite_frames:
-		sprite.sprite_frames = profile.sprite_frames
+		sprite.sprite_frames = profile.frames_now()
+		_worn_frames = sprite.sprite_frames
 		sprite.scale = Vector2.ONE * profile.sprite_scale
 		sprite.offset = profile.sprite_offset
 		sprite.modulate = Color.WHITE
-		sprite_data = JTCSpriteData.load_member(profile.sprite_data) if profile.sprite_data != "" else null
+		var data := profile.sprite_data_now()
+		sprite_data = JTCSpriteData.load_member(data) if data != "" else null
 	else:
 		sprite.sprite_frames = _placeholder_frames
 		sprite.scale = Vector2.ONE

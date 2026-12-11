@@ -2,15 +2,15 @@ class_name StaticArrival
 extends Node
 ## The Static map's opening, straight after the comic film (chapter D): from
 ## black, the van crawls east along the causeway with all five in the back and
-## Geordie at the wheel, and they talk: where are we, the green moon, the eye
+## Geordy at the wheel, and they talk: where are we, the green moon, the eye
 ## in the water, the dead radio, the clock stuck at 02:14. Halfway the engine
 ## coughs, clunks, groans like nothing on earth and dies in a cloud of smoke.
-## Everyone gets out: what now? Geordie spots a big door far down the road. He
+## Everyone gets out: what now? Geordy spots a big door far down the road. He
 ## stays with the van to get it going; the band goes to have a look. Then the
-## game starts (Joep), with Geordie at the bonnet (`fix_lines`).
+## game starts (Joep), with Geordy at the bonnet (`fix_lines`).
 ## E / Enter / Space skips. Plays once: Game flag `static_map_arrived`.
 ## A child of the Static map (scenes/world/static_map.tscn); the van and
-## Geordie are where the van ends up (the film drives it there).
+## Geordy are where the van ends up (the film drives it there).
 
 signal done
 
@@ -30,7 +30,7 @@ const WALK := 30.0
 ## Geoff, Nikki, Jay, Joep, the Germ).
 const SPOTS := [64.0, -62.0, -86.0, 92.0, 118.0]
 const GEORDIE_AT := 50.0                    # at the bonnet, facing the van
-const NAMES := {&"geoff": "Geoff", &"nikki": "Nikki", &"jay": "Jay", &"joep": "Joep", &"germ": "The Germ", &"geordie": "Geordie"}
+const NAMES := {&"geoff": "Geoff", &"nikki": "Nikki", &"jay": "Jay", &"joep": "Joep", &"germ": "The Germ", &"geordie": "Geordy"}
 
 ## [s, who, line]: in the van (to T_OUT) the line says who's talking.
 const LINES := [
@@ -41,7 +41,7 @@ const LINES := [
 	[14.5, &"geoff", "Don't look at it. Nobody look at it."],
 	[17.5, &"geordie", "Radio's gone. Every station. Just hiss."],
 	[20.5, &"joep", "No signal on my phone either. Nothing."],
-	[23.0, &"nikki", "Geordie... what time is it?"],
+	[23.0, &"nikki", "Geordy... what time is it?"],
 	[25.5, &"geordie", "02:14. Same as when we left the café."],
 	[28.7, &"geordie", "Uh-oh."],
 	[30.2, &"jay", "What was THAT?!"],
@@ -64,7 +64,7 @@ const SOUNDS := [
 	[28.5, &"van_sputter"], [30.0, &"van_clunk"], [31.5, &"van_groan"], [33.0, &"van_sputter"],
 	[34.4, &"van_die"], [35.3, &"steam_hiss"], [38.0, &"door"], [39.6, &"door_slam"],
 ]
-## Geordie at the bonnet, once it's all over (his talk lines).
+## Geordy at the bonnet, once it's all over (his talk lines).
 const FIX_LINES := [
 	"She's not dead. She's just... thinking about it.",
 	"Go on, check out that door. I'll catch you up if I get her going.",
@@ -146,7 +146,7 @@ func play() -> void:
 	_van.riders.clear()
 	for m in level.band.members:
 		if m.profile and m.profile.sprite_frames:
-			_van.riders.append(m.profile.sprite_frames)
+			_van.riders.append(m.profile.frames_now())
 	_van.broken = false
 	_van.lights = true
 	# the camera follows the film's eye, no deadzone or look-ahead on top
@@ -284,7 +284,7 @@ func _cue(name: StringName) -> void:
 				t.tween_callback(_engine.stop)
 
 
-## Out of the side door one by one, Geordie out of the cab to the bonnet.
+## Out of the side door one by one, Geordy out of the cab to the bonnet.
 func _get_out() -> void:
 	var door := _home - 8.0
 	var i := 0
@@ -332,7 +332,7 @@ func _walk(delta: float) -> void:
 
 
 ## Standing about: face the middle of the group; down the road (east) when
-## Geordie spots the door.
+## Geordy spots the door.
 func _face_beat(m: BandMember) -> void:
 	var f := signf(_home + 16.0 - m.global_position.x)
 	if _t >= 55.6 and _t < 61.5:
@@ -392,7 +392,7 @@ func _set_zoom(z: float) -> void:
 
 
 ## Straight to the end (a skip lands here): the van dead at home, everyone out
-## where they stand, Geordie at the bonnet; then the game.
+## where they stand, Geordy at the bonnet; then the game.
 func _finish() -> void:
 	playing = false
 	skipped = true
@@ -432,7 +432,7 @@ func _finish() -> void:
 	done.emit()
 
 
-## The van as the arrival left it: dead at home, smoking; Geordie at it.
+## The van as the arrival left it: dead at home, smoking; Geordy at it.
 func _settle() -> void:
 	_van.global_position.x = _home
 	_van.speed = 0.0
@@ -448,7 +448,7 @@ func _settle() -> void:
 		_geordie._sprite.play(&"idle_breathing")
 
 
-## Geordie at work: now and then a clank from under the bonnet.
+## Geordy at work: now and then a clank from under the bonnet.
 func _tinker(delta: float) -> void:
 	if _geordie == null or level == null or not _geordie.visible:
 		return

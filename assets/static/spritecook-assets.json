@@ -21,19 +21,19 @@
   "film5_mirror_street": "32cf7ba0-e371-4fd3-b6d6-ab92f4c92a01",
   "film6_skull_mirror": "88a0d695-26d1-41f1-ba9a-35d64a10c144",
   "film7_hand_radio": "603a45a1-a837-40f7-ae6f-e0c593e9e086",
-  "film8_red_moon_city": "ef26b4a5-547b-40ea-9fe4-b41b9453b988"
+  "film8_red_moon_city": "ef26b4a5-547b-40ea-9fe4-b41b9453b988",
+  "geoff_photo": "d9dbe7b0-9239-403e-be4c-330818365ac2"
  },
  "assets": {
-  "film_cafe": "f71d74a6-dc34-459d-8a47-9cbb5f3378df",
+  "film_cafe": "0e5937ed-7bb3-4dfe-bb5b-f7263a894ed3",
   "film_top": "333ca064-59a6-4a24-b645-d4acaa34038f",
-  "film_cab": "5d793bbe-49a1-47e2-bf34-5d7ae68e9610",
-  "film_hand": "25b9c176-5023-481c-b103-4a7e3f692e50",
+  "film_cab": "cae3494d-d465-45aa-8a25-da63b23b9548",
+  "film_hand": "337adc56-1263-46e0-85f8-7e102c9c07b4",
   "film_mirror": "6c35b97d-609a-4b13-ac92-055df8345c18",
   "film_moon": "c367962c-ce52-47f6-a45d-624f3e96c4bb",
   "film_tear": "53093003-a617-4b2c-8e18-22728fd147af",
   "film_skull": "d254c212-f9b7-453e-9c65-a9968d7c7150",
   "film_static": "2ba6943d-90d1-4366-919f-7e43ebb1765c",
-  "film_tower": "5bfd49dc-bfd1-40df-838a-9a75c72e4b87",
   "gate_a": "4341c293-5472-441b-94f8-6f8dd6fce099",
   "peaks_a": "5118f640-e516-408d-8038-b5e6a5273d83",
   "bigdish_b": "0c0f32ab-666e-45de-885f-93a441c9fb9f",
@@ -68,7 +68,9 @@
   "l2sky_a": "e74c68ab-3012-4bd4-af94-d8d2a0293836",
   "l1sky_b": "167911c2-1acd-43da-ac2e-0ac0248ab30d",
   "poles_a": "f9383750-7fab-4ca2-905f-eceec64535b5",
-  "moon_a": "f6c5677f-3eb5-493b-8eeb-3fd96106d8b8"
+  "moon_a": "f6c5677f-3eb5-493b-8eeb-3fd96106d8b8",
+  "film_front": "43857603-ccd1-48ee-9f30-5b28f410a6bc",
+  "film_rip": "509a98cd-a931-4d60-8775-045aa22ed982"
  },
  "outputs": {
   "map/sky.png": {
@@ -416,7 +418,7 @@
    "from": [
     "film_cafe"
    ],
-   "sha12": "2b3b90940c9a",
+   "sha12": "a6233234d11d",
    "size": [
     1280,
     720
@@ -436,7 +438,7 @@
    "from": [
     "film_cab"
    ],
-   "sha12": "0ac7504466e6",
+   "sha12": "0c81e88600a4",
    "size": [
     1280,
     720
@@ -446,7 +448,7 @@
    "from": [
     "film_hand"
    ],
-   "sha12": "2aadff67eb4f",
+   "sha12": "e0ab9747f6bd",
    "size": [
     1280,
     720
@@ -502,11 +504,21 @@
     720
    ]
   },
-  "film/tower.webp": {
+  "film/front.webp": {
    "from": [
-    "film_tower"
+    "film_front"
    ],
-   "sha12": "549f272f12a4",
+   "sha12": "18341159ea52",
+   "size": [
+    1280,
+    720
+   ]
+  },
+  "film/rip.webp": {
+   "from": [
+    "film_rip"
+   ],
+   "sha12": "c4afd6a1580b",
    "size": [
     1280,
     720

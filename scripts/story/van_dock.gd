@@ -3,11 +3,11 @@ class_name VanDock
 extends Area2D
 ## The band van backed into the storage yard (chapter A). Walk up to its back
 ## doors carrying your instrument and it goes in (flag `loaded_<member>`).
-## With all four in (Story.INSTRUMENTS; Geoff has his mic with him), Geordie
+## With all four in (Story.INSTRUMENTS; Geoff has his mic with him), Geordy
 ## (a LevelNpc whose `dock` is this) sends everyone to the van, all together:
 ## Story.finish_loading(), and the world map starts with the band on the street
 ## beside the van (flag `by_the_van`), to get in (Story.boarded_van).
-## After that the yard is the band's garage-to-be: the van and Geordie are
+## After that the yard is the band's garage-to-be: the van and Geordy are
 ## out on the road, and `garage_sign` shows up instead.
 
 const VAN_SHEET := preload("res://public/assets/vehicles/band_van.png")
@@ -64,7 +64,7 @@ func _physics_process(_delta: float) -> void:
 			queue_redraw()
 
 
-## Geordie's turn to talk (LevelNpc.dock). True when he had something to say.
+## Geordy's turn to talk (LevelNpc.dock). True when he had something to say.
 func talk(member: BandMember, level: Node, npc: Interactable) -> bool:
 	if _leaving:
 		return true

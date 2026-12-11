@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c5lkmaya6o7i3"
-path="res://.godot/imported/tower.webp-5e13f517ad5cf50a993aad701d36e794.ctex"
+uid="uid://ckdo1yle2bu8c"
+path="res://.godot/imported/front.webp-e2c720658af160affdfe13ba84fc399d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/static/film/tower.webp"
-dest_files=["res://.godot/imported/tower.webp-5e13f517ad5cf50a993aad701d36e794.ctex"]
+source_file="res://assets/static/film/front.webp"
+dest_files=["res://.godot/imported/front.webp-e2c720658af160affdfe13ba84fc399d.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
-compress/lossy_quality=0.82
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

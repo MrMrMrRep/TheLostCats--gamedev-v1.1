@@ -8,7 +8,7 @@ extends Interactable
 ## one (`wants_item`: taken from whoever brings it, `thanks_line`, plus
 ## `reward_coins`; flag `<wants_item>_given`). `counting`: mutters numbers to
 ## herself while nobody talks to her (Beth and her t-shirts).
-## A VanDock (`dock`) speaks for Geordie once the instruments are in.
+## A VanDock (`dock`) speaks for Geordy once the instruments are in.
 
 @export var speaker := "Beth"
 @export var tint := Color(1, 1, 1):

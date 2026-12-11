@@ -2,7 +2,7 @@ extends SceneTree
 ## One-off (2026-12-11), kept for the record: rebuilds scenes/levels/storage.tscn
 ## for skills v3 (chapter A, "the gear": the four of them, Geoff's still lost).
 ## Replaces 2026_12_10_make_storage.gd + the story swap + the six-tile gap.
-##   DOCK      the yard: the van backed up to the loading bay, Geordie by it.
+##   DOCK      the yard: the van backed up to the loading bay, Geordy by it.
 ##             The goods lift is dead: Joep hacks it (A, hold still).
 ##   FLOOR2    the corridor of storage units (40 tiles):
 ##             a stud wall (Jay's slap) -> the fire shutter: it only stays up
@@ -13,13 +13,13 @@ extends SceneTree
 ##             over Beth's hidden room (the Germ stomps through) -> a high
 ##             shelf with a beer (Joep's double jump).
 ##   BETHROOM  Beth, counting t-shirts: the key to unit 13. Optional: a
-##             Monster up on the shelf (Joep), for Geordie.
+##             Monster up on the shelf (Joep), for Geordy.
 ##   UNIT      unit 13, crammed: everyone digs out their own instrument.
 ##             Joep's keys on the top shelf (double jump), the Germ's drums
 ##             under a cracked floor (stomp), Nikki's guitar in a cage (poke
 ##             the release pin), Jay's bass behind a thick wall (Joep boosts
 ##             Jay's slap, or Four + Slap).
-## Back down to the van with them (VanDock), all together to Geordie, and off.
+## Back down to the van with them (VanDock), all together to Geordy, and off.
 ## Run: godot --headless --path . --script res://tools/scene_edits/2026_12_11_make_storage_v3.gd
 const PATH := "res://scenes/levels/storage.tscn"
 const T := 24
@@ -75,7 +75,7 @@ func _dock(room: Node2D) -> void:
 	dock.set("geordie", NodePath("../Geordie"))
 	dock.set("garage_sign", NodePath("../GarageSign"))
 	var g := _node(room, "res://scripts/story/level_npc.gd", "Geordie", Vector2(ox + 228, GY), Area2D)
-	g.set("speaker", "Geordie")
+	g.set("speaker", "Geordy")
 	g.set("frames", load("res://assets/sprites/characters/npc_geordie/npc_geordie_frames.tres"))
 	g.set("face_left", true)
 	g.set("dock", NodePath("../VanDock"))

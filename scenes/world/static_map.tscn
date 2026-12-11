@@ -54,7 +54,7 @@ lights = false
 [node name="Geordie" type="Area2D" parent="Rooms/Road" unique_id=1607399730]
 position = Vector2(2050, 216)
 script = ExtResource("6_8ulcm")
-speaker = "Geordie"
+speaker = "Geordy"
 frames = ExtResource("7_1pw6l")
 face_left = true
 lines = PackedStringArray("She\'s not dead. She\'s just... thinking about it.", "Go on, check out that door. I\'ll catch you up if I get her going.", "And don\'t look at the eye in the water. It looks back.")

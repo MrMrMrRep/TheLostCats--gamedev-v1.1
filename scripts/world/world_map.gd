@@ -4,7 +4,7 @@ extends Node2D
 ## member leads; the others trail behind on the leader's exact path (Kingdom
 ## Eighties style). No switching, no deaths. Bikes (whole band rides, off
 ## anywhere) and the band van (fast, only at P signs) move the band; doors lead
-## into levels; Geordie gives the tour quest. The camera zoom tells you where
+## into levels; Geordy gives the tour quest. The camera zoom tells you where
 ## you are: 3x at the studio, 2x in the city, 1x driving the van in town and
 ## 0.5x on the road outside town (birds fly by). Zoom changes ease slowly (slower still while driving) and
 ## the view height follows, so the canal stays in shot.
@@ -574,8 +574,8 @@ func board(v: Vehicle, anywhere := false) -> void:
 	if not riding:                          # in the van only the radio plays
 		v.riders.clear()
 		for m in [leader] + party.filter(func(x: BandMember) -> bool: return x != leader):
-			v.riders.append(m.profile.sprite_frames)
-		var geordie := _geordie()           # Geordie drives the van: he gets in too
+			v.riders.append(m.profile.frames_now())
+		var geordie := _geordie()           # Geordy drives the van: he gets in too
 		v.driver = geordie.sprite_frames if geordie else null
 		if geordie:
 			geordie.away = true
@@ -590,7 +590,7 @@ func board(v: Vehicle, anywhere := false) -> void:
 	_update_vehicle_hint()
 
 
-## Geordie, the van's driver (the NPC by the storage).
+## Geordy, the van's driver (the NPC by the storage).
 func _geordie() -> Npc:
 	return get_node_or_null("Places/Storage/Geordie") as Npc
 
@@ -1058,7 +1058,7 @@ func enter_door(door: WorldDoor) -> void:
 	SceneRouter.go_to(door.target_scene, door.target_spawn)
 
 
-## The storage gate's keypad (chapter B). It wants the code from Geordie, and
+## The storage gate's keypad (chapter B). It wants the code from Geordy, and
 ## it's broken anyway: Joep hacks it (the HackPuzzle, two boards), and the gate
 ## slides open.
 func use_keypad(gate: StorageGate) -> void:
@@ -1066,7 +1066,7 @@ func use_keypad(gate: StorageGate) -> void:
 		return
 	if not Game.get_flag(&"gate_code"):
 		gate.say("ENTER CODE")
-		leader.show_text("Geordie knows the code")
+		leader.show_text("Geordy knows the code")
 		return
 	if leader.profile.id != &"joep":
 		gate.say("4025... ERROR")

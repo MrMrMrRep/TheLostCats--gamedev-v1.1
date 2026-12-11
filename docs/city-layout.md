@@ -159,7 +159,7 @@ What's new in the rules:
 - **Standing apart.** The park and the industry (`CanalRow.OPEN_JOINTS`) have open gaps between their pieces (up to 6 / 56 px, no dark party wall, no steeg): sheds stand on their own lots and the back layers show between them.
 - **Landmark signs.** A `KitLandmark` can letter its empty board (`sign_text`, `CanalKit.SIGNS`).
 - **Modern windows.** Glass towers fool the window finder, so their window grids are measured by eye (`WINDOW_GRIDS` in the slicer).
-- Doors stay put: the station is placed so its shop door is on `StationDoor` (17376, `draw_door = false`), the storage so its roller door is behind `StorageGate` (18431); Geordie, the van, the P spots don't move.
+- Doors stay put: the station is placed so its shop door is on `StationDoor` (17376, `draw_door = false`), the storage so its roller door is behind `StorageGate` (18431); Geordy, the van, the P spots don't move.
 - Back layers: the canal skyline, back row and yards run 6400–17276; the industry and the airport keep their modern skyline. Quay elms along the park's canal from 7092.
 - Asphalt (`Street.kit_roads`) in front of the hotels and the park (6400–7822) and from the flats to the town's end (16436–18706); cobbles in between. Over the viaduct the viaduct's own deck is the road.
 
@@ -249,7 +249,7 @@ source `canal_kit_src/intl_a.png`).
   where the same facade doesn't come back within a few doors.
 - **The storage is the band's.** Its zone has no parked cars, and no car
   parks on a P spot or in front of a map door or an NPC anywhere
-  (`Traffic._keep_clear()`), so Geordie and the storage gate are always in
+  (`Traffic._keep_clear()`), so Geordy and the storage gate are always in
   plain sight, with only the band's van at its P spot.
 
 The scene change: `tools/scene_edits/2026_12_10_close_rows.py` (and the

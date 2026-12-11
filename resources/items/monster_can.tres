@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"monster_can"
 display_name = "Monster"
-description = "An energy drink. Geordie would kill for one."
+description = "An energy drink. Geordy would kill for one."
 shape = 0
 color = Color(0.47, 0.6, 0.24, 1)
 

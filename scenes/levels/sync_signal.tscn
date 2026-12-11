@@ -5,9 +5,7 @@
 [ext_resource type="TileSet" path="res://resources/tiles/amwoods_tileset.tres" id="3_nhf3m"]
 [ext_resource type="Script" path="res://scripts/levels/room.gd" id="4_a28rm"]
 [ext_resource type="Script" path="res://scripts/levels/static_block.gd" id="5_u6wqh"]
-[ext_resource type="Script" path="res://scripts/props/static/static_van.gd" id="6_s7bh2"]
 [ext_resource type="Script" path="res://scripts/story/level_npc.gd" id="7_vohve"]
-[ext_resource type="SpriteFrames" path="res://assets/sprites/characters/npc_geordie/npc_geordie_frames.tres" id="8_0mv3l"]
 [ext_resource type="Script" path="res://scripts/venue/venue_sign.gd" id="9_lvlor"]
 [ext_resource type="Script" path="res://scripts/props/soundcheck/hazard_area.gd" id="10_fe30a"]
 [ext_resource type="Script" path="res://scripts/props/static/signal_platform.gd" id="11_osm4i"]
@@ -128,18 +126,6 @@ size = Vector2(648, 72)
 
 [node name="Start" type="Marker2D" parent="Rooms/SplitFrequency" unique_id=1900283861]
 position = Vector2(252, 360)
-
-[node name="Van" type="Node2D" parent="Rooms/SplitFrequency" unique_id=1255015306]
-position = Vector2(132, 360)
-script = ExtResource("6_s7bh2")
-
-[node name="Geordie" type="Area2D" parent="Rooms/SplitFrequency" unique_id=1188185576]
-position = Vector2(204, 360)
-script = ExtResource("7_vohve")
-speaker = "Geordie"
-frames = ExtResource("8_0mv3l")
-face_left = true
-lines = PackedStringArray("Radio\'s dead. Van\'s fine. Engine\'s fine. Us? Not so sure.", "The gate over there wants three things at once: two levers and someone heavy on the plate.", "I\'ll mind the van. Shout if you need me. I\'ll be on the radio.")
 
 [node name="Sign1" type="Node2D" parent="Rooms/SplitFrequency" unique_id=1409885196]
 position = Vector2(240, 72)

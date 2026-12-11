@@ -2,7 +2,7 @@ extends SceneTree
 ## One-off (2026-12-10), kept for the record: builds scenes/levels/storage.tscn,
 ## the band's storage (chapter B, "loading the van"). In through the gate
 ## (Joep hacked its keypad on the map), every member's skill is needed:
-##   DOCK      the yard: the van backed up to the loading bay, Geordie by it.
+##   DOCK      the yard: the van backed up to the loading bay, Geordy by it.
 ##             The goods lift up on the dock is dead: Joep hacks it (K).
 ##   FLOOR2    the long corridor of storage units (40 tiles): the caretaker won't let a band
 ##             past (Geoff talks him round), unit 13 is locked (Beth has the
@@ -10,9 +10,9 @@ extends SceneTree
 ##             8 tiles (Nikki's bridge), and Beth's hidden hatch is up on a
 ##             ledge 4 tiles high (Jay throws a mate up).
 ##   BETHROOM  Beth, counting t-shirts: the key to unit 13. Optional: a
-##             Monster up on the shelf, for Geordie.
+##             Monster up on the shelf, for Geordy.
 ##   UNIT      unit 13: the five instruments, one each (InstrumentPickup).
-## Back down to the van with them (VanDock), all together to Geordie, and off.
+## Back down to the van with them (VanDock), all together to Geordy, and off.
 ## Run: godot --headless --path . --script res://tools/scene_edits/2026_12_10_make_storage.gd
 ## It overwrites the level: after that, edit it in the editor.
 ## (2026-12-11: the caretaker and Geoff's mic case are gone from the scene:
@@ -70,7 +70,7 @@ func _dock(room: Node2D) -> void:
 	dock.set("geordie", NodePath("../Geordie"))
 	dock.set("garage_sign", NodePath("../GarageSign"))
 	var g := _node(room, "res://scripts/story/level_npc.gd", "Geordie", Vector2(ox + 228, GY), Area2D)
-	g.set("speaker", "Geordie")
+	g.set("speaker", "Geordy")
 	g.set("frames", load("res://assets/sprites/characters/npc_geordie/npc_geordie_frames.tres"))
 	g.set("face_left", true)
 	g.set("dock", NodePath("../VanDock"))

@@ -30,6 +30,10 @@ enum Weight { LIGHT, MEDIUM, HEAVY }
 @export_file("*.json") var sprite_data := "" ## <member>.json next to it: hurt/hit boxes, spawn events
 @export var sprite_scale := 0.5             ## band sheets are drawn at 2x the world (54 px -> 27)
 @export var sprite_offset := Vector2(0, -48)  ## puts the feet on the node origin (96 px cells, feet at 95)
+## Other clothes, same animations: Geoff's gig outfit (from the green room on,
+## Story.dressed_for_gig()). Empty: always the sheet above.
+@export var gig_frames: SpriteFrames
+@export_file("*.json") var gig_sprite_data := ""
 
 @export_group("Run")
 @export var run_speed_tiles := 7.0          ## top speed, tiles per second
@@ -92,3 +96,13 @@ func is_heavy() -> bool:
 ## shoves push by force / weight_mult(), so light members fly further.
 func weight_mult() -> float:
 	return maxf(stamina_mult, 0.1)
+
+
+## The sheet they're wearing now (the gig outfit once Story says so).
+func frames_now() -> SpriteFrames:
+	return gig_frames if gig_frames and Story.dressed_for_gig() else sprite_frames
+
+
+## frames_now()'s boxes and spawns.
+func sprite_data_now() -> String:
+	return gig_sprite_data if gig_frames and Story.dressed_for_gig() else sprite_data

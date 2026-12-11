@@ -2,10 +2,10 @@ extends SceneTree
 ## Headless checks for the story, chapter A (exits 1 on failure): Joep's
 ## wiring puzzle (HackPuzzle: one solution per board, its rules, undo, hints,
 ## both boards to open the lock); the intro film at the storage (and skipping
-## it); Geordie's gate code and the broken keypad (only Joep hacks it); the
+## it); Geordy's gate code and the broken keypad (only Joep hacks it); the
 ## storage level without Geoff (he's still lost), every member's one skill on
 ## the way to unit 13, Beth's key, the four instruments one each into the van,
-## Geordie's Monster; all together to Geordie, out beside the van and in:
+## Geordy's Monster; all together to Geordy, out beside the van and in:
 ## chapter B, off to get Geoff (the rest: tests/test_world.gd).
 ## Run: godot --headless --path . --script res://tests/test_story.gd
 ## Game classes stay untyped: naming them here would compile them before the
@@ -137,7 +137,7 @@ func _test_intro() -> void:
 		"no new cars down the van's lane during the film")
 	await _tap("interact")                  # skip
 	await _frames(40)
-	_check(map.dialogue.is_open, "skipped: straight to Geordie's mission")
+	_check(map.dialogue.is_open, "skipped: straight to Geordy's mission")
 	_check(map.zoom * game.view_zoom >= 2.25, "the conversation in close-up (%.0f%% of the street view)"
 		% (map.zoom * game.view_zoom / map.cam_cfg.zoom_walk * 100.0))
 	await _finish_talk()
@@ -152,8 +152,8 @@ func _test_intro() -> void:
 	_check(game.get_flag(&"intro_seen") and game.get_flag(&"quest_geoff", "") == "" and not map.cutscene,
 		"after the film: the gear first (chapter A)")
 	_check(absf(bikes.global_position.x - gate.global_position.x) < 100.0 and absf(van.global_position.x - gate.global_position.x) < 260.0
-		and map.get_node("Places/Storage/Geordie").visible, "the bikes by the gate, the van parked, Geordie there")
-	_check(map.hud._objective.text.contains("Geordie"), "objective: %s" % map.hud._objective.text)
+		and map.get_node("Places/Storage/Geordie").visible, "the bikes by the gate, the van parked, Geordy there")
+	_check(map.hud._objective.text.contains("Geordy"), "objective: %s" % map.hud._objective.text)
 	# Traffic again, and it drives past the parked van (at the kerb) instead of queueing behind it.
 	_check(back_lane.all(func(t): return not t.quiet), "the traffic comes back after the film")
 	var tr = back_lane[0]
@@ -175,7 +175,7 @@ func _test_gate() -> void:
 	await _frames(2)
 	router.pending_spawn = &"StorageGate"
 	map = await _load_map()
-	_check(map.hud._objective.text.contains("Geordie") and map.party.size() == 4, "four of them (no Geoff yet): to Geordie (%s)" % map.hud._objective.text)
+	_check(map.hud._objective.text.contains("Geordy") and map.party.size() == 4, "four of them (no Geoff yet): to Geordy (%s)" % map.hud._objective.text)
 	var gate = map.get_node("Places/Storage/StorageGate")
 	await _place_leader(gate.global_position.x)
 	map.switch_leader(_member(&"jay"))
@@ -187,7 +187,7 @@ func _test_gate() -> void:
 	await _place_leader(geordie.global_position.x)
 	await _tap("interact")
 	await _finish_talk()
-	_check(game.get_flag(&"gate_code") and map.hud._objective.text.contains("keypad"), "Geordie gives the code (%s)" % map.hud._objective.text)
+	_check(game.get_flag(&"gate_code") and map.hud._objective.text.contains("keypad"), "Geordy gives the code (%s)" % map.hud._objective.text)
 	await _place_leader(gate.global_position.x)
 	await _tap("interact")
 	await _frames(5)
@@ -207,7 +207,7 @@ func _test_gate() -> void:
 		p._check_solved()
 		await _seconds(1.6)
 	await _seconds(1.5)
-	_check(gate.is_open() and not map.talking and not geordie.visible, "solved: ACCESS GRANTED, Geordie's in the yard")
+	_check(gate.is_open() and not map.talking and not geordie.visible, "solved: ACCESS GRANTED, Geordy's in the yard")
 	var target := [""]
 	router.transition_started.connect(func(path): target[0] = path, CONNECT_ONE_SHOT)
 	await _tap("interact")
@@ -246,7 +246,7 @@ func _test_storage() -> void:
 		r.defeat()
 	var geordie = dock.get_node("Geordie")
 	geordie.interact(band.active, level)
-	_check(geordie.said.contains("unit 13"), "Geordie: the instruments are up in unit 13")
+	_check(geordie.said.contains("unit 13"), "Geordy: the instruments are up in unit 13")
 
 	# The dock: Joep hacks the goods lift.
 	var lift = dock.get_node("ToFloor2")
@@ -351,7 +351,7 @@ func _test_storage() -> void:
 	await _frames(20)
 	Input.action_release("move_right")
 	await _frames(20)
-	_check(joep.inventory.has(&"monster_can"), "a Monster on Beth's shelf (for Geordie)")
+	_check(joep.inventory.has(&"monster_can"), "a Monster on Beth's shelf (for Geordy)")
 	var back = beth_room.get_node("FromHatch")
 	joep = await _use(&"joep", back.global_position, 1.0)
 	back.interact(joep, level)
@@ -443,7 +443,7 @@ func _test_storage() -> void:
 		await _idle()
 	_check(level.members_in(dock).size() == 4, "back down in the yard with the instruments")
 	geordie.interact(band.member_by_id(&"germ"), level)
-	_check(geordie.said.contains("unit 13"), "Geordie: nothing in yet")
+	_check(geordie.said.contains("unit 13"), "Geordy: nothing in yet")
 	var van = dock.get_node("VanDock")
 	for id in cases:
 		var m = await _use(id, van.global_position + Vector2(van.doors_x + 8, 0), -1.0)
@@ -455,7 +455,7 @@ func _test_storage() -> void:
 	var coins: int = game.coins
 	joep = await _use(&"joep", geordie.global_position + Vector2(-20, 0), 1.0)
 	geordie.interact(joep, level)
-	_check(game.coins == coins + 25 and not joep.inventory.has(&"monster_can"), "Geordie loves the Monster (+25)")
+	_check(game.coins == coins + 25 and not joep.inventory.has(&"monster_can"), "Geordy loves the Monster (+25)")
 	var target := [""]
 	router.transition_started.connect(func(path): target[0] = path, CONNECT_ONE_SHOT)
 	geordie.interact(joep, level)

@@ -1,23 +1,26 @@
 class_name StaticTransition
 extends Node2D
 ## The film between the soundcheck and the Static (chapter D's opening,
-## scenes/story/static_transition.tscn): an animated comic. Ten pages of inked,
-## halftoned panels (drawn by SpriteCook from the user's references, composed
-## by tools/static_art.py into assets/static/film/), panels sliding in, slow
-## pans and zooms, captions and speech balloons, rain, sparks, speed lines.
-## It starts in the city's own colours and crosses into the Static's palette
-## (shaders/comic_grade.gdshader, `shift`), the page tearing open on the way.
-##   cafe    0-10  Café De Kat, 2 a.m.; Geordie holds the van door: "In. Now."
-##   board  10-20  from above along the canal; the cab, Geoff on the radio
-##   radio  20-30  the dial; static crawls out of the speaker
-##   mirror 30-39  the band in the rear-view mirror; "Geordie... the road."
-##   moon   39-48  the van under a red moon
-##   tear   48-57  the city tears open like paper; the Static behind it
-##   skull  57-65  Geordie drives on; the mirror shows a skull
-##   static 65-75  the causeway through the Static, the eye in the sea
-##   tower  75-86  the transmitter tower; Geordie stays with the van
-##   title  86-92  INTO THE STATIC
-## Then the Static map (the road to the tower). E / Enter / Space skips.
+## scenes/story/static_transition.tscn): an animated comic. Inked, halftoned
+## panels (drawn by SpriteCook from the user's references, composed by
+## tools/static_art.py into assets/static/film/), panels sliding in, pans and
+## zooms, captions and speech balloons. It starts in the city's own colours and
+## crosses into the Static's palette (shaders/comic_grade.gdshader, `shift`).
+## When the radio turns it goes wild: hard cuts, lightning and thunder, driving
+## rain, the picture shaking (`chaos()`), the radio's noise flat out.
+##   cafe    0-9     Café De Kat, 2 a.m.; Geordy holds the van door: "In. Now."
+##   board   9-17.5  from above along the canal; the cab, Geoff on the radio
+##   radio  17.5-25  the dial; static crawls out of the speaker
+##   mirror 25-30.5  the band in the rear-view mirror, scared
+##   chaos  30.5-35.5 hard cuts: the radio, the faces, the cab, the road (CUTS)
+##   front  35.5-40  the van head-on, lightning, lamps bursting
+##   moon    40-43   the van under a red moon (a quick pan)
+##   tear    43-48   the page tears open like paper
+##   rip     48-54.5 the whole world rips apart; the Static behind it
+##   skull  54.5-61.5 Geordy drives on; the mirror shows a skull
+##   static 61.5-69.5 the causeway through the Static, the eye in the sea
+##   title  69.5-75.5 CHAPTER D: INTO THE STATIC
+## Then the Static map (where the van breaks down). E / Enter / Space skips.
 
 signal finished(next_scene: String)
 
@@ -31,14 +34,14 @@ const GRADE := preload("res://shaders/comic_grade.gdshader")
 const SLIDE := 0.55                         # s a panel takes to slide in
 const PAPER := Color("efe4d2")
 const INK := Color("141516")
-const SHIFT_FROM := 42.0                    # the colours start to turn...
-const SHIFT_TO := 62.0                      # ...and are the Static's from here
+const SHIFT_FROM := 43.0                    # the colours start to turn (the tear)...
+const SHIFT_TO := 56.0                      # ...and are the Static's from here
 
 ## name, start (s), length (s)
 const BEATS := [
-	["cafe", 0.0, 10.0], ["board", 10.0, 10.0], ["radio", 20.0, 10.0], ["mirror", 30.0, 9.0],
-	["moon", 39.0, 9.0], ["tear", 48.0, 9.0], ["skull", 57.0, 8.0], ["static", 65.0, 10.0],
-	["tower", 75.0, 11.0], ["title", 86.0, 6.0],
+	["cafe", 0.0, 9.0], ["board", 9.0, 8.5], ["radio", 17.5, 7.5], ["mirror", 25.0, 5.5],
+	["chaos", 30.5, 5.0], ["front", 35.5, 4.5], ["moon", 40.0, 3.0], ["tear", 43.0, 5.0],
+	["rip", 48.0, 6.5], ["skull", 54.5, 7.0], ["static", 61.5, 8.0], ["title", 69.5, 6.0],
 ]
 ## The panels of each page: art, where on the page (px), the crop of the art
 ## at the page's start and end (0..1 of the picture: x, y, w, h), when it
@@ -46,28 +49,35 @@ const BEATS := [
 const PAGES := {
 	"cafe": [
 		["cafe", Rect2(8, 8, 624, 344), Rect2(0.0, 0.08, 0.82, 0.8), Rect2(0.16, 0.14, 0.82, 0.8), 0.0, Vector2(0, 0)],
-		["cafe", Rect2(452, 18, 170, 112), Rect2(0.69, 0.52, 0.16, 0.19), Rect2(0.71, 0.55, 0.12, 0.14), 3.6, Vector2(1, 0)],
+		["cafe", Rect2(452, 18, 170, 112), Rect2(0.69, 0.52, 0.16, 0.19), Rect2(0.71, 0.55, 0.12, 0.14), 3.2, Vector2(1, 0)],
 	],
 	"board": [
 		["top", Rect2(8, 8, 624, 150), Rect2(0.0, 0.28, 1.0, 0.43), Rect2(0.0, 0.4, 1.0, 0.43), 0.0, Vector2(0, -1)],
-		["cab", Rect2(8, 164, 624, 188), Rect2(0.04, 0.22, 0.92, 0.49), Rect2(0.02, 0.3, 0.92, 0.49), 0.7, Vector2(0, 1)],
+		["cab", Rect2(8, 164, 624, 188), Rect2(0.04, 0.22, 0.92, 0.49), Rect2(0.02, 0.3, 0.92, 0.49), 0.6, Vector2(0, 1)],
 	],
 	"radio": [
-		["hand", Rect2(8, 8, 624, 344), Rect2(0.0, 0.0, 1.0, 0.98), Rect2(0.1, 0.12, 0.74, 0.72), 0.0, Vector2(-1, 0)],
-		["cab", Rect2(446, 190, 178, 150), Rect2(0.6, 0.24, 0.2, 0.3), Rect2(0.62, 0.26, 0.17, 0.25), 4.2, Vector2(1, 0)],
+		["hand", Rect2(8, 8, 624, 344), Rect2(0.0, 0.0, 1.0, 0.98), Rect2(0.12, 0.1, 0.7, 0.7), 0.0, Vector2(-1, 0)],
+		["cab", Rect2(446, 190, 178, 150), Rect2(0.6, 0.2, 0.24, 0.34), Rect2(0.63, 0.22, 0.2, 0.28), 2.6, Vector2(1, 0)],
 	],
 	"mirror": [
 		["mirror", Rect2(8, 8, 624, 200), Rect2(0.0, 0.14, 1.0, 0.57), Rect2(0.03, 0.18, 0.94, 0.54), 0.0, Vector2(0, -1)],
-		["mirror", Rect2(8, 214, 150, 138), Rect2(0.135, 0.33, 0.15, 0.245), Rect2(0.145, 0.35, 0.13, 0.213), 1.2, Vector2(0, 1)],
-		["mirror", Rect2(164, 214, 150, 138), Rect2(0.315, 0.33, 0.15, 0.245), Rect2(0.325, 0.35, 0.13, 0.213), 1.6, Vector2(0, 1)],
-		["mirror", Rect2(320, 214, 150, 138), Rect2(0.485, 0.33, 0.15, 0.245), Rect2(0.495, 0.35, 0.13, 0.213), 2.0, Vector2(0, 1)],
-		["mirror", Rect2(476, 214, 156, 138), Rect2(0.665, 0.33, 0.15, 0.245), Rect2(0.675, 0.35, 0.13, 0.213), 2.4, Vector2(0, 1)],
+		["mirror", Rect2(8, 214, 150, 138), Rect2(0.135, 0.33, 0.15, 0.245), Rect2(0.145, 0.35, 0.13, 0.213), 0.8, Vector2(0, 1)],
+		["mirror", Rect2(164, 214, 150, 138), Rect2(0.315, 0.33, 0.15, 0.245), Rect2(0.325, 0.35, 0.13, 0.213), 1.1, Vector2(0, 1)],
+		["mirror", Rect2(320, 214, 150, 138), Rect2(0.485, 0.33, 0.15, 0.245), Rect2(0.495, 0.35, 0.13, 0.213), 1.4, Vector2(0, 1)],
+		["mirror", Rect2(476, 214, 156, 138), Rect2(0.665, 0.33, 0.15, 0.245), Rect2(0.675, 0.35, 0.13, 0.213), 1.7, Vector2(0, 1)],
+	],
+	"chaos": [],                            # hard cuts instead (CUTS)
+	"front": [
+		["front", Rect2(8, 8, 624, 344), Rect2(0.0, 0.0, 1.0, 0.98), Rect2(0.2, 0.3, 0.56, 0.55), 0.0, Vector2(0, 0)],
 	],
 	"moon": [
 		["moon", Rect2(8, 8, 624, 344), Rect2(0.0, 0.16, 0.7, 0.69), Rect2(0.3, 0.2, 0.7, 0.69), 0.0, Vector2(1, 0)],
 	],
 	"tear": [
 		["tear", Rect2(8, 8, 624, 344), Rect2(0.05, 0.05, 0.9, 0.88), Rect2(0.0, 0.0, 1.0, 0.98), 0.0, Vector2(0, 0)],
+	],
+	"rip": [
+		["rip", Rect2(8, 8, 624, 344), Rect2(0.0, 0.0, 1.0, 0.98), Rect2(0.22, 0.2, 0.62, 0.62), 0.0, Vector2(0, 0)],
 	],
 	"skull": [
 		["skull", Rect2(8, 8, 624, 344), Rect2(0.12, 0.08, 0.84, 0.82), Rect2(0.0, 0.0, 1.0, 0.98), 0.0, Vector2(1, 0)],
@@ -78,31 +88,39 @@ const PAGES := {
 		["static", Rect2(8, 254, 308, 98), Rect2(0.46, 0.35, 0.3, 0.17), Rect2(0.5, 0.37, 0.22, 0.125), 1.8, Vector2(-1, 0)],
 		["static", Rect2(324, 254, 308, 98), Rect2(0.2, 0.76, 0.3, 0.17), Rect2(0.25, 0.78, 0.22, 0.125), 2.4, Vector2(1, 0)],
 	],
-	"tower": [
-		["tower", Rect2(8, 8, 624, 344), Rect2(0.15, 0.0, 0.7, 0.69), Rect2(0.08, 0.31, 0.7, 0.69), 0.0, Vector2(0, -1)],
-	],
 	"title": [],
 }
+## The chaos page: hard cuts, each [art, crop (0..1), length s, tilt (rad)],
+## faster and faster; a flash of noise between them.
+const CUTS := [
+	["hand", Rect2(0.42, 0.0, 0.5, 0.55), 0.6, -0.04], ["mirror", Rect2(0.13, 0.3, 0.17, 0.3), 0.5, 0.05],
+	["cab", Rect2(0.58, 0.1, 0.38, 0.6), 0.5, -0.06], ["front", Rect2(0.1, 0.05, 0.75, 0.85), 0.45, 0.04],
+	["mirror", Rect2(0.665, 0.3, 0.17, 0.3), 0.4, -0.05], ["cab", Rect2(0.04, 0.05, 0.4, 0.65), 0.35, 0.06],
+	["mirror", Rect2(0.315, 0.3, 0.17, 0.3), 0.32, 0.05], ["hand", Rect2(0.1, 0.25, 0.5, 0.6), 0.3, -0.07],
+	["mirror", Rect2(0.485, 0.3, 0.17, 0.3), 0.28, -0.04], ["front", Rect2(0.25, 0.3, 0.45, 0.5), 0.26, 0.07],
+	["cab", Rect2(0.6, 0.2, 0.25, 0.35), 0.24, -0.06], ["mirror", Rect2(0.02, 0.15, 0.96, 0.55), 0.8, 0.0],
+]
+## When lightning strikes (s); the thunder follows.
+const LIGHTNING := [25.3, 30.6, 31.9, 33.4, 34.7, 35.7, 37.9, 41.2, 43.3, 45.2, 48.3, 50.9, 53.4]
 ## time (s), length, who, line, where it points (page px; a zero vector: no tail)
 const LINES := [
-	[1.8, 4.6, "Geordie", "In. Now. I want to be on the ring road before the trams start.", Vector2(540, 96)],
-	[11.4, 3.4, "Geoff", "Home, Geordie. Or the next floor. Dealer's choice.", Vector2(470, 232)],
-	[15.2, 3.4, "Geordie", "Both are the same place tonight.", Vector2(150, 222)],
-	[33.2, 2.6, "Nikki", "Geordie... the road.", Vector2(84, 262)],
-	[36.0, 2.6, "Geordie", "I know. Hold on.", Vector2.ZERO],
-	[50.6, 2.8, "Joep", "Sexy Joep is officially filing a complaint.", Vector2(150, 320)],
-	[53.8, 2.4, "Germ", "Keep the wheel straight.", Vector2(150, 320)],
-	[66.0, 3.4, "Radio", "Stay tuned... signal lock required.", Vector2.ZERO],
-	[78.0, 2.6, "Geoff", "Wrong door again... but bigger.", Vector2(330, 300)],
-	[81.2, 3.2, "Geordie", "I'll stay with the van. Don't get lost. Especially you.", Vector2(168, 312)],
+	[1.6, 4.4, "Geordy", "In. Now. I want to be on the ring road before the trams start.", Vector2(540, 96)],
+	[10.2, 3.2, "Geoff", "Home, Geordy. Or the next floor. Dealer's choice.", Vector2(470, 232)],
+	[13.8, 3.0, "Geordy", "Both are the same place tonight.", Vector2(150, 222)],
+	[20.4, 3.0, "Radio", "Stay tuned... signal lock required.", Vector2.ZERO],
+	[25.8, 2.2, "Nikki", "Geordy... the road.", Vector2(84, 262)],
+	[28.2, 2.2, "Geordy", "I know. Hold on.", Vector2.ZERO],
+	[31.0, 1.6, "Jay", "What IS that?!", Vector2.ZERO],
+	[32.8, 1.5, "Germ", "Hold on to something!", Vector2.ZERO],
+	[34.4, 1.2, "Joep", "Make it stop!", Vector2.ZERO],
 ]
 ## time, length, text, top-left (page px): the narration boxes
 const CAPTIONS := [
-	[0.6, 7.0, "AMSTERDAM. 02:14.\nTHE LAST TRAM IS LONG GONE.", Vector2(18, 18)],
-	[20.8, 6.5, "SOMEWHERE BETWEEN\nTWO STATIONS...", Vector2(18, 18)],
-	[39.6, 6.5, "THE CANAL RAN OUT.\nTHE ROAD DIDN'T.", Vector2(18, 18)],
-	[57.6, 5.6, "GEORDIE DIDN'T BLINK.", Vector2(400, 18)],
-	[75.6, 5.0, "THE TRANSMITTER.\nIT HAD BEEN CALLING ALL NIGHT.", Vector2(18, 18)],
+	[0.6, 6.4, "AMSTERDAM. 02:14.\nTHE LAST TRAM IS LONG GONE.", Vector2(18, 18)],
+	[18.0, 5.6, "SOMEWHERE BETWEEN\nTWO STATIONS...", Vector2(18, 18)],
+	[40.1, 2.8, "THE CANAL RAN OUT.\nTHE ROAD DIDN'T.", Vector2(18, 18)],
+	[48.6, 4.4, "AND THEN THE WORLD\nTORE OPEN.", Vector2(18, 18)],
+	[55.1, 5.2, "GEORDY DIDN'T BLINK.", Vector2(400, 18)],
 ]
 
 var go_on := true                           # false: only emit finished (tests)
@@ -114,6 +132,8 @@ var _ink: Node2D                            # captions and balloons, over the gr
 var _dots: Texture2D                        # the paper's halftone
 var _sounds := {}                           # cue -> played
 var _line := -1
+var _snow: Array[Texture2D] = []            # TV noise frames
+var _shake := Vector2.ZERO                  # this frame's shake (page px)
 
 
 class Ink:
@@ -147,6 +167,35 @@ func beat_k() -> float:
 	return clampf((t - b[1]) / b[2], 0.0, 1.0)
 
 
+## 0 (calm) .. 1 (everything going wrong): how hard it shakes, rains and hisses.
+func chaos() -> float:
+	var c := 0.0
+	if t < 17.5:
+		c = 0.0
+	elif t < 25.0:
+		c = smoothstep(20.0, 24.8, t) * 0.45          # the radio turns
+	elif t < 30.5:
+		c = 0.35 + smoothstep(28.0, 30.4, t) * 0.4
+	elif t < 43.0:
+		c = 1.0 if t < 35.5 else 0.8
+	elif t < 54.5:
+		c = 1.0 - smoothstep(50.5, 54.4, t) * 0.6
+	for at: float in LIGHTNING:              # every strike kicks it
+		if t >= at and t < at + 0.35:
+			c = maxf(c, 1.0 - (t - at) / 0.35 * 0.4)
+	return c
+
+
+## How bright the lightning is now (0..1).
+func flash() -> float:
+	var f := 0.0
+	for at: float in LIGHTNING:
+		var k := t - at
+		if k >= 0.0 and k < 0.32:
+			f = maxf(f, 1.0 - k / 0.32 if k > 0.1 or k < 0.04 else 0.35)   # a double flicker
+	return f
+
+
 ## 0 (the city's colours) .. 1 (the Static's).
 func shift() -> float:
 	return smoothstep(SHIFT_FROM, SHIFT_TO, t)
@@ -160,6 +209,8 @@ func _ready() -> void:
 			if not _tex.has(p[0]):
 				_tex[p[0]] = load(ART % p[0])
 	_dots = _halftone()
+	for i in 4:
+		_snow.append(_noise_frame(i))
 	_build_overlay()
 	Audio.music(&"radio_detuned", 0.5)
 	var pad = get_tree().root.get_node_or_null("TouchPad")
@@ -200,6 +251,21 @@ func _halftone() -> Texture2D:
 		for x in 8:
 			var d := Vector2(x - 3.5, y - 3.5).length()
 			img.set_pixel(x, y, Color(INK, clampf(1.6 - d, 0.0, 1.0) * 0.08))
+	return ImageTexture.create_from_image(img)
+
+
+## A 160 x 90 frame of TV snow (drawn stretched over the page).
+func _noise_frame(i: int) -> Texture2D:
+	var img := Image.create(160, 90, false, Image.FORMAT_RGBA8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 911 + i
+	for y in 90:
+		var row := rng.randf() < 0.06          # a torn scanline now and then
+		for x in 160:
+			var v := rng.randf()
+			if row:
+				v = 0.5 + v * 0.5
+			img.set_pixel(x, y, Color(v, v, v * 1.04, 1.0))
 	return ImageTexture.create_from_image(img)
 
 
@@ -249,16 +315,28 @@ func _cue(name: StringName, at: float) -> void:
 
 
 func _cues() -> void:
-	_cue(&"door_slam", 9.4)
-	_cue(&"engine_start", 17.6)
-	_cue(&"radio_crackle", 21.0)
-	_cue(&"radio_glitch", 24.6)
-	_cue(&"carrier_tone", 25.0)
-	_cue(&"radio_glitch", 48.2)
-	_cue(&"static_wind", 48.6)
-	_cue(&"engine_stop", 79.0)
-	_cue(&"title_hit", 86.0)
-	if t >= 48.0 and not _sounds.has("music"):
+	for i in 10:                            # rain on the roof, until the world tears
+		_cue(&"rain_loop", i * 5.8)
+	_cue(&"door_slam", 8.4)
+	_cue(&"engine_start", 15.8)
+	_cue(&"radio_crackle", 18.4)
+	_cue(&"radio_glitch", 20.6)
+	_cue(&"carrier_tone", 21.2)
+	_cue(&"radio_glitch", 22.8)
+	_cue(&"static_burst", 23.9)
+	for at: float in LIGHTNING:
+		_cue(&"thunder", at + 0.12)
+	for at in [30.5, 31.6, 32.5, 33.5, 34.3, 35.0]:   # the chaos: the radio flat out
+		_cue(&"static_burst", at)
+	_cue(&"radio_glitch", 31.2)
+	_cue(&"radio_glitch", 34.0)
+	_cue(&"radio_glitch", 43.0)
+	_cue(&"static_wind", 43.4)
+	_cue(&"static_burst", 44.1)
+	_cue(&"static_burst", 48.4)
+	_cue(&"static_wind", 49.0)
+	_cue(&"title_hit", 69.5)
+	if t >= 43.0 and not _sounds.has("music"):
 		_sounds["music"] = true
 		Audio.music(&"static_ambient", 2.0)
 
@@ -267,17 +345,20 @@ func _grade_now() -> void:
 	_grade.set_shader_parameter("shift", shift())
 	_grade.set_shader_parameter("warmth", 0.08 * (1.0 - shift()))
 	var g := 0.0
-	if absf(t - 24.6) < 0.08:
-		g = 1.0                             # the radio's one-frame glitch
-	elif t > 47.4 and t < 50.0:
-		g = 0.7 * (1.0 - absf(t - 48.3) / 1.7)   # the tear
-	elif t > 85.6 and t < 86.5:
+	var c := chaos()
+	if c > 0.3 and fmod(t * 7.3, 1.0) < c * 0.3:
+		g = c * 0.8                         # it glitches as often as it's wild
+	if absf(t - 23.9) < 0.12:
+		g = 1.0                             # the radio blows
+	elif t > 42.6 and t < 45.0:
+		g = maxf(g, 0.85 * (1.0 - absf(t - 43.6) / 1.6))   # the tear
+	elif t > 69.1 and t < 70.0:
 		g = 0.8
 	elif beat_name() == "title":
 		g = 0.3 if fmod(t, 1.7) < 0.08 else 0.0
-	elif t > SHIFT_TO:
-		g = 0.25 if fmod(t, 3.1) < 0.05 else 0.0
-	_grade.set_shader_parameter("glitch", maxf(g, 0.0))
+	elif t > SHIFT_TO and c < 0.3:
+		g = maxf(g, 0.25 if fmod(t, 3.1) < 0.05 else 0.0)
+	_grade.set_shader_parameter("glitch", clampf(g, 0.0, 1.0))
 
 
 func _talk() -> void:
@@ -303,14 +384,102 @@ func _draw() -> void:
 	if name == "title":
 		_title(k)
 		return
+	var c := chaos()
+	var j := floori(t * 30.0)                # the picture shakes
+	var sx := (fposmod(sin(j * 12.9898) * 43758.5453, 1.0) - 0.5) * 2.0
+	var sy := (fposmod(sin(j * 78.233) * 12543.137, 1.0) - 0.5) * 2.0
+	_shake = Vector2(sx, sy) * 7.0 * c * c
+	draw_set_transform(_shake)
 	if name == "tear":
 		_tear(k)
+	elif name == "chaos":
+		_cuts(k)
 	else:
 		for p: Array in PAGES[name]:
 			_panel(p, k, b[2])
 	_fx(name, k)
-	if k < 0.18:                            # a page turns: a flash of paper
+	_storm(name, k, c)
+	draw_set_transform(Vector2.ZERO)
+	if k < 0.18 and name != "chaos":        # a page turns: a flash of paper
 		draw_rect(Rect2(0, 0, W, H), Color(PAPER, 1.0 - k / 0.18))
+
+
+## The chaos page: one hard cut after the other, tilted, zooming in, with a
+## burst of TV snow between them.
+func _cuts(k: float) -> void:
+	var at := 0.0
+	var cut: Array = CUTS[-1]
+	for c: Array in CUTS:
+		if k < at + float(c[2]):
+			cut = c
+			break
+		at += float(c[2])
+	var into := clampf((k - at) / float(cut[2]), 0.0, 1.0)
+	var tex: Texture2D = _tex[cut[0]]
+	var crop: Rect2 = cut[1]
+	var z := 1.0 - 0.12 * into                 # pushing in
+	var src := Rect2(crop.position + crop.size * (1.0 - z) * 0.5, crop.size * z)
+	var dest := Rect2(8, 8, 624, 344)
+	var centre := Vector2(W, H) / 2.0
+	draw_set_transform(centre + _shake, float(cut[3]), Vector2.ONE * 1.08)
+	draw_rect(Rect2(dest.position - centre, dest.size).grow(3), INK)
+	draw_texture_rect_region(tex, Rect2(dest.position - centre, dest.size), _px(tex, src))
+	draw_set_transform(_shake)
+	if into * float(cut[2]) < 0.07:          # the smash: a frame of snow
+		draw_texture_rect(_snow[floori(t * 40.0) % _snow.size()], Rect2(0, 0, W, H), false, Color(1, 1, 1, 0.9))
+
+
+## Rain, TV snow and lightning, as hard as chaos() says.
+func _storm(name: String, k: float, c: float) -> void:
+	var rain := 0.0
+	if t < 54.5 and name != "title":
+		rain = 0.6 + c * 1.6
+	if rain > 0.0 and name != "cafe" and name != "board":   # (those two rain already)
+		var n := int(60 * rain)
+		var slant := 4.0 + c * 10.0
+		for i in n:
+			var h := fposmod(sin(i * 91.733) * 24634.6345, 1.0)
+			var x := fposmod(h * W * 1.4 + t * (120.0 + c * 260.0) - i * 5.0, W * 1.3) - 60.0
+			var y := fposmod(h * 811.0 + t * (480.0 + c * 520.0) * (0.8 + h * 0.4), H + 60.0) - 30.0
+			draw_line(Vector2(x, y), Vector2(x - slant, y + 12 + c * 10), Color(0.85, 0.92, 1.0, 0.16 + 0.14 * c), 1.0 + c * 0.6)
+	var snow := 0.0
+	if name == "radio" and k > 2.5:
+		snow = clampf((k - 2.5) / 4.0, 0.0, 1.0) * 0.22
+	elif c > 0.3:
+		snow = 0.08 + c * 0.16
+	if snow > 0.0:
+		var flick := fposmod(sin(floori(t * 24.0) * 3.7) * 437.5, 1.0)
+		draw_texture_rect(_snow[floori(t * 24.0) % _snow.size()], Rect2(0, 0, W, H), false,
+			Color(1, 1, 1, snow * (0.6 + 0.8 * flick)))
+		for i in int(c * 5.0):              # torn scanlines
+			var h := fposmod(sin((floori(t * 18.0) + i * 7) * 5.31) * 9911.3, 1.0)
+			draw_rect(Rect2(0, h * H, W, 2 + h * 5), Color(StaticPalette.CYAN if i % 2 else PAPER, 0.25 * c))
+	var f := flash()
+	if f > 0.0:
+		for at: float in LIGHTNING:
+			if t >= at and t < at + 0.16:
+				_bolt(at)
+		draw_rect(Rect2(0, 0, W, H), Color(0.93, 0.96, 1.0, 0.75 * f))
+
+
+## A forked bolt from the top of the page, different every strike.
+func _bolt(seed_t: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(seed_t * 100.0)
+	var p := Vector2(rng.randf_range(60, W - 60), -4)
+	var pts := PackedVector2Array([p])
+	while p.y < H * rng.randf_range(0.55, 0.9):
+		p += Vector2(rng.randf_range(-26, 26), rng.randf_range(14, 30))
+		pts.append(p)
+		if rng.randf() < 0.22:              # a fork
+			var q := p
+			var fork := PackedVector2Array([q])
+			for i in 3:
+				q += Vector2(rng.randf_range(-30, 30), rng.randf_range(10, 22))
+				fork.append(q)
+			draw_polyline(fork, Color(0.85, 0.97, 1.0, 0.9), 1.5)
+	draw_polyline(pts, Color(StaticPalette.CYAN, 0.5), 7.0)
+	draw_polyline(pts, Color(0.97, 1.0, 1.0), 2.5)
 
 
 ## One panel: slides in, its crop easing from start to end over the page.
@@ -345,9 +514,9 @@ func _px(tex: Texture2D, r: Rect2) -> Rect2:
 
 ## The red-moon page tears in two along a ragged line; the Static behind it.
 func _tear(k: float) -> void:
-	_panel(PAGES["tear"][0], k, 9.0)
+	_panel(PAGES["tear"][0], k, 5.0)
 	var moon: Array = PAGES["moon"][0]
-	var pull := smoothstep(0.3, 2.6, k)
+	var pull := smoothstep(0.2, 1.6, k)
 	if pull >= 1.0:
 		return
 	var tex: Texture2D = _tex["moon"]
@@ -393,8 +562,8 @@ func _fx(name: String, k: float) -> void:
 				var y := fposmod(h * 977.0 + t * 420.0 * (0.8 + h * 0.4), H + 40.0) - 20.0
 				draw_line(Vector2(x, y), Vector2(x - 3, y + 11), Color(0.85, 0.9, 1.0, 0.18), 1.0)
 		"radio":                            # static crawling out of the speaker
-			if k > 3.5:
-				var amount := clampf((k - 3.5) / 1.5, 0.0, 1.0)
+			if k > 2.4:
+				var amount := clampf((k - 2.4) / 1.2, 0.0, 1.0)
 				for j in 5:
 					var pts := PackedVector2Array([Vector2(392, 74)])
 					var seed_t := floori(t * 14.0) + j * 31
@@ -408,7 +577,7 @@ func _fx(name: String, k: float) -> void:
 				var y := 40.0 + h * 290.0
 				var x := fposmod(-t * 700.0 * (0.6 + h) + i * 97.0, W + 200.0) - 100.0
 				draw_line(Vector2(x, y), Vector2(x + 60 + h * 80, y), Color(PAPER, 0.25), 1.0)
-		"skull", "static", "tower":         # drifting static
+		"skull", "static":                  # drifting static
 			for i in 60:
 				var h := fposmod(sin(i * 5.71) * 2311.7, 1.0)
 				var p := Vector2(fposmod(h * 1931.0 + t * (8 + h * 20), W), fposmod(h * 733.0 - t * (5 + h * 9), H))
@@ -476,7 +645,8 @@ func _balloon(on: CanvasItem, font: Font, l: Array, a: float) -> void:
 	var who: String = l[2]
 	var text: String = l[3]
 	var at: Vector2 = l[4]
-	var shown := int(clampf((t - float(l[0])) / 0.9, 0.0, 1.0) * text.length())
+	var typing := minf(0.9, float(l[1]) * 0.25)   # a shout is out at once
+	var shown := int(clampf((t - float(l[0])) / typing, 0.0, 1.0) * text.length())
 	var width := 230.0
 	var lines := _wrap(font, text, width, size)
 	var box := Rect2(0, 0, width + 16, lines.size() * 14 + 24)
