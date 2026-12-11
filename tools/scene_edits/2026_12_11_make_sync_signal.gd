@@ -11,6 +11,9 @@ extends SceneTree
 ##   MasterSync      R5  the four-way sync (plate, cable, stomp, power node), the Elite Hunter
 ## Every hack panel holds its room's Signal Rewire board
 ## (resources/minigames/rewire_puzzles/); the finale's is mandatory.
+## 2026-12-11 (later): the rooms are wider (the splits in each _room call: a
+## walk from the van to the first phase floor, room before each exit), and
+## the backs are the SpriteCook scenery (StaticScenery, presets r1..r5).
 ## Run: godot --headless --path . --script res://tools/scene_edits/2026_12_11_make_sync_signal.gd
 ## It overwrites the level: after that, edit it in the editor.
 
@@ -39,6 +42,7 @@ var room: Node2D
 var ox := 0
 var pad := 0
 var cursor := 0
+var _splits := {}                           # this room's added columns (see _room)
 var style := Bs.STONE
 var cfg: Resource
 var _n := 0
@@ -86,10 +90,10 @@ func _initialize() -> void:
 	quit(0 if err == OK else 1)
 
 
-# --- R1: Split Frequency (52 x 18) -------------------------------------------------------
+# --- R1: Split Frequency (52 x 18, 88 wide since the walk was added) -------------------------------------------------------
 
 func _split_frequency() -> void:
-	_room("SplitFrequency", 52, 18, Mood.SPLIT)
+	_room("SplitFrequency", 52, 18, Mood.SPLIT, {11: 28, 47: 8})
 	_solid(0, 0, 51, 0)
 	_solid(0, 1, 0, 14)
 	_solid(51, 1, 51, 14)
@@ -113,7 +117,7 @@ func _split_frequency() -> void:
 	_voice("Voice1", &"static_1", 27, 8, ["...this is Kat FM... ninety-nine point... do you read...",
 		"...the signal splits here. Two hands, one weight, one moment..."])
 	# the heavy plate in its pit (Jay or the Germ)
-	_obj(P_SC + "pressure_plate.gd", "Plate", Vector2(ox + 32 * T, (17 + pad) * T), Area2D, {"min_power": 4, "width": 48.0})
+	_obj(P_SC + "pressure_plate.gd", "Plate", Vector2(ox + _c(32) * T, (17 + pad) * T), Area2D, {"min_power": 4, "width": 48.0})
 	# the mid platform (height 6): Lever B, over a 5-tile gap from the launch ledge
 	_solid(34, 9, 37, 9)
 	_lever("LeverB", 36, 9, LM.HOLD, "B")
@@ -127,7 +131,7 @@ func _split_frequency() -> void:
 	_solid(42, 4, 42, 11)                   # the right wall, the gate under it
 	_solid(42, 3, 46, 3)                    # the high ledge
 	_lever("LeverA", 45, 3, LM.HOLD, "A")
-	var gate := _obj(P_ST + "frequency_door.gd", "Gate", Vector2(ox + 42 * T + 12, (15 + pad) * T), StaticBody2D,
+	var gate := _obj(P_ST + "frequency_door.gd", "Gate", Vector2(ox + _c(42) * T + 12, (15 + pad) * T), StaticBody2D,
 		{"size": Vector2(20, 3 * T), "open_flag": &"r1_gate_open"})
 	_obj(P_ST + "sync_lock.gd", "GateLock", _f(38, 15), Node2D, {"sources": _np(["../LeverA", "../LeverB", "../Plate"]),
 		"hold_time": cfg.r1_hold, "sets_flag": &"r1_gate_open", "targets": _np(["../" + gate.name]), "title": "GATE"})
@@ -138,7 +142,7 @@ func _split_frequency() -> void:
 # --- R2: Carrier Lock (28 x 32, vertical) --------------------------------------------------
 
 func _carrier_lock() -> void:
-	_room("CarrierLock", 28, 32, Mood.CARRIER)
+	_room("CarrierLock", 28, 32, Mood.CARRIER, {5: 8})
 	_solid(0, 0, 27, 0)
 	_solid(0, 1, 0, 31)
 	_solid(27, 1, 27, 31)
@@ -177,14 +181,14 @@ func _carrier_lock() -> void:
 # --- R3: Echo Sync (40 x 22) ---------------------------------------------------------------
 
 func _echo_sync() -> void:
-	_room("EchoSync", 40, 22, Mood.ECHO)
+	_room("EchoSync", 40, 22, Mood.ECHO, {4: 10, 33: 6})
 	_solid(0, 0, 39, 0)
 	_solid(0, 1, 0, 17)
 	_solid(39, 1, 39, 17)
 	_solid(0, 18, 7, 21)
 	_hazard("Void", HZ.KO, _p(8, 19), Vector2(7 * T, 3 * T))       # 7 tiles between the bridge anchors
 	_solid(15, 18, 27, 21)
-	_obj(P_ST + "echo_trap_floor.gd", "TrapFloor", Vector2(ox + 29.5 * T, (20 + pad) * T), StaticBody2D,
+	_obj(P_ST + "echo_trap_floor.gd", "TrapFloor", Vector2(ox + _c(29.5) * T, (20 + pad) * T), StaticBody2D,
 		{"substance": Mat.CRACKED_FLOOR, "size": Vector2(3 * T, 2 * T), "id": &"r3_trap"})
 	_hazard("TrapPit", HZ.KO, _p(28, 20), Vector2(3 * T, 2 * T))
 	_solid(31, 18, 39, 21)
@@ -192,10 +196,10 @@ func _echo_sync() -> void:
 	_sign(9, 4, "ECHO SYNC", "Three cats on the Core for 3 seconds.\nStay too long in the open and the echoes come.")
 	_solid(1, 13, 5, 13)                    # the upper-left balcony (Joep)
 	_hack("SpawnerHack", 3, 13, "r3_echo_sync", &"r3_spawner_off", "One spawner down!")
-	var exit_gate := _obj(P_ST + "frequency_door.gd", "ExitGate", Vector2(ox + 37 * T + 12, (18 + pad) * T), StaticBody2D,
+	var exit_gate := _obj(P_ST + "frequency_door.gd", "ExitGate", Vector2(ox + _c(37) * T + 12, (18 + pad) * T), StaticBody2D,
 		{"size": Vector2(20, 3 * T), "open_flag": &"core_synced"})
 	_solid(37, 1, 37, 14)
-	_obj(P_ST + "sync_core.gd", "Core", Vector2(ox + 21 * T, (18 + pad) * T), Area2D,
+	_obj(P_ST + "sync_core.gd", "Core", Vector2(ox + _c(21) * T, (18 + pad) * T), Area2D,
 		{"width": 6.0 * T, "cats": cfg.r3_core_cats, "hold": cfg.r3_core_time, "targets": _np(["../" + exit_gate.name])})
 	_obj(P_ST + "echo_spawner.gd", "Spawner1", _f(16, 18), Node2D, {"disabled_flag": &"r3_spawner_off"})
 	_obj(P_ST + "echo_spawner.gd", "Spawner2", _f(26, 18), Node2D)
@@ -205,14 +209,14 @@ func _echo_sync() -> void:
 		"...don't stand still. They copy what they hear..."])
 	_checkpoint("C3", 32, 18)
 	_door("ToR4", 38, 18, "../../PhaseGauntlet/FromR3")
-	var safe: Array[Rect2] = [Rect2(ox, 0, 8 * T, (19 + pad) * T)]   # the entrance and the balcony
+	var safe: Array[Rect2] = [Rect2(ox, 0, _c(8) * T, (19 + pad) * T)]   # the entrance and the balcony
 	scene.set("echo_safe", safe)
 
 
 # --- R4: Phase Gauntlet (64 x 14) ----------------------------------------------------------
 
 func _phase_gauntlet() -> void:
-	_room("PhaseGauntlet", 64, 14, Mood.GAUNTLET)
+	_room("PhaseGauntlet", 64, 14, Mood.GAUNTLET, {5: 14, 53: 10})
 	_solid(0, 0, 63, 0)
 	_solid(0, 1, 0, 10)
 	_solid(63, 1, 63, 10)
@@ -231,7 +235,7 @@ func _phase_gauntlet() -> void:
 	_solid(44, 8, 48, 8)
 	_breakable("BassWall", Mat.FRAGILE_WALL, 27, 9, 27, 10, {"id": &"r4_bass_wall"})
 	_ledge(43, 43, 10, Look.GRATE)          # the step under the hatch
-	_obj("res://scripts/props/static/clear_signal_fragment.gd", "Fragment", Vector2(ox + 37 * T + 12, (10 + pad) * T + 12), Area2D)
+	_obj("res://scripts/props/static/clear_signal_fragment.gd", "Fragment", Vector2(ox + _c(37) * T + 12, (10 + pad) * T + 12), Area2D)
 	_hunter("TunnelHunter", 31, 11, {"patrol_tiles": 8.0, "start_dir": 1.0})
 	# the densest field (over the mezzanine)
 	var f1 := _laser("Field1", LZ.SWEEP_X, _p(29, 1), {"length": 7.0 * T, "travel": 6.0 * T, "period": 3.5})
@@ -254,7 +258,7 @@ func _phase_gauntlet() -> void:
 # --- R5: Master Sync (36 x 28) ----------------------------------------------------------------
 
 func _master_sync() -> void:
-	_room("MasterSync", 36, 28, Mood.MASTER)
+	_room("MasterSync", 36, 28, Mood.MASTER, {5: 8})
 	_solid(0, 0, 35, 0)
 	_solid(0, 1, 0, 24)
 	_solid(35, 1, 35, 24)
@@ -264,15 +268,15 @@ func _master_sync() -> void:
 	_door("FromR4", 2, 25, "../../PhaseGauntlet/ToR5")
 	_checkpoint("C5", 4, 25)
 	_sign(4, 16, "MASTER SYNC", "Plate, cable, stomp and power node:\nall four live together unlock the Master Switch.")
-	_obj(P_SC + "pressure_plate.gd", "Plate", Vector2(ox + 6.5 * T, (25 + pad) * T), Area2D, {"min_power": 4, "width": 3.0 * T})
-	_obj(P_ST + "stomp_trigger.gd", "Damper", Vector2(ox + 17.5 * T, (25 + pad) * T), StaticBody2D,
+	_obj(P_SC + "pressure_plate.gd", "Plate", Vector2(ox + _c(6.5) * T, (25 + pad) * T), Area2D, {"min_power": 4, "width": 3.0 * T})
+	_obj(P_ST + "stomp_trigger.gd", "Damper", Vector2(ox + _c(17.5) * T, (25 + pad) * T), StaticBody2D,
 		{"size": Vector2(3 * T, T), "live_time": cfg.finale_overlap})
 	# the climb to the switch (2-tile steps: anyone)
 	for l in [[9, 11, 23], [12, 14, 21], [9, 11, 19], [12, 14, 17], [9, 11, 15], [10, 12, 11]]:
 		_ledge(l[0], l[1], l[2], Look.GRATE)
 	_ledge(13, 20, 13, Look.GRATE)          # the switch base: Nikki casts the cable from its right end
 	_solid(14, 9, 20, 9)                    # the master switch's platform (high centre)
-	_obj(P_ST + "cable_link.gd", "Cable", Vector2(ox + 21 * T, (13 + pad) * T), Node2D, {"to": Vector2(5 * T, 0)})
+	_obj(P_ST + "cable_link.gd", "Cable", Vector2(ox + _c(21) * T, (13 + pad) * T), Node2D, {"to": Vector2(5 * T, 0)})
 	# the tower (right): power node ledge, the shaft, the hack ledge
 	style = Bs.TOWER
 	_solid(26, 13, 28, 13)
@@ -301,16 +305,20 @@ func _master_sync() -> void:
 
 # --- helpers ----------------------------------------------------------------------------------
 
-func _room(room_name: String, cols: int, rows: int, mood: int) -> Node2D:
+## `splits` {column: extra}: room to walk, added before that column (2026-12-11:
+## "make the level bigger, it's okay if it's a bit of a walk"). Every column
+## from there on moves right; a floor or ceiling over the split grows.
+func _room(room_name: String, cols: int, rows: int, mood: int, splits := {}) -> Node2D:
 	pad = maxi(0, 15 - rows)
 	ox = cursor * T
+	_splits = splits
+	cols = int(_c(cols - 1)) + 1
 	cursor += cols + GAP
 	var h := (rows + pad) * T
 	var art := Node2D.new()
-	art.set_script(load("res://scripts/levels/static_room_art.gd"))
-	art.position = Vector2(ox, 0)
-	art.set("size", Vector2(cols * T, h))
-	art.set("mood", mood)
+	art.set_script(load("res://scripts/fx/static_scenery.gd"))
+	art.set("rect", Rect2(ox, 0, cols * T, h))
+	art.set("preset", StringName("r%d" % (mood + 1)))
 	_add(backs, art, room_name + "Art")
 	room = Node2D.new()
 	room.set_script(load("res://scripts/levels/room.gd"))
@@ -319,22 +327,33 @@ func _room(room_name: String, cols: int, rows: int, mood: int) -> Node2D:
 	return room
 
 
+## A column of the room as first designed -> where it is now (after the splits).
+func _c(c: float) -> float:
+	var out := c
+	for at: int in _splits:
+		if c >= at:
+			out += _splits[at]
+	return out
+
+
 func _p(c: float, r: float) -> Vector2:
-	return Vector2(ox + c * T, (r + pad) * T)
+	return Vector2(ox + _c(c) * T, (r + pad) * T)
 
 
 func _f(c: float, s: float) -> Vector2:
-	return Vector2(ox + c * T + 12, (s + pad) * T)
+	return Vector2(ox + _c(c) * T + 12, (s + pad) * T)
 
 
 func _solid(c0: int, r0: int, c1: int, r1: int) -> void:
 	var base := ox / T
+	c0 = int(_c(c0))
+	c1 = int(_c(c1))
 	for c in range(c0, c1 + 1):
 		for r in range(r0, r1 + 1):
 			tm.set_cell(Vector2i(base + c, r + pad), 0, Vector2i(12, 0))
 	var b := Node2D.new()
 	b.set_script(load("res://scripts/levels/static_block.gd"))
-	b.position = _p(c0, r0)
+	b.position = Vector2(ox + c0 * T, (r0 + pad) * T)
 	b.set("size", Vector2((c1 - c0 + 1) * T, (r1 - r0 + 1) * T))
 	b.set("style", style)
 	_add(room, b, "Block%d_%d" % [base + c0, r0 + pad])
@@ -353,7 +372,7 @@ func _vent(c: int, r: int) -> void:
 
 func _ledge(c0: int, c1: int, row: int, look := Look.STEEL) -> Node:
 	return _obj(P_SC + "one_way_ledge.gd", "Ledge%d_%d" % [c0, row], _p(c0, row), StaticBody2D,
-		{"size": Vector2((c1 - c0 + 1) * T, 8), "look": look})
+		{"size": Vector2((_c(c1) - _c(c0) + 1) * T, 8), "look": look})
 
 
 func _plat(node_name: String, mode: int, c: float, r: float, w: int, props := {}) -> Node:
@@ -434,8 +453,8 @@ func _hazard(node_name: String, mode: int, pos: Vector2, size: Vector2, props :=
 
 func _breakable(node_name: String, mat: int, c0: int, r0: int, c1: int, r1: int, props := {}) -> Node:
 	props["substance"] = mat
-	props["size"] = Vector2((c1 - c0 + 1) * T, (r1 - r0 + 1) * T)
-	var pos := Vector2(ox + (c0 + c1 + 1) * T / 2.0, (r1 + 1 + pad) * T)
+	props["size"] = Vector2((_c(c1) - _c(c0) + 1) * T, (r1 - r0 + 1) * T)
+	var pos := Vector2(ox + (_c(c0) + _c(c1) + 1) * T / 2.0, (r1 + 1 + pad) * T)
 	return _obj("res://scripts/props/breakable.gd", node_name, pos, StaticBody2D, props)
 
 

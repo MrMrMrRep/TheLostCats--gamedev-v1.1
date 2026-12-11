@@ -1,14 +1,16 @@
 @tool
 class_name StaticBlock
 extends Node2D
-## How a solid part of the Static looks (Sync Signal): dark signal-stone with
-## a cyan lip on top, circuit traces and rust bolts. Purely visual; the
+## How a solid part of the Static looks (Sync Signal): cracked red earth (the
+## SpriteCook ground tile) with a lit ember lip on top; rusted tower steel. Purely visual; the
 ## collision is the level's Ground tiles under it. `size` px, origin = top-left.
 ##   STONE  the ground and walls
 ##   TOWER  the radio tower's rusted steel (Master Sync)
 ##   VENT   a crawl vent's grille
 
 enum Style { STONE, TOWER, VENT }
+
+const GROUND := preload("res://assets/static/level/ground.png")
 
 @export var size := Vector2(48, 48):
 	set(value):
@@ -20,24 +22,23 @@ enum Style { STONE, TOWER, VENT }
 		queue_redraw()
 
 
+func _ready() -> void:
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+
+
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
 	match style:
 		Style.STONE:
-			draw_rect(r, StaticPalette.NIGHT)
-			draw_rect(Rect2(0, 0, size.x, 2), StaticPalette.CYAN_DIM)          # lit from the top-left
-			draw_rect(Rect2(0, 0, 2, size.y), Color(StaticPalette.INDIGO, 0.9))
-			draw_rect(Rect2(0, size.y - 2, size.x, 2), StaticPalette.VOID.lightened(0.04))
-			var i := 0
-			var y := 10.0
-			while y < size.y - 4.0:         # circuit traces
-				var x0 := fposmod(i * 37.0, maxf(size.x - 20.0, 1.0)) + 4.0
-				var x1 := minf(x0 + 14.0 + (i % 3) * 8.0, size.x - 4.0)
-				draw_line(Vector2(x0, y), Vector2(x1, y), Color(StaticPalette.CYAN_DEEP, 0.9), 1.0)
-				draw_line(Vector2(x1, y), Vector2(x1, minf(y + 6.0, size.y - 3.0)), Color(StaticPalette.CYAN_DEEP, 0.9), 1.0)
-				draw_rect(Rect2(x0 - 1.0, y - 1.0, 2, 2), Color(StaticPalette.CYAN_DIM, 0.7))
-				y += 13.0
-				i += 1
+			# the cracked red earth of the SpriteCook ground tile, darker with depth
+			# at half size (its pixels match the band's), one continuous ground across blocks
+			var o := Vector2(fposmod(position.x * 2.0, 256.0), fposmod(position.y * 2.0, 256.0))
+			draw_texture_rect_region(GROUND, r, Rect2(o, size * 2.0), Color(0.62, 0.5, 0.48))
+			draw_rect(Rect2(0, 6, size.x, size.y - 6), Color(StaticPalette.BLOOD, 0.35))
+			draw_rect(Rect2(0, 0, size.x, 3), StaticPalette.EMBER.darkened(0.25))     # lit from the top-left
+			draw_rect(Rect2(0, 3, size.x, 1), StaticPalette.RUST_DARK)
+			draw_rect(Rect2(0, 0, 2, size.y), Color(StaticPalette.SALMON, 0.25))
+			draw_rect(Rect2(size.x - 2, 0, 2, size.y), Color(StaticPalette.VOID, 0.3))
 		Style.TOWER:
 			draw_rect(r, StaticPalette.RUST_DARK)
 			draw_rect(Rect2(0, 0, size.x, 2), StaticPalette.RUST)

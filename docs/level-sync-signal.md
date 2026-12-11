@@ -8,28 +8,40 @@ differs from the doc.
 
 | What | Where |
 |---|---|
-| The film (van → radio glitch → world shift → Room 1) | `scenes/story/static_transition.tscn`, `scripts/story/static_transition.gd` (`StaticTransition`) |
+| The film (an animated comic: van → radio glitch → the moon tears → the Static) | `scenes/story/static_transition.tscn`, `scripts/story/static_transition.gd` (`StaticTransition`), `shaders/comic_grade.gdshader` |
+| The Static map (van → road → tower) | `scenes/world/static_map.tscn` (generator `tools/scene_edits/2026_12_11_make_static_map.gd`), `scripts/fx/static_water.gd` |
 | The level | `scenes/levels/sync_signal.tscn` (generator `tools/scene_edits/2026_12_11_make_sync_signal.gd`), `scripts/levels/sync_signal.gd` (`SyncSignalLevel`) |
 | The props | `scripts/props/static/` |
 | The hack minigame | `scenes/minigames/signal_rewire/`, `scripts/minigames/signal_rewire/`, boards in `resources/minigames/rewire_puzzles/` (generator `tools/make_rewire_puzzles.gd`) |
 | Numbers | `resources/config/sync_signal_config.tres` (`SyncSignalConfig`) |
-| Look | `scripts/fx/static_palette.gd`, `scripts/levels/static_room_art.gd`, `scripts/levels/static_block.gd`, `shaders/crt_signal.gdshader` |
+| Look | SpriteCook art in `assets/static/` (composed by `tools/static_art.py`), `scripts/fx/static_scenery.gd` + `static_scenery_presets.gd` (`StaticScenery`: the parallax backdrops), `scripts/fx/static_palette.gd`, `scripts/levels/static_block.gd`, `shaders/crt_signal.gdshader` |
 | Sound | `tools/make_static_audio.py` → `audio/music/static_ambient.wav`, `radio_detuned.wav`, 24 sfx |
-| Tests | `tests/test_signal_rewire.gd` (the minigame), `tests/test_sync_signal.gd` (level, film, level selection) |
+| Tests | `tests/test_signal_rewire.gd` (the minigame), `tests/test_sync_signal.gd` (level, film, map, level selection) |
+| Screenshots | `tools/level_capture.gd` (a level at chosen spawns), `tools/film_capture.gd` (the film at chosen seconds) |
 
 ## The flow
 
 1. Soundcheck R8, out of the encore exit: `cafe_finished`, the gig result,
    then the **film** (the soundcheck's `Exit` door now targets it).
-2. The film (65 s, E / Enter / Space skips after 0.6 s): Café De Kat at night,
-   everyone into the van (Geordie drives, Geoff in the front, the other four
-   in the back), the drive, the radio drifts and glitches, the city smears
-   into static, the van rolls into the Static, the radio tower, the title
-   card. Sets `static_film_seen`, puts all five in the party, goes to Sync
-   Signal.
-3. Sync Signal: five rooms, all five members, no solo respawn, doors move
+2. The film (92 s, E / Enter / Space skips after 0.6 s), an animated comic
+   on a paper page: panels slide in, the camera pans inside them, captions
+   and balloons type on. Café De Kat at 02:14 in the rain, all five into the
+   van; Geordie at the wheel, Geoff in front; the hand on the radio dial; the
+   rear-view mirror, four faces; the moon over the road, then the page tears
+   down the middle; the skull in the mirror ("Geordie didn't blink"); the
+   Static (the eye in the sea, the van on the causeway); the tower; the
+   title card. The colours start as the city's and turn into the Static's
+   between 42 s and 62 s. Sets `static_film_seen`, puts all five in the
+   party, goes to the Static map.
+3. The Static map (`static_map.tscn`): the same side view as the city map,
+   at the map's 1x scale, 4,800 px of road on a causeway: the van and
+   Geordie at the west end, then the starry sky, the green moon, floating
+   coral rocks, teal ridges, the eye in the sea (it blinks), dishes and
+   pylons, the dark sea mirroring all of it, the tower at the east end. Its
+   door (`TowerDoor`, sets `static_map_walked`) leads into Sync Signal.
+4. Sync Signal: five rooms, all five members, no solo respawn, doors move
    the whole band, one Showstopper charge.
-4. Out of the exit (after the Master Switch): the result card
+5. Out of the exit (after the Master Switch): the result card
    (`SyncSignalLevel.ranking()`, through `GigResult.present(host, info)`),
    `sync_signal_finished`, back on the map at Café De Kat's door. The map
    objective reads "Tour day 1 complete! The Static is quiet... for now".
@@ -67,14 +79,24 @@ plates, the damper, the cable, the power node) must be live at the same time.
 
 | Room | Size (tiles) | The gate | Hazards / enemies | Also |
 |---|---|---|---|---|
-| R1 Split Frequency | 52×18 | three at once: LeverA on the high ledge (Joep: wall-jump shaft), LeverB on the middle platform, the plate in the pit (Jay or the Germ) → the frequency door (`r1_gate_open`) | phase floor (solid 3.2 s, gone 2.0 s; waveform platforms rise when it goes), a Frequency Hunter asleep over the middle | Geordie and the van at the start; residual voice 1 |
-| R2 Carrier Lock | 28×32 | three armed levers (each stays armed 4.0 s) → the stair appears (`r2_stairs`) | scan-line platforms, a patrolling hunter (its trail lights while it patrols), a cracked floor over Lever1 (the Germ) | Lever3 in an alcove |
-| R3 Echo Sync | 40×22 | three cats on the Core for 3 s (`core_synced`) | Echo Doubles: one cat alone in the open for 2 s spawns one (max 3), it replays that cat 1.2 s late and hurts on touch; switching member breaks them; the trap floor drops them (the Germ stomps it at the right time) | a void to bridge (Nikki), the calm node (Geoff), residual voice 2 |
-| R4 Phase Gauntlet | 64×14 | LeverL + LeverR held together → a 4 s safe corridor (`r4_corridor`, `r4_synced`) | sweeping, rotating and fixed carrier lasers, a tunnel hunter, a bass wall (Jay) | the Clear Signal fragment (secret), the shut-off node (Geoff: nearest laser off 6 s) |
-| R5 Master Sync | 36×28 | four at once within 2.5 s: plate, damper (the Germ's stomp), cable (Nikki's sustained bridge spans it), power node (Joep's hack) → `master_unlocked` → the Master Switch | the tower laser, the elite hunter (arrives 1 s after the first of the four goes live) | Geoff throwing the switch after a Showstopper: the final voice; residual voice 3 |
+| R1 Split Frequency | 88×18 | three at once: LeverA on the high ledge (Joep: wall-jump shaft), LeverB on the middle platform, the plate in the pit (Jay or the Germ) → the frequency door (`r1_gate_open`) | phase floor (solid 3.2 s, gone 2.0 s; waveform platforms rise when it goes), a Frequency Hunter asleep over the middle | Geordie and the van at the start; residual voice 1 |
+| R2 Carrier Lock | 36×32 | three armed levers (each stays armed 4.0 s) → the stair appears (`r2_stairs`) | scan-line platforms, a patrolling hunter (its trail lights while it patrols), a cracked floor over Lever1 (the Germ) | Lever3 in an alcove |
+| R3 Echo Sync | 56×22 | three cats on the Core for 3 s (`core_synced`) | Echo Doubles: one cat alone in the open for 2 s spawns one (max 3), it replays that cat 1.2 s late and hurts on touch; switching member breaks them; the trap floor drops them (the Germ stomps it at the right time) | a void to bridge (Nikki), the calm node (Geoff), residual voice 2 |
+| R4 Phase Gauntlet | 88×14 | LeverL + LeverR held together → a 4 s safe corridor (`r4_corridor`, `r4_synced`) | sweeping, rotating and fixed carrier lasers, a tunnel hunter, a bass wall (Jay) | the Clear Signal fragment (secret), the shut-off node (Geoff: nearest laser off 6 s) |
+| R5 Master Sync | 44×28 | four at once within 2.5 s: plate, damper (the Germ's stomp), cable (Nikki's sustained bridge spans it), power node (Joep's hack) → `master_unlocked` → the Master Switch | the tower laser, the elite hunter (arrives 1 s after the first of the four goes live) | Geoff throwing the switch after a Showstopper: the final voice; residual voice 3 |
 
 Each room has a checkpoint; Geordie comes on the van radio after 20 s
 without input (a hint for the room) and at the big moments.
+
+The rooms were made wider (2026-12-11) by stretching open ground into the
+doc's layouts (`splits` in the generator: R1 walks 28 tiles from the van to
+the first phase floor), so every room has a stretch to just walk and look.
+Each room has its own painted backdrop (`StaticScenery` preset `r1`–`r5`):
+an orange dusk with a cream sun (R1), a blood-red storm (R2), a dish
+silhouetted against the sun (R3), a giant moon over a dish array (R4), a
+pale blue sky over a wrecked dish and a flower field (R5); pylons, tangled
+poles, dishes and a wreck in the middle distance at their own parallax;
+dark flowers in front of the band; the floor is a cracked-earth tile.
 
 ## Enemies and props (`scripts/props/static/`)
 
@@ -101,8 +123,9 @@ the Clear Signal fragment; otherwise FINISHED, with what was missed.
 ## Where the build differs from the design doc
 
 - **The film**: the doc's revised beat sheet (§6: Geordie drives, Geoff in
-  the front, four in the back) is used, not the earlier version in §1.2; it
-  runs 65 s (under the 75 s limit).
+  the front, four in the back) is used, told as an animated comic; it runs
+  92 s, longer than the doc's 75 s limit (asked for: "it can be a bit
+  longer").
 - **Names**: the project's spelling "Geordie" (the doc has "Geordy"); file
   and node paths are snake_case like the rest of the project.
 - **Room layout**: the doc's room-by-room layout (§3) is followed; every
@@ -115,12 +138,13 @@ the Clear Signal fragment; otherwise FINISHED, with what was missed.
 - **Palette**: the Static has its own palette (`StaticPalette`; see
   `art-style.md` §3b), an exception to the 32-colour map palette, as the doc
   asks; the darkest colour is an indigo, not black.
-- **Not built yet**: the doc's Static overworld map (§7) and the later
-  Static levels. After Sync Signal the band is back on the city map.
+- **The Static overworld map** (§7) is one road from the van to the tower;
+  the later Static levels aren't built yet. After Sync Signal the band is
+  back on the city map.
 - **Sounds** are synthesised placeholders (`tools/make_static_audio.py`).
 
 ## Testing
 
-The title menu's Level selection has "Chapter D: into the Static (film)"
-and "Sync Signal R1"–"R5" (story flags of chapter D = `cafe_finished`).
+The title menu's Level selection has "Chapter D: into the Static (film)",
+"Chapter D: the Static (map)" and "Sync Signal R1"–"R5" (story flags of chapter D = `cafe_finished`).
 `tools/run_tests.sh test_signal_rewire test_sync_signal`.

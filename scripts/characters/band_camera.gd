@@ -41,6 +41,13 @@ func _ready() -> void:
 	Game.view_zoom_moved.connect(_view_zoom)
 
 
+## The scene's own zoom (a level that wants a wider shot: the Static map at 1x).
+func set_scene_zoom(z: Vector2) -> void:
+	_base_zoom = z
+	zoom = z
+	_view_zoom(Game.view_zoom_shown)
+
+
 ## The pause menu's zoom, gliding (on the world map the map sets the zoom itself).
 func _view_zoom(z: float) -> void:
 	if zoom_by_scene:

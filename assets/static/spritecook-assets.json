@@ -1,0 +1,516 @@
+{
+ "project_id": "95a67ec0-7ba4-458e-a894-1d159a86aefd",
+ "references": {
+  "map2": "41b101a0-3e35-43da-8d77-a6e56fe10a02",
+  "map3": "040db18a-6488-4088-8ee1-73db5713e76b",
+  "map4": "668092e4-e86f-47a5-9706-0bf978845117",
+  "map5": "370650d9-72ad-4b55-8ebb-aa201c46a065",
+  "map6": "9bd5d25d-cbed-428e-a69d-c8e18e557f4c",
+  "level1": "f042e2bb-3522-4714-82a3-1d7bcb0b6e1c",
+  "level2": "ab114ebb-d73e-437b-b9b5-c067c73d5eb5",
+  "level3": "c251efad-8731-4337-b77a-039275c2eb86",
+  "level4": "eb8ecf49-0d27-4ff2-980f-7464255aa345",
+  "level5": "9192ec0f-fc1a-4990-a82c-649711bb0091",
+  "band_lineup": "0bbe3041-c388-44b6-94c2-8d6165178b74",
+  "van": "39454dbc-114b-409e-bc4b-f15a81b1aab8",
+  "film0_topdown_car": "8d70bbca-ff1b-4a9c-a7b7-8c2dc12359e2",
+  "film1_mirror_sunset": "530f3552-ae1a-4c9b-ab35-e79b81c427ef",
+  "film2_car_interior": "b7510ef5-5a60-4fb3-9d80-145371b86d0a",
+  "film3_van_desert": "34e491df-5b48-42d8-adea-3783927046f2",
+  "film4_red_portrait": "ac912857-420c-4927-85f5-c5cd32e1b3be",
+  "film5_mirror_street": "32cf7ba0-e371-4fd3-b6d6-ab92f4c92a01",
+  "film6_skull_mirror": "88a0d695-26d1-41f1-ba9a-35d64a10c144",
+  "film7_hand_radio": "603a45a1-a837-40f7-ae6f-e0c593e9e086",
+  "film8_red_moon_city": "ef26b4a5-547b-40ea-9fe4-b41b9453b988"
+ },
+ "assets": {
+  "film_cafe": "f71d74a6-dc34-459d-8a47-9cbb5f3378df",
+  "film_top": "333ca064-59a6-4a24-b645-d4acaa34038f",
+  "film_cab": "5d793bbe-49a1-47e2-bf34-5d7ae68e9610",
+  "film_hand": "25b9c176-5023-481c-b103-4a7e3f692e50",
+  "film_mirror": "6c35b97d-609a-4b13-ac92-055df8345c18",
+  "film_moon": "c367962c-ce52-47f6-a45d-624f3e96c4bb",
+  "film_tear": "53093003-a617-4b2c-8e18-22728fd147af",
+  "film_skull": "d254c212-f9b7-453e-9c65-a9968d7c7150",
+  "film_static": "2ba6943d-90d1-4366-919f-7e43ebb1765c",
+  "film_tower": "5bfd49dc-bfd1-40df-838a-9a75c72e4b87",
+  "gate_a": "4341c293-5472-441b-94f8-6f8dd6fce099",
+  "peaks_a": "5118f640-e516-408d-8038-b5e6a5273d83",
+  "bigdish_b": "0c0f32ab-666e-45de-885f-93a441c9fb9f",
+  "tangle_a": "bd974c41-ece8-407d-9909-d047ca26ca89",
+  "peaks2_b": "1de62743-b47a-4c3e-b64e-543463c71c27",
+  "bigpylon_a": "a5fb7dd9-6464-4447-acd4-64f60ebd39e1",
+  "far_b": "0f46ab54-5117-40ae-b41a-945f61c4001e",
+  "eyeshut_b": "418da12a-e89d-48db-938a-9a7ec311c7c5",
+  "mancar_a": "d719bcb2-1c5a-46ea-88ea-ebf6cd577633",
+  "peaks_b": "d5d1a94c-40fe-4ea6-8ffb-d6f48871a444",
+  "tangle_b": "427cebbf-9474-4f94-b2dc-e08955004038",
+  "dishes_b": "2d950c41-da43-4c77-9c9c-34bf3c39bad8",
+  "ground_a": "4db317cc-d31c-4a5c-bdf6-a84009e25290",
+  "l5sky_a": "04f4a862-6239-408d-99ca-2b1050968edc",
+  "fore_a": "e30eb2c8-1dd1-4b8d-8b18-fcff2acaaf54",
+  "peaks2_a": "d6357c63-240f-4291-b641-4fb9aa2f227e",
+  "dishes_a": "900e4746-6fe7-4d62-aa17-0d2015d5bea7",
+  "hang_a": "067658f7-0b5d-40fd-b2c2-52e4f2ed699e",
+  "flowers_a": "18d0c272-cae5-4b18-a59a-3f81e667c07f",
+  "sky_star_b": "c4f67f5b-930c-46fc-a16e-2ed8937dc543",
+  "pylon_a": "8a0a4414-2e26-4367-97d7-2e429fbab741",
+  "bigpylon_b": "f2dd6262-fe47-48b6-8285-c4a55d04fd15",
+  "bigdish_a": "1a683198-952a-4e05-9278-9c8604826de4",
+  "flowers_b": "d2a74930-bb89-42b6-a662-7aae583fd1ff",
+  "road_a": "c959bedd-0d98-43a0-8bc2-12f8946d1e25",
+  "far_a": "e92368b5-63c3-4a37-9971-fecf406f6419",
+  "l3sky_b": "f42ad014-69fe-4ac4-9150-c5fec446df8d",
+  "sky_star_a": "cade90a5-81f3-4b00-974e-1ae5ecdd4803",
+  "l4sky_b": "1dcf0692-ed7d-44ee-bebc-87e735446c49",
+  "eye_a": "952c1534-2dc4-4b49-b4d6-e27f438f0f2f",
+  "hang_b": "37762422-9022-4b71-9e22-d2ca36f40d2e",
+  "l2sky_a": "e74c68ab-3012-4bd4-af94-d8d2a0293836",
+  "l1sky_b": "167911c2-1acd-43da-ac2e-0ac0248ab30d",
+  "poles_a": "f9383750-7fab-4ca2-905f-eceec64535b5",
+  "moon_a": "f6c5677f-3eb5-493b-8eeb-3fd96106d8b8"
+ },
+ "outputs": {
+  "map/sky.png": {
+   "from": [
+    "sky_star_a",
+    "sky_star_b"
+   ],
+   "sha12": "1003d10a9578",
+   "size": [
+    896,
+    288
+   ]
+  },
+  "map/moon.png": {
+   "from": [
+    "moon_a"
+   ],
+   "sha12": "ccb034a5674c",
+   "size": [
+    256,
+    256
+   ]
+  },
+  "map/far_a.png": {
+   "from": [
+    "far_a"
+   ],
+   "sha12": "c2e93122d817",
+   "size": [
+    496,
+    143
+   ]
+  },
+  "map/far_b.png": {
+   "from": [
+    "far_b"
+   ],
+   "sha12": "a6a1ad44b8c5",
+   "size": [
+    406,
+    80
+   ]
+  },
+  "map/hang_a.png": {
+   "from": [
+    "hang_a"
+   ],
+   "sha12": "2c51ce84d288",
+   "size": [
+    419,
+    229
+   ]
+  },
+  "map/hang_b.png": {
+   "from": [
+    "hang_b"
+   ],
+   "sha12": "8e750ab7d052",
+   "size": [
+    432,
+    276
+   ]
+  },
+  "map/peaks_a.png": {
+   "from": [
+    "peaks_a"
+   ],
+   "sha12": "9d9b37cbafa8",
+   "size": [
+    511,
+    131
+   ]
+  },
+  "map/peaks_b.png": {
+   "from": [
+    "peaks_b"
+   ],
+   "sha12": "c7d1be500ae8",
+   "size": [
+    503,
+    187
+   ]
+  },
+  "map/peaks2_a.png": {
+   "from": [
+    "peaks2_a"
+   ],
+   "sha12": "81965af3237c",
+   "size": [
+    494,
+    192
+   ]
+  },
+  "map/peaks2_b.png": {
+   "from": [
+    "peaks2_b"
+   ],
+   "sha12": "3daf9ceda002",
+   "size": [
+    508,
+    233
+   ]
+  },
+  "map/dishes_a.png": {
+   "from": [
+    "dishes_a"
+   ],
+   "sha12": "c842b1c35626",
+   "size": [
+    287,
+    151
+   ]
+  },
+  "map/dishes_b.png": {
+   "from": [
+    "dishes_b"
+   ],
+   "sha12": "3be06fb62095",
+   "size": [
+    243,
+    158
+   ]
+  },
+  "map/pylon.png": {
+   "from": [
+    "pylon_a"
+   ],
+   "sha12": "eacc79f46451",
+   "size": [
+    94,
+    241
+   ]
+  },
+  "map/poles.png": {
+   "from": [
+    "poles_a"
+   ],
+   "sha12": "f71ab07dac75",
+   "size": [
+    512,
+    250
+   ]
+  },
+  "map/tower.png": {
+   "from": [
+    "gate_a"
+   ],
+   "sha12": "2a6d4204fd79",
+   "size": [
+    144,
+    251
+   ]
+  },
+  "map/road.png": {
+   "from": [
+    "road_a"
+   ],
+   "sha12": "50f1769d3072",
+   "size": [
+    256,
+    144
+   ]
+  },
+  "map/fore.png": {
+   "from": [
+    "fore_a"
+   ],
+   "sha12": "7776451943d5",
+   "size": [
+    512,
+    145
+   ]
+  },
+  "map/eye_open.png": {
+   "from": [
+    "eye_a"
+   ],
+   "sha12": "fe7527ca42a8",
+   "size": [
+    185,
+    119
+   ]
+  },
+  "map/eye_shut.png": {
+   "from": [
+    "eyeshut_b"
+   ],
+   "sha12": "078cd632c559",
+   "size": [
+    185,
+    119
+   ]
+  },
+  "level/sky1.png": {
+   "from": [
+    "l1sky_b"
+   ],
+   "sha12": "da8aeef425f7",
+   "size": [
+    512,
+    288
+   ]
+  },
+  "level/sky2.png": {
+   "from": [
+    "l2sky_a"
+   ],
+   "sha12": "738ed1c6de66",
+   "size": [
+    512,
+    288
+   ]
+  },
+  "level/sky3.png": {
+   "from": [
+    "l3sky_b"
+   ],
+   "sha12": "6d429529f014",
+   "size": [
+    512,
+    288
+   ]
+  },
+  "level/sky4.png": {
+   "from": [
+    "l4sky_b"
+   ],
+   "sha12": "13b5669e1b4c",
+   "size": [
+    512,
+    288
+   ]
+  },
+  "level/sky5.png": {
+   "from": [
+    "l5sky_a"
+   ],
+   "sha12": "712436f91e73",
+   "size": [
+    512,
+    288
+   ]
+  },
+  "level/bigpylon_a.png": {
+   "from": [
+    "bigpylon_a"
+   ],
+   "sha12": "ad2d9d4d0d10",
+   "size": [
+    219,
+    501
+   ]
+  },
+  "level/bigpylon_b.png": {
+   "from": [
+    "bigpylon_b"
+   ],
+   "sha12": "26ab66bbaf61",
+   "size": [
+    170,
+    479
+   ]
+  },
+  "level/tangle_a.png": {
+   "from": [
+    "tangle_a"
+   ],
+   "sha12": "c1810824b46b",
+   "size": [
+    160,
+    263
+   ]
+  },
+  "level/tangle_b.png": {
+   "from": [
+    "tangle_b"
+   ],
+   "sha12": "ffc4d2303329",
+   "size": [
+    160,
+    262
+   ]
+  },
+  "level/bigdish_a.png": {
+   "from": [
+    "bigdish_a"
+   ],
+   "sha12": "db8c64e8b111",
+   "size": [
+    165,
+    239
+   ]
+  },
+  "level/bigdish_b.png": {
+   "from": [
+    "bigdish_b"
+   ],
+   "sha12": "64f43ea3be7a",
+   "size": [
+    158,
+    234
+   ]
+  },
+  "level/flowers_a.png": {
+   "from": [
+    "flowers_a"
+   ],
+   "sha12": "a9d4b5290b71",
+   "size": [
+    512,
+    78
+   ]
+  },
+  "level/flowers_b.png": {
+   "from": [
+    "flowers_b"
+   ],
+   "sha12": "9b7b50d1ddd5",
+   "size": [
+    512,
+    100
+   ]
+  },
+  "level/mancar.png": {
+   "from": [
+    "mancar_a"
+   ],
+   "sha12": "a8fcafceb3fc",
+   "size": [
+    320,
+    28
+   ]
+  },
+  "level/ground.png": {
+   "from": [
+    "ground_a"
+   ],
+   "sha12": "3c30c4e98b2d",
+   "size": [
+    256,
+    256
+   ]
+  },
+  "film/cafe.webp": {
+   "from": [
+    "film_cafe"
+   ],
+   "sha12": "2b3b90940c9a",
+   "size": [
+    1280,
+    720
+   ]
+  },
+  "film/top.webp": {
+   "from": [
+    "film_top"
+   ],
+   "sha12": "6b5a1b9473a9",
+   "size": [
+    1280,
+    720
+   ]
+  },
+  "film/cab.webp": {
+   "from": [
+    "film_cab"
+   ],
+   "sha12": "0ac7504466e6",
+   "size": [
+    1280,
+    720
+   ]
+  },
+  "film/hand.webp": {
+   "from": [
+    "film_hand"
+   ],
+   "sha12": "2aadff67eb4f",
+   "size": [
+    1280,
+    720
+   ]
+  },
+  "film/mirror.webp": {
+   "from": [
+    "film_mirror"
+   ],
+   "sha12": "979b3b20716a",
+   "size": [
+    1280,
+    720
+   ]
+  },
+  "film/moon.webp": {
+   "from": [
+    "film_moon"
+   ],
+   "sha12": "86e95c923ebc",
+   "size": [
+    1280,
+    720
+   ]
+  },
+  "film/tear.webp": {
+   "from": [
+    "film_tear"
+   ],
+   "sha12": "508d4392e1eb",
+   "size": [
+    1280,
+    720
+   ]
+  },
+  "film/skull.webp": {
+   "from": [
+    "film_skull"
+   ],
+   "sha12": "df7d1847409e",
+   "size": [
+    1280,
+    720
+   ]
+  },
+  "film/static.webp": {
+   "from": [
+    "film_static"
+   ],
+   "sha12": "05447be3fa50",
+   "size": [
+    1280,
+    720
+   ]
+  },
+  "film/tower.webp": {
+   "from": [
+    "film_tower"
+   ],
+   "sha12": "549f272f12a4",
+   "size": [
+    1280,
+    720
+   ]
+  }
+ }
+}

@@ -1,63 +1,127 @@
 class_name StaticTransition
 extends Node2D
 ## The film between the soundcheck and the Static (chapter D's opening,
-## scenes/story/static_transition.tscn). The beat sheet of the design doc's
-## section 6 ("Geordie driving"), cut down to 65 s (under 75):
-##   cafe    0-8   Café De Kat at night; Geordie holds the van's door: "In. Now."
-##   board   8-17  the cab: Geordie at the wheel, Geoff riding up front on the radio
-##   drive  17-27  along the canal; Geoff turns the dial; the display glitches
-##   smear  27-37  through the windscreen the city smears, the grade flips warm to cold
-##   static 37-49  the van on a scan-line road between floating towers; faces lit cyan
-##   tower  49-60  the transmitter tower, "Stay tuned... signal lock required."; they
-##                 step out by the van; Geordie stays with it
-##   title  60-65  STATIC BETWEEN STATIONS - SYNC SIGNAL
-## Then Sync Signal, Room 1, by the van (SceneRouter). E / Enter / Space skips.
-## Shots are drawn in code over the tour's own sprites (the band sheets,
-## Geordie, the van); the CRT shader (shaders/crt_signal.gdshader) does the
-## grade and the glitches. 640 x 360, letterboxed.
+## scenes/story/static_transition.tscn): an animated comic. Ten pages of inked,
+## halftoned panels (drawn by SpriteCook from the user's references, composed
+## by tools/static_art.py into assets/static/film/), panels sliding in, slow
+## pans and zooms, captions and speech balloons, rain, sparks, speed lines.
+## It starts in the city's own colours and crosses into the Static's palette
+## (shaders/comic_grade.gdshader, `shift`), the page tearing open on the way.
+##   cafe    0-10  Café De Kat, 2 a.m.; Geordie holds the van door: "In. Now."
+##   board  10-20  from above along the canal; the cab, Geoff on the radio
+##   radio  20-30  the dial; static crawls out of the speaker
+##   mirror 30-39  the band in the rear-view mirror; "Geordie... the road."
+##   moon   39-48  the van under a red moon
+##   tear   48-57  the city tears open like paper; the Static behind it
+##   skull  57-65  Geordie drives on; the mirror shows a skull
+##   static 65-75  the causeway through the Static, the eye in the sea
+##   tower  75-86  the transmitter tower; Geordie stays with the van
+##   title  86-92  INTO THE STATIC
+## Then the Static map (the road to the tower). E / Enter / Space skips.
 
 signal finished(next_scene: String)
 
-const LEVEL := "res://scenes/levels/sync_signal.tscn"
+const LEVEL := "res://scenes/world/static_map.tscn"
 const W := 640.0
 const H := 360.0
-const BAR_H := 30.0
 const SKIP_ACTIONS: Array[StringName] = [&"interact", &"ui_accept", &"jump"]
 const IGNORE_INPUT := 0.6                   # the key that opened the door doesn't skip it
+const ART := "res://assets/static/film/%s.webp"
+const GRADE := preload("res://shaders/comic_grade.gdshader")
+const SLIDE := 0.55                         # s a panel takes to slide in
+const PAPER := Color("efe4d2")
+const INK := Color("141516")
+const SHIFT_FROM := 42.0                    # the colours start to turn...
+const SHIFT_TO := 62.0                      # ...and are the Static's from here
+
 ## name, start (s), length (s)
 const BEATS := [
-	["cafe", 0.0, 8.0], ["board", 8.0, 9.0], ["drive", 17.0, 10.0], ["smear", 27.0, 10.0],
-	["static", 37.0, 12.0], ["tower", 49.0, 11.0], ["title", 60.0, 5.0],
+	["cafe", 0.0, 10.0], ["board", 10.0, 10.0], ["radio", 20.0, 10.0], ["mirror", 30.0, 9.0],
+	["moon", 39.0, 9.0], ["tear", 48.0, 9.0], ["skull", 57.0, 8.0], ["static", 65.0, 10.0],
+	["tower", 75.0, 11.0], ["title", 86.0, 6.0],
 ]
-## time (s), length, who, line
+## The panels of each page: art, where on the page (px), the crop of the art
+## at the page's start and end (0..1 of the picture: x, y, w, h), when it
+## slides in (s into the page) and from where.
+const PAGES := {
+	"cafe": [
+		["cafe", Rect2(8, 8, 624, 344), Rect2(0.0, 0.08, 0.82, 0.8), Rect2(0.16, 0.14, 0.82, 0.8), 0.0, Vector2(0, 0)],
+		["cafe", Rect2(452, 18, 170, 112), Rect2(0.69, 0.52, 0.16, 0.19), Rect2(0.71, 0.55, 0.12, 0.14), 3.6, Vector2(1, 0)],
+	],
+	"board": [
+		["top", Rect2(8, 8, 624, 150), Rect2(0.0, 0.28, 1.0, 0.43), Rect2(0.0, 0.4, 1.0, 0.43), 0.0, Vector2(0, -1)],
+		["cab", Rect2(8, 164, 624, 188), Rect2(0.04, 0.22, 0.92, 0.49), Rect2(0.02, 0.3, 0.92, 0.49), 0.7, Vector2(0, 1)],
+	],
+	"radio": [
+		["hand", Rect2(8, 8, 624, 344), Rect2(0.0, 0.0, 1.0, 0.98), Rect2(0.1, 0.12, 0.74, 0.72), 0.0, Vector2(-1, 0)],
+		["cab", Rect2(446, 190, 178, 150), Rect2(0.6, 0.24, 0.2, 0.3), Rect2(0.62, 0.26, 0.17, 0.25), 4.2, Vector2(1, 0)],
+	],
+	"mirror": [
+		["mirror", Rect2(8, 8, 624, 200), Rect2(0.0, 0.14, 1.0, 0.57), Rect2(0.03, 0.18, 0.94, 0.54), 0.0, Vector2(0, -1)],
+		["mirror", Rect2(8, 214, 150, 138), Rect2(0.135, 0.33, 0.15, 0.245), Rect2(0.145, 0.35, 0.13, 0.213), 1.2, Vector2(0, 1)],
+		["mirror", Rect2(164, 214, 150, 138), Rect2(0.315, 0.33, 0.15, 0.245), Rect2(0.325, 0.35, 0.13, 0.213), 1.6, Vector2(0, 1)],
+		["mirror", Rect2(320, 214, 150, 138), Rect2(0.485, 0.33, 0.15, 0.245), Rect2(0.495, 0.35, 0.13, 0.213), 2.0, Vector2(0, 1)],
+		["mirror", Rect2(476, 214, 156, 138), Rect2(0.665, 0.33, 0.15, 0.245), Rect2(0.675, 0.35, 0.13, 0.213), 2.4, Vector2(0, 1)],
+	],
+	"moon": [
+		["moon", Rect2(8, 8, 624, 344), Rect2(0.0, 0.16, 0.7, 0.69), Rect2(0.3, 0.2, 0.7, 0.69), 0.0, Vector2(1, 0)],
+	],
+	"tear": [
+		["tear", Rect2(8, 8, 624, 344), Rect2(0.05, 0.05, 0.9, 0.88), Rect2(0.0, 0.0, 1.0, 0.98), 0.0, Vector2(0, 0)],
+	],
+	"skull": [
+		["skull", Rect2(8, 8, 624, 344), Rect2(0.12, 0.08, 0.84, 0.82), Rect2(0.0, 0.0, 1.0, 0.98), 0.0, Vector2(1, 0)],
+		["skull", Rect2(18, 206, 178, 140), Rect2(0.13, 0.05, 0.2, 0.28), Rect2(0.15, 0.08, 0.16, 0.22), 2.6, Vector2(-1, 0)],
+	],
+	"static": [
+		["static", Rect2(8, 8, 624, 240), Rect2(0.0, 0.18, 0.96, 0.66), Rect2(0.04, 0.24, 0.96, 0.66), 0.0, Vector2(0, -1)],
+		["static", Rect2(8, 254, 308, 98), Rect2(0.46, 0.35, 0.3, 0.17), Rect2(0.5, 0.37, 0.22, 0.125), 1.8, Vector2(-1, 0)],
+		["static", Rect2(324, 254, 308, 98), Rect2(0.2, 0.76, 0.3, 0.17), Rect2(0.25, 0.78, 0.22, 0.125), 2.4, Vector2(1, 0)],
+	],
+	"tower": [
+		["tower", Rect2(8, 8, 624, 344), Rect2(0.15, 0.0, 0.7, 0.69), Rect2(0.08, 0.31, 0.7, 0.69), 0.0, Vector2(0, -1)],
+	],
+	"title": [],
+}
+## time (s), length, who, line, where it points (page px; a zero vector: no tail)
 const LINES := [
-	[1.5, 4.5, "Geordie", "In. Now. I want to be on the ring road before the trams start."],
-	[9.5, 3.4, "Geoff", "Home, Geordie. Or the next floor. Dealer's choice."],
-	[13.2, 3.2, "Geordie", "Both are the same place tonight."],
-	[30.0, 2.6, "Nikki", "Geordie... the road."],
-	[33.0, 2.6, "Geordie", "I know. Hold on."],
-	[43.5, 2.8, "Joep", "Sexy Joep is officially filing a complaint."],
-	[46.5, 2.4, "Germ", "Keep the wheel straight."],
-	[50.0, 3.4, "Radio", "Stay tuned... signal lock required."],
-	[55.0, 2.4, "Geoff", "Wrong door again... but bigger."],
-	[57.4, 2.6, "Geordie", "I'll stay with the van. Don't get lost. Especially you."],
+	[1.8, 4.6, "Geordie", "In. Now. I want to be on the ring road before the trams start.", Vector2(540, 96)],
+	[11.4, 3.4, "Geoff", "Home, Geordie. Or the next floor. Dealer's choice.", Vector2(470, 232)],
+	[15.2, 3.4, "Geordie", "Both are the same place tonight.", Vector2(150, 222)],
+	[33.2, 2.6, "Nikki", "Geordie... the road.", Vector2(84, 262)],
+	[36.0, 2.6, "Geordie", "I know. Hold on.", Vector2.ZERO],
+	[50.6, 2.8, "Joep", "Sexy Joep is officially filing a complaint.", Vector2(150, 320)],
+	[53.8, 2.4, "Germ", "Keep the wheel straight.", Vector2(150, 320)],
+	[66.0, 3.4, "Radio", "Stay tuned... signal lock required.", Vector2.ZERO],
+	[78.0, 2.6, "Geoff", "Wrong door again... but bigger.", Vector2(330, 300)],
+	[81.2, 3.2, "Geordie", "I'll stay with the van. Don't get lost. Especially you.", Vector2(168, 312)],
 ]
-const BACK_ROW := [&"nikki", &"jay", &"joep", &"germ"]
-const VAN := preload("res://public/assets/vehicles/band_van.png")
-const VAN_FRAME := Vector2(112, 56)
-const VAN_GROUND := 50.0
-const CRT := preload("res://shaders/crt_signal.gdshader")
+## time, length, text, top-left (page px): the narration boxes
+const CAPTIONS := [
+	[0.6, 7.0, "AMSTERDAM. 02:14.\nTHE LAST TRAM IS LONG GONE.", Vector2(18, 18)],
+	[20.8, 6.5, "SOMEWHERE BETWEEN\nTWO STATIONS...", Vector2(18, 18)],
+	[39.6, 6.5, "THE CANAL RAN OUT.\nTHE ROAD DIDN'T.", Vector2(18, 18)],
+	[57.6, 5.6, "GEORDIE DIDN'T BLINK.", Vector2(400, 18)],
+	[75.6, 5.0, "THE TRANSMITTER.\nIT HAD BEEN CALLING ALL NIGHT.", Vector2(18, 18)],
+]
 
 var go_on := true                           # false: only emit finished (tests)
 var t := 0.0
 var done := false
-var _frames := {}                           # id -> SpriteFrames
-var _crt: ShaderMaterial
-var _balloon: Label
-var _who: Label
-var _balloon_panel: Panel
-var _line := -1
+var _tex := {}                              # art name -> Texture2D
+var _grade: ShaderMaterial
+var _ink: Node2D                            # captions and balloons, over the grade
+var _dots: Texture2D                        # the paper's halftone
 var _sounds := {}                           # cue -> played
+var _line := -1
+
+
+class Ink:
+	extends Node2D
+	var film: StaticTransition
+
+	func _draw() -> void:
+		film._draw_ink(self)
 
 
 ## Seconds the film runs.
@@ -83,12 +147,19 @@ func beat_k() -> float:
 	return clampf((t - b[1]) / b[2], 0.0, 1.0)
 
 
+## 0 (the city's colours) .. 1 (the Static's).
+func shift() -> float:
+	return smoothstep(SHIFT_FROM, SHIFT_TO, t)
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for id in [&"geoff", &"nikki", &"jay", &"joep", &"germ"]:
-		var prof = load("res://resources/profiles/%s.tres" % id)
-		_frames[id] = prof.sprite_frames if prof else null
-	_frames[&"geordie"] = load("res://assets/sprites/characters/npc_geordie/npc_geordie_frames.tres")
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR    # HD panels, not pixel art
+	for b: Array in BEATS:
+		for p: Array in PAGES[b[0]]:
+			if not _tex.has(p[0]):
+				_tex[p[0]] = load(ART % p[0])
+	_dots = _halftone()
 	_build_overlay()
 	Audio.music(&"radio_detuned", 0.5)
 	var pad = get_tree().root.get_node_or_null("TouchPad")
@@ -109,43 +180,27 @@ func _build_overlay() -> void:
 	var grade := ColorRect.new()
 	grade.size = Vector2(W, H)
 	grade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_crt = ShaderMaterial.new()
-	_crt.shader = CRT
-	grade.material = _crt
+	_grade = ShaderMaterial.new()
+	_grade.shader = GRADE
+	grade.material = _grade
 	layer.add_child(grade)
-	for y in [0.0, H - BAR_H]:
-		var bar := ColorRect.new()
-		bar.color = StaticPalette.VOID
-		bar.position = Vector2(0, y)
-		bar.size = Vector2(W, BAR_H)
-		layer.add_child(bar)
-	_balloon_panel = Panel.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(StaticPalette.NIGHT, 0.9)
-	sb.border_color = StaticPalette.SCAN
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(3)
-	_balloon_panel.add_theme_stylebox_override("panel", sb)
-	_balloon_panel.visible = false
-	layer.add_child(_balloon_panel)
-	_who = _label(9, StaticPalette.WARM)
-	_balloon_panel.add_child(_who)
-	_balloon = _label(11, StaticPalette.HOT)
-	_balloon.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_balloon_panel.add_child(_balloon)
-	var skip := _label(9, StaticPalette.SCAN)
-	skip.text = "E  skip"
-	skip.position = Vector2(W - 60, H - BAR_H + 9)
-	layer.add_child(skip)
+	var top := CanvasLayer.new()
+	top.layer = 56
+	add_child(top)
+	_ink = Ink.new()
+	_ink.film = self
+	_ink.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	top.add_child(_ink)
 
 
-func _label(size: int, c: Color) -> Label:
-	var l := Label.new()
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", c)
-	l.add_theme_color_override("font_outline_color", StaticPalette.VOID)
-	l.add_theme_constant_override("outline_size", 3)
-	return l
+## An 8 x 8 tile with one soft dot: the paper's print texture.
+func _halftone() -> Texture2D:
+	var img := Image.create(8, 8, false, Image.FORMAT_RGBA8)
+	for y in 8:
+		for x in 8:
+			var d := Vector2(x - 3.5, y - 3.5).length()
+			img.set_pixel(x, y, Color(INK, clampf(1.6 - d, 0.0, 1.0) * 0.08))
+	return ImageTexture.create_from_image(img)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -181,9 +236,10 @@ func _process(delta: float) -> void:
 		_finish()
 		return
 	_cues()
-	_grade()
-	_lines()
+	_grade_now()
+	_talk()
 	queue_redraw()
+	_ink.queue_redraw()
 
 
 func _cue(name: StringName, at: float) -> void:
@@ -193,338 +249,280 @@ func _cue(name: StringName, at: float) -> void:
 
 
 func _cues() -> void:
-	_cue(&"door_slam", 7.4)
-	_cue(&"engine_start", 15.8)
-	_cue(&"radio_crackle", 20.0)
+	_cue(&"door_slam", 9.4)
+	_cue(&"engine_start", 17.6)
+	_cue(&"radio_crackle", 21.0)
 	_cue(&"radio_glitch", 24.6)
 	_cue(&"carrier_tone", 25.0)
-	_cue(&"static_wind", 37.0)
-	_cue(&"engine_stop", 53.0)
-	_cue(&"title_hit", 60.0)
-	if t >= 37.0 and not _sounds.has("music"):
+	_cue(&"radio_glitch", 48.2)
+	_cue(&"static_wind", 48.6)
+	_cue(&"engine_stop", 79.0)
+	_cue(&"title_hit", 86.0)
+	if t >= 48.0 and not _sounds.has("music"):
 		_sounds["music"] = true
 		Audio.music(&"static_ambient", 2.0)
 
 
-## Warm sodium to cold cyan / magenta; glitch spikes at the radio and the crossing.
-func _grade() -> void:
-	var cold := clampf((t - 27.0) / 10.0, 0.0, 1.0)
-	var tint := StaticPalette.WARM.lerp(StaticPalette.CYAN, cold)
-	_crt.set_shader_parameter("tint", tint)
-	_crt.set_shader_parameter("tint_strength", lerpf(0.10, 0.12, cold))
-	_crt.set_shader_parameter("scan_strength", lerpf(0.06, 0.22, cold))
-	_crt.set_shader_parameter("aberration_px", lerpf(0.4, 1.6, cold))
+func _grade_now() -> void:
+	_grade.set_shader_parameter("shift", shift())
+	_grade.set_shader_parameter("warmth", 0.08 * (1.0 - shift()))
 	var g := 0.0
-	if absf(t - 24.6) < 0.05:
+	if absf(t - 24.6) < 0.08:
 		g = 1.0                             # the radio's one-frame glitch
-	elif t > 33.0 and t < 39.0:
-		g = 0.35 * (1.0 - absf(t - 36.0) / 3.0) + (0.4 if fmod(t, 1.3) < 0.06 else 0.0)
-	elif t > 59.6 and t < 60.4:
+	elif t > 47.4 and t < 50.0:
+		g = 0.7 * (1.0 - absf(t - 48.3) / 1.7)   # the tear
+	elif t > 85.6 and t < 86.5:
 		g = 0.8
 	elif beat_name() == "title":
-		g = 0.25 if fmod(t, 1.7) < 0.08 else 0.0
-	_crt.set_shader_parameter("glitch", g)
+		g = 0.3 if fmod(t, 1.7) < 0.08 else 0.0
+	elif t > SHIFT_TO:
+		g = 0.25 if fmod(t, 3.1) < 0.05 else 0.0
+	_grade.set_shader_parameter("glitch", maxf(g, 0.0))
 
 
-func _lines() -> void:
+func _talk() -> void:
 	var now := -1
 	for i in LINES.size():
 		var l: Array = LINES[i]
 		if t >= l[0] and t < l[0] + l[1]:
 			now = i
-	if now == _line:
-		return
-	_line = now
-	if now < 0:
-		_balloon_panel.visible = false
-		return
-	var l: Array = LINES[now]
-	_who.text = String(l[2]).to_upper() if l[2] != "Radio" else "[ RADIO ]"
-	_who.add_theme_color_override("font_color", StaticPalette.CYAN if l[2] == "Radio" else StaticPalette.WARM)
-	_balloon.text = l[3]
-	_balloon.custom_minimum_size = Vector2(300, 0)
-	_balloon.size = Vector2(300, 0)
-	_who.position = Vector2(8, 4)
-	_balloon.position = Vector2(8, 16)
-	var two := String(l[3]).length() > 50   # a long line wraps
-	_balloon_panel.size = Vector2(316, 56 if two else 42)
-	_balloon_panel.position = Vector2(W / 2.0 - 158, H - BAR_H - _balloon_panel.size.y - 6)
-	_balloon_panel.visible = true
-	Audio.sfx(&"radio_blip" if l[2] == "Radio" else &"talk", 0.0)
+	if now != _line:
+		_line = now
+		if now >= 0:
+			Audio.sfx(&"radio_blip" if LINES[now][2] == "Radio" else &"talk", 0.0)
 
 
-# --- Drawing -------------------------------------------------------------------------------
+# --- The pages ---------------------------------------------------------------------------------
 
 func _draw() -> void:
-	match beat_name():
-		"cafe": _shot_cafe()
-		"board": _shot_cab(false)
-		"drive": _shot_drive()
-		"smear": _shot_smear()
-		"static": _shot_static()
-		"tower": _shot_tower()
-		"title": _shot_title()
-
-
-## A member (or Geordie) at `feet`, `s` x the world's sprite size.
-func _cat(id: StringName, feet: Vector2, s := 1.0, anim := &"idle_breathing", flip := false, tint := Color.WHITE, phase := 0) -> void:
-	var f: SpriteFrames = _frames.get(id)
-	if f == null or not f.has_animation(anim):
-		draw_rect(Rect2(feet - Vector2(6, 26) * s, Vector2(12, 26) * s), StaticPalette.SCAN_DARK)
+	var b := beat()
+	var name: String = b[0]
+	var k := t - float(b[1])
+	draw_rect(Rect2(0, 0, W, H), PAPER)
+	draw_texture_rect(_dots, Rect2(0, 0, W, H), true)
+	if name == "title":
+		_title(k)
 		return
-	var n := f.get_frame_count(anim)
-	var fps := f.get_animation_speed(anim)
-	var tex := f.get_frame_texture(anim, (int(t * fps) + phase) % n)
-	var size := Vector2(96, 96) * 0.5 * s
-	var r := Rect2(feet - Vector2(size.x / 2.0, size.y), size)
-	if flip:
-		draw_set_transform(Vector2(feet.x * 2.0, 0), 0.0, Vector2(-1, 1))
-		r.position.x = feet.x - size.x / 2.0
-	draw_texture_rect(tex, r, false, tint)
-	draw_set_transform(Vector2.ZERO)
+	if name == "tear":
+		_tear(k)
+	else:
+		for p: Array in PAGES[name]:
+			_panel(p, k, b[2])
+	_fx(name, k)
+	if k < 0.18:                            # a page turns: a flash of paper
+		draw_rect(Rect2(0, 0, W, H), Color(PAPER, 1.0 - k / 0.18))
 
 
-func _van(at: Vector2, s: float, frame: int, tint := Color.WHITE, flip := false) -> void:
-	var src := Rect2(Vector2(frame % 4 * VAN_FRAME.x, 0), VAN_FRAME)
-	draw_set_transform(at, 0.0, Vector2(-s if flip else s, s))
-	draw_texture_rect_region(VAN, Rect2(Vector2(-VAN_FRAME.x / 2.0, -VAN_GROUND), VAN_FRAME), src, tint)
-	draw_set_transform(Vector2.ZERO)
-
-
-func _headlight(at: Vector2, dir: float, length: float, a: float) -> void:
-	draw_colored_polygon(PackedVector2Array([at, at + Vector2(dir * length, -length * 0.18), at + Vector2(dir * length, length * 0.22)]),
-		Color(StaticPalette.WARM, a))
-
-
-func _sky(top: Color, bottom: Color) -> void:
-	for i in 12:
-		var k := i / 12.0
-		draw_rect(Rect2(0, BAR_H + k * (H - 2 * BAR_H), W, (H - 2 * BAR_H) / 12.0 + 1), top.lerp(bottom, k))
-
-
-## Café De Kat, night: Geordie holds the door, the band climbs in.
-func _shot_cafe() -> void:
-	_sky(Color("1a1d33"), Color("3a2a3a"))
-	var ground := 268.0
-	draw_rect(Rect2(40, 110, 230, ground - 110), Color("3b2a2e"))                 # the café
-	draw_rect(Rect2(40, 110, 230, 4), Color("5a4040"))
-	for i in 3:
-		draw_rect(Rect2(64 + i * 66, 180, 40, 50), Color(StaticPalette.WARM, 0.55))   # warm windows
-	draw_rect(Rect2(140, 200, 30, ground - 200), Color("241a1c"))                   # the door
-	var on := fmod(t, 2.3) > 0.12 and not (t > 4.0 and t < 4.12)
-	draw_string(ThemeDB.fallback_font, Vector2(78, 150), "CAFÉ DE KAT", HORIZONTAL_ALIGNMENT_LEFT, -1, 20,
-		Color("ff5c8a") if on else Color("5a2a3a"))
-	for i in 9:
-		draw_rect(Rect2(270 + i * 44, 168 - (i % 3) * 18, 30, ground - 168 + (i % 3) * 18), Color("221f30"))
-	draw_rect(Rect2(0, ground, W, H - ground), Color("2a2838"))                     # wet cobbles
-	for i in 30:
-		draw_rect(Rect2(fposmod(i * 47.0, W), ground + 6 + (i % 4) * 12, 18, 1), Color(StaticPalette.WARM, 0.12))
-	draw_rect(Rect2(560, 150, 3, ground - 150), Color("4a4a5a"))                    # a street lamp
-	draw_circle(Vector2(561, 150), 10.0, Color(StaticPalette.WARM, 0.25))
-	_van(Vector2(430, ground), 1.6, 0)
-	_cat(&"geordie", Vector2(500, ground), 1.5, &"idle_breathing", true)
-	var order := [&"geoff", &"nikki", &"jay", &"joep", &"germ"]
-	for i in order.size():
-		var start := 0.8 + i * 1.1
-		var x := lerpf(155.0, 395.0, clampf((t - start) / 2.6, 0.0, 1.0))
-		if t < start or x >= 395.0:
-			continue
-		_cat(order[i], Vector2(x, ground), 1.5, &"walk", false, Color.WHITE, i)
-	if t > 5.5:                             # the Germ's last, shoving a flight case
-		var cx := lerpf(190.0, 380.0, clampf((t - 5.5) / 2.0, 0.0, 1.0))
-		if cx < 380.0:
-			draw_rect(Rect2(cx, ground - 22, 30, 22), Color("3a3a44"))
-			draw_rect(Rect2(cx, ground - 22, 30, 3), Color("6a6a74"))
-
-
-## The cab from the dashboard: Geordie at the wheel, Geoff on the radio; the
-## four in the back. `cold`: lit by the Static.
-func _shot_cab(cold: bool) -> void:
-	var outside := StaticPalette.INDIGO if cold else Color("2a2438")
-	_sky(outside, outside.darkened(0.3))
-	# the windscreen view: lights sliding past
-	for i in 8:
-		var x := fposmod(i * 97.0 - t * (160.0 if not cold else 60.0), W + 100) - 50
-		var c := StaticPalette.CYAN if cold else StaticPalette.WARM
-		draw_circle(Vector2(x, 70 + (i % 3) * 8), 3.0, Color(c, 0.6))
-	var light := Color(0.75, 0.95, 1.0) if cold else Color(1.0, 0.88, 0.72)
-	var dim := light.darkened(0.35)
-	draw_rect(Rect2(0, 110, W, 200), Color(StaticPalette.NIGHT, 0.85))             # the cab's shadow
-	var back_x := [250.0, 300.0, 350.0, 400.0]
-	for i in BACK_ROW.size():
-		_cat(BACK_ROW[i], Vector2(back_x[i] + sin(t * 1.3 + i) * 3.0, 286), 1.7, &"idle_breathing", i % 2 == 1, dim, i * 2)
-	_cat(&"geordie", Vector2(170, 292), 3.0, &"idle_breathing", false, light)
-	_cat(&"geoff", Vector2(470, 292), 3.0, &"idle_breathing", true, light, 3)
-	draw_rect(Rect2(0, 268, W, 62), Color("1c1b26"))                                # the dashboard
-	draw_rect(Rect2(0, 268, W, 2), Color("3a3848"))
-	draw_arc(Vector2(170, 300), 44.0, PI * 1.1, PI * 1.9, 24, Color("2c2a36"), 7.0)   # the wheel
-	var radio := Rect2(286, 280, 70, 22)
-	draw_rect(radio, Color("121019"))
-	var disp := StaticPalette.CYAN if cold else Color("f2a03a")
-	draw_rect(Rect2(radio.position + Vector2(4, 4), Vector2(44, 14)), Color(disp, 0.35))
-	draw_string(ThemeDB.fallback_font, radio.position + Vector2(6, 15), "??.?" if cold else "98.7", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, disp)
-	if cold:
-		draw_rect(Rect2(0, BAR_H, W, H - 2 * BAR_H), Color(StaticPalette.CYAN, 0.05))
-
-
-## Along the canal: the van rolls, Geoff reaches for the dial (the close-up).
-func _shot_drive() -> void:
-	if t >= 22.0:
-		_shot_radio()
+## One panel: slides in, its crop easing from start to end over the page.
+func _panel(p: Array, k: float, length: float) -> void:
+	var appear: float = p[4]
+	if k < appear:
 		return
-	_sky(Color("1b1a30"), Color("2e2440"))
-	var road := 236.0
-	var scroll := t * 140.0
-	for i in 12:                            # canal houses
-		var x := fposmod(i * 70.0 - scroll * 0.4, W + 140) - 70
-		var h := 90.0 + (i * 37 % 50)
-		draw_rect(Rect2(x, road - h, 60, h), Color("2a2134"))
-		for j in 3:
-			draw_rect(Rect2(x + 8 + j * 16, road - h + 14, 8, 10), Color(StaticPalette.WARM, 0.35 if (i + j) % 3 else 0.0))
-	for i in 6:                             # lamps
-		var x := fposmod(i * 130.0 - scroll, W + 130) - 30
-		draw_rect(Rect2(x, road - 70, 3, 70), Color("4a4a5a"))
-		draw_circle(Vector2(x + 1, road - 70), 9.0, Color(StaticPalette.WARM, 0.25))
-	draw_rect(Rect2(0, road, W, 24), Color("2a2838"))
-	draw_rect(Rect2(0, road + 24, W, H - road - 24), Color("152033"))              # the canal
-	for i in 20:
-		var x := fposmod(i * 41.0 - scroll * 0.6, W)
-		draw_rect(Rect2(x, road + 34 + (i % 5) * 10, 16, 1), Color(StaticPalette.WARM, 0.18))
-	var bob := sin(t * 9.0) * 1.0
-	_van(Vector2(320, road + 14 + bob), 1.8, int(t * 8.0))
-	_headlight(Vector2(320 + 41 * 1.8, road - 8 + bob), 1.0, 160.0, 0.12)
+	var tex: Texture2D = _tex[p[0]]
+	var dest: Rect2 = p[1]
+	var e := clampf((k - appear) / SLIDE, 0.0, 1.0)
+	e = 1.0 - pow(1.0 - e, 3.0)
+	var dir: Vector2 = p[5]
+	dest.position += dir * (1.0 - e) * 60.0
+	var a := e if dir != Vector2.ZERO else 1.0
+	var src := _crop(p, k, length)
+	draw_rect(dest.grow(3), Color(INK, a))
+	draw_texture_rect_region(tex, dest, _px(tex, src), Color(1, 1, 1, a))
+	draw_rect(dest.grow(1), Color(INK, a * 0.6), false, 1.0)
 
 
-## The radio close-up: Geoff's hand on the dial, the needle drifts, one frame of glitch.
-func _shot_radio() -> void:
-	_sky(Color("17141f"), Color("0f0d16"))
-	var panel := Rect2(120, 90, 400, 170)
-	draw_rect(panel, Color("2a2532"))
-	draw_rect(panel, Color("4a4256"), false, 3.0)
-	var disp := Rect2(150, 120, 240, 60)
-	var glitch := absf(t - 24.6) < 0.05
-	draw_rect(disp, Color("1a120a") if not glitch else StaticPalette.CYAN_DEEP)
-	for i in 25:                            # the dial scale
-		draw_rect(Rect2(disp.position.x + 8 + i * 9, disp.position.y + 40, 1, 8 if i % 5 == 0 else 4), Color("f2a03a", 0.8))
-	var needle := disp.position.x + 20 + clampf((t - 22.0) / 5.0, 0.0, 1.0) * 190.0
-	draw_rect(Rect2(needle, disp.position.y + 6, 2, 46), Color("ff5c3a") if not glitch else StaticPalette.MAGENTA)
-	var freq := lerpf(98.7, 87.5, clampf((t - 22.0) / 5.0, 0.0, 1.0))
-	draw_string(ThemeDB.fallback_font, disp.position + Vector2(10, 26), ("%.1f" % freq) if not glitch else "SYNC", HORIZONTAL_ALIGNMENT_LEFT, -1, 18,
-		Color("f2a03a") if not glitch else StaticPalette.CYAN)
-	var knob := Vector2(450, 150)
-	var turn := (t - 22.0) * 0.9
-	draw_circle(knob, 30.0, Color("3a3442"))
-	draw_line(knob, knob + Vector2.from_angle(turn - PI / 2.0) * 26.0, Color("8a8296"), 3.0)
-	# Geoff's sleeve and hand on the knob
-	draw_rect(Rect2(470, 150, 170, 60), Color("5a3a5e"))
-	draw_circle(knob + Vector2(18, 4), 18.0, Color("d9a07a"))
-	if t > 25.0:                            # the carrier tone: rings over the speaker grille
-		for i in 3:
-			var r := fposmod((t - 25.0) * 40.0 + i * 20.0, 60.0)
-			draw_arc(Vector2(300, 220), r, PI, TAU, 20, Color(StaticPalette.CYAN, 0.5 * (1.0 - r / 60.0)), 1.5)
+func _crop(p: Array, k: float, length: float) -> Rect2:
+	var s := smoothstep(0.0, 1.0, clampf(k / length, 0.0, 1.0))
+	var a: Rect2 = p[2]
+	var b: Rect2 = p[3]
+	return Rect2(a.position.lerp(b.position, s), a.size.lerp(b.size, s))
 
 
-## Through the windscreen: the city smears; the grade turns cold.
-func _shot_smear() -> void:
-	var k := beat_k()
-	if t >= 32.5:
-		_shot_cab(true)
+func _px(tex: Texture2D, r: Rect2) -> Rect2:
+	var s := tex.get_size()
+	return Rect2(r.position * s, r.size * s)
+
+
+## The red-moon page tears in two along a ragged line; the Static behind it.
+func _tear(k: float) -> void:
+	_panel(PAGES["tear"][0], k, 9.0)
+	var moon: Array = PAGES["moon"][0]
+	var pull := smoothstep(0.3, 2.6, k)
+	if pull >= 1.0:
 		return
-	_sky(Color("1b1a30").lerp(StaticPalette.NIGHT, k), Color("2e2440").lerp(StaticPalette.FOG, k))
-	var push := 1.0 + k * 0.4                # a slow push through the glass
-	for i in 26:                            # neon bleeding sideways
-		var y := 80.0 + (i * 53 % 200)
-		var x := fposmod(i * 83.0 - t * 300.0, W + 200) - 100
-		var c: Color = [Color("ff5c8a"), StaticPalette.WARM, StaticPalette.CYAN, StaticPalette.MAGENTA][i % 4]
-		draw_rect(Rect2(W / 2.0 + (x - W / 2.0) * push, y, 60.0 + k * 140.0, 2.0 + k * 2.0), Color(c, 0.25 + 0.3 * k))
-	draw_rect(Rect2(0, 250, W, 80), Color("152033").lerp(StaticPalette.VOID, k))   # the canal...
-	for i in 8:                             # ...reflecting a wrong sky
-		draw_circle(Vector2(fposmod(i * 90.0 + t * 20.0, W), 290 + (i % 3) * 10), 2.0, Color(StaticPalette.CYAN, 0.6 * k))
-	draw_rect(Rect2(0, 230, W, 100), Color(StaticPalette.NIGHT, 0.4))                # the bonnet
-	_cat(&"geordie", Vector2(150, 340), 3.2, &"idle_breathing", false, Color(0.25, 0.3, 0.4))   # his silhouette
+	var tex: Texture2D = _tex["moon"]
+	var dest: Rect2 = moon[1]
+	var src: Rect2 = moon[3]
+	var edge := PackedVector2Array()       # a ragged diagonal, top to bottom
+	var n := 18
+	for i in n + 1:
+		var y := dest.position.y + dest.size.y * i / n
+		var x := dest.position.x + dest.size.x * (0.62 - 0.22 * float(i) / n)
+		x += (fposmod(sin(i * 12.9898) * 43758.5453, 1.0) - 0.5) * 34.0
+		edge.append(Vector2(x, y))
+	var left := PackedVector2Array([dest.position])
+	left.append_array(edge)
+	left.append(Vector2(dest.position.x, dest.end.y))
+	var right := edge.duplicate()
+	right.reverse()
+	right.insert(0, dest.end)
+	right.insert(0, Vector2(dest.end.x, dest.position.y))
+	_piece(left, tex, dest, src, Vector2(-260, -40) * pull, -0.08 * pull)
+	_piece(right, tex, dest, src, Vector2(300, 50) * pull, 0.1 * pull)
 
 
-## The Static: the van on a scan-line road between floating towers.
-func _shot_static() -> void:
-	if t >= 43.0:
-		_shot_cab(true)
-		return
-	_sky(StaticPalette.VOID, StaticPalette.FOG)
-	for i in 7:                             # floating towers
-		var x := fposmod(i * 120.0 - t * 25.0, W + 120) - 60
-		var y := 120.0 + sin(t * 0.6 + i) * 8.0 + (i % 3) * 20.0
-		var h := 70.0 + (i % 4) * 20.0
-		draw_line(Vector2(x - 12, y + h), Vector2(x, y), StaticPalette.RUST_DARK, 2.0)
-		draw_line(Vector2(x + 12, y + h), Vector2(x, y), StaticPalette.RUST_DARK, 2.0)
-		draw_rect(Rect2(x - 16, y + h, 32, 6), Color(StaticPalette.INDIGO, 0.9))     # its island
-		draw_circle(Vector2(x, y - 2), 2.0, StaticPalette.RED if int(t * 2.0 + i) % 2 else StaticPalette.RUST)
-	for i in 4:
-		draw_rect(Rect2(0, 150 + i * 30.0, W, 10), Color(StaticPalette.FOG, 0.12))
-	var road := 250.0
-	draw_rect(Rect2(0, road, W, 6), Color(StaticPalette.CYAN_DEEP, 0.8))
-	var x0 := fposmod(-t * 120.0, 24.0)
-	while x0 < W:                           # scan lines on the road
-		draw_rect(Rect2(x0, road, 12, 2), StaticPalette.CYAN)
-		x0 += 24.0
-	for i in 6:
-		draw_rect(Rect2(0, road + 10 + i * 7, W, 1), Color(StaticPalette.CYAN, 0.18 - i * 0.025))
-	var jitter := Vector2(sin(t * 31.0) * (1.5 if fmod(t, 1.1) < 0.1 else 0.0), 0)
-	_van(Vector2(300, road) + jitter, 1.8, int(t * 6.0), Color(0.72, 0.76, 0.95))
-	_headlight(Vector2(300 + 41 * 1.8, road - 22), 1.0, 220.0, 0.14)
-	if fmod(t, 0.9) < 0.08:                 # the van glitches: a ghost a few px off
-		_van(Vector2(306, road - 2), 1.8, 0, Color(StaticPalette.MAGENTA, 0.35))
+func _piece(poly: PackedVector2Array, tex: Texture2D, dest: Rect2, src: Rect2, move: Vector2, turn: float) -> void:
+	var uvs := PackedVector2Array()
+	var pts := PackedVector2Array()
+	var c := dest.get_center()
+	for p in poly:
+		uvs.append(src.position + (p - dest.position) / dest.size * src.size)
+		pts.append(c + (p - c).rotated(turn) + move)
+	draw_polygon(pts, PackedColorArray([Color.WHITE]), uvs, tex)
+	var outline := pts.duplicate()
+	outline.append(pts[0])
+	draw_polyline(outline, PAPER, 3.0)      # the torn paper's white edge
 
 
-## The transmitter tower; the van stops; everyone steps out.
-func _shot_tower() -> void:
-	_sky(StaticPalette.VOID, StaticPalette.INDIGO)
-	var ground := 270.0
-	var base := Vector2(470, ground)        # the tower, from low down
-	var top := Vector2(470, 40)
-	for s in [-1.0, 1.0]:
-		draw_line(base + Vector2(s * 70, 0), top, StaticPalette.RUST, 3.0)
-	var k := 0.0
-	while k < 0.95:
-		var a := base.lerp(top, k) + Vector2(-70 * (1.0 - k), 0)
-		var b := base.lerp(top, k + 0.08) + Vector2(70 * (1.0 - k - 0.08), 0)
-		draw_line(a, b, StaticPalette.RUST_DARK, 1.5)
-		k += 0.08
-	var blink := int(t * 1.5) % 2 == 0
-	draw_circle(top, 4.0, StaticPalette.RED if blink else StaticPalette.RUST)
-	if blink:
-		draw_circle(top, 14.0, Color(StaticPalette.RED, 0.2))
-	# the semi-solid platform (it flickers at the edges)
-	draw_rect(Rect2(40, ground, 520, 8), StaticPalette.NIGHT)
-	draw_rect(Rect2(40, ground, 520, 2), StaticPalette.CYAN if fmod(t, 0.7) > 0.05 else StaticPalette.MAGENTA)
-	for i in 12:
-		draw_rect(Rect2(40 + i * 44, ground + 10 + (i % 3) * 6, 20, 2), Color(StaticPalette.CYAN, 0.2))
-	var stop := clampf((t - 49.0) / 4.0, 0.0, 1.0)
-	var vx := lerpf(-60.0, 200.0, 1.0 - pow(1.0 - stop, 2.0))
-	_van(Vector2(vx, ground), 1.8, int(vx / 6.0) if stop < 1.0 else 0, Color(0.72, 0.76, 0.95))
-	_headlight(Vector2(vx + 41 * 1.8, ground - 22), 1.0, 200.0, 0.16)
-	if t > 53.5:
-		var order := [&"geoff", &"nikki", &"jay", &"joep", &"germ"]
-		for i in order.size():
-			var out := clampf((t - 53.5 - i * 0.4) / 1.2, 0.0, 1.0)
-			if out <= 0.0:
-				continue
-			var x := lerpf(vx + 30, 290.0 + i * 34.0, out)
-			_cat(order[i], Vector2(x, ground), 1.5, &"walk" if out < 1.0 else &"idle_breathing", false, Color(0.8, 0.9, 1.0), i)
-		var gx := lerpf(vx + 20, vx + 70, clampf((t - 54.0) / 1.0, 0.0, 1.0))
-		_cat(&"geordie", Vector2(gx, ground), 1.5, &"idle_breathing", t > 57.4, Color(0.85, 0.9, 1.0))
+func _fx(name: String, k: float) -> void:
+	match name:
+		"cafe", "board":                    # rain
+			for i in 70:
+				var h := fposmod(sin(i * 78.233) * 43758.5453, 1.0)
+				var x := fposmod(h * W * 1.3 + t * 90.0 - i * 3.0, W * 1.2) - 40.0
+				var y := fposmod(h * 977.0 + t * 420.0 * (0.8 + h * 0.4), H + 40.0) - 20.0
+				draw_line(Vector2(x, y), Vector2(x - 3, y + 11), Color(0.85, 0.9, 1.0, 0.18), 1.0)
+		"radio":                            # static crawling out of the speaker
+			if k > 3.5:
+				var amount := clampf((k - 3.5) / 1.5, 0.0, 1.0)
+				for j in 5:
+					var pts := PackedVector2Array([Vector2(392, 74)])
+					var seed_t := floori(t * 14.0) + j * 31
+					for s in 6:
+						var r := fposmod(sin(float(seed_t * 7 + s) * 12.9898) * 43758.5453, 1.0)
+						pts.append(pts[-1] + Vector2(20.0 + r * 16.0, (r - 0.5) * 34.0).rotated(-0.9 + j * 0.45))
+					draw_polyline(pts, Color(0.5, 0.88, 0.81, 0.8 * amount), 1.5)
+		"moon":                             # speed lines
+			for i in 26:
+				var h := fposmod(sin(i * 3.17) * 917.13, 1.0)
+				var y := 40.0 + h * 290.0
+				var x := fposmod(-t * 700.0 * (0.6 + h) + i * 97.0, W + 200.0) - 100.0
+				draw_line(Vector2(x, y), Vector2(x + 60 + h * 80, y), Color(PAPER, 0.25), 1.0)
+		"skull", "static", "tower":         # drifting static
+			for i in 60:
+				var h := fposmod(sin(i * 5.71) * 2311.7, 1.0)
+				var p := Vector2(fposmod(h * 1931.0 + t * (8 + h * 20), W), fposmod(h * 733.0 - t * (5 + h * 9), H))
+				draw_rect(Rect2(p, Vector2(1.5, 1.5)), Color(0.55, 0.65, 0.65, 0.5 * h))
+	if name == "skull" and absf(k - 2.6) < 0.25:
+		draw_rect(Rect2(0, 0, W, H), Color(0.94, 0.23, 0.11, 0.35 * (1.0 - absf(k - 2.6) / 0.25)))
 
 
-func _shot_title() -> void:
-	draw_rect(Rect2(0, 0, W, H), StaticPalette.VOID)
-	var k := beat_k()
-	var a := clampf(k * 4.0, 0.0, 1.0)
+## The title card: the Static, dark, under the chapter's name.
+func _title(k: float) -> void:
+	var tex: Texture2D = _tex["static"]
+	draw_rect(Rect2(0, 0, W, H), INK)
+	var z := 1.0 + k * 0.02
+	var src := Rect2(0.5 - 0.5 / z, 0.5 - 0.5 / z, 1.0 / z, 0.98 / z)
+	draw_texture_rect_region(tex, Rect2(0, 0, W, H), _px(tex, src), Color(0.55, 0.6, 0.6, clampf(k / 0.8, 0.0, 1.0)))
+	draw_rect(Rect2(0, 0, W, H), Color(INK, 0.35))
+
+
+# --- Words (drawn over the grade, crisp) --------------------------------------------------------
+
+func _draw_ink(on: CanvasItem) -> void:
 	var font := ThemeDB.fallback_font
-	var title := "STATIC BETWEEN STATIONS"
-	var sub := "SYNC SIGNAL"
-	var tw := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
-	var sw := font.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-	var shake := 2.0 if fmod(t, 1.7) < 0.08 else 0.0
-	draw_string(font, Vector2((W - tw) / 2.0 - shake, 168), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(StaticPalette.MAGENTA, 0.5 * a))
-	draw_string(font, Vector2((W - tw) / 2.0 + shake, 168), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(StaticPalette.CYAN, a))
-	draw_rect(Rect2((W - tw) / 2.0, 180, tw * clampf(k * 2.0, 0.0, 1.0), 1), Color(StaticPalette.CYAN, 0.6 * a))
-	draw_string(font, Vector2((W - sw) / 2.0, 206), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(StaticPalette.HOT, clampf(k * 3.0 - 0.6, 0.0, 1.0)))
+	if beat_name() == "title":
+		var k := t - float(beat()[1])
+		var a := clampf((k - 0.3) / 0.6, 0.0, 1.0)
+		_centred(on, font, "CHAPTER D", 150, 14, Color(StaticPalette.WARM, a))
+		_centred(on, font, "INTO THE STATIC", 196, 40, Color(StaticPalette.HOT, a))
+		_centred(on, font, "SYNC SIGNAL", 226, 13, Color(StaticPalette.CYAN, clampf((k - 1.2) / 0.6, 0.0, 1.0)))
+		_centred(on, font, "E  skip", 344, 9, Color(StaticPalette.SCAN, 0.7))
+		return
+	for c: Array in CAPTIONS:
+		if t >= c[0] and t < c[0] + c[1]:
+			_caption(on, font, c[2], c[3], clampf((t - c[0]) / 0.3, 0.0, 1.0) * clampf((c[0] + c[1] - t) / 0.3, 0.0, 1.0))
+	if _line >= 0:
+		var l: Array = LINES[_line]
+		_balloon(on, font, l, clampf((t - l[0]) / 0.25, 0.0, 1.0) * clampf((l[0] + l[1] - t) / 0.2, 0.0, 1.0))
+	on.draw_string(font, Vector2(W - 52, H - 8), "E  skip", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(INK, 0.55))
+
+
+func _centred(on: CanvasItem, font: Font, s: String, y: float, size: int, c: Color) -> void:
+	var w := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	on.draw_string_outline(font, Vector2((W - w) / 2.0, y), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, Color(INK, c.a))
+	on.draw_string(font, Vector2((W - w) / 2.0, y), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, c)
+
+
+## A narration box: the city's yellow, the Static's paper later.
+func _caption(on: CanvasItem, font: Font, text: String, at: Vector2, a: float) -> void:
+	var size := 10
+	var lines := text.split("\n")
+	var w := 0.0
+	for s in lines:
+		w = maxf(w, font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
+	var box := Rect2(at, Vector2(w + 14, lines.size() * 13 + 8))
+	var fill := Color("f4d77a").lerp(StaticPalette.PAPER, shift())
+	on.draw_rect(Rect2(box.position + Vector2(3, 3), box.size), Color(INK, 0.5 * a))
+	on.draw_rect(box, Color(fill, a))
+	on.draw_rect(box, Color(INK, a), false, 1.5)
+	for i in lines.size():
+		on.draw_string(font, at + Vector2(7, 15 + i * 13), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(INK, a))
+
+
+## A speech balloon pointing at whoever talks; the radio's is a dark box.
+func _balloon(on: CanvasItem, font: Font, l: Array, a: float) -> void:
+	var size := 11
+	var who: String = l[2]
+	var text: String = l[3]
+	var at: Vector2 = l[4]
+	var shown := int(clampf((t - float(l[0])) / 0.9, 0.0, 1.0) * text.length())
+	var width := 230.0
+	var lines := _wrap(font, text, width, size)
+	var box := Rect2(0, 0, width + 16, lines.size() * 14 + 24)
+	if at == Vector2.ZERO:
+		box.position = Vector2((W - box.size.x) / 2.0, H - box.size.y - 16)
+	else:
+		box.position = at + Vector2(-box.size.x * 0.5, -box.size.y - 46)
+		if box.position.y < 8:
+			box.position.y = at.y + 40
+	box.position.x = clampf(box.position.x, 8, W - box.size.x - 8)
+	box.position.y = clampf(box.position.y, 8, H - box.size.y - 8)
+	var fill := Color("fbf8f2")
+	if who == "Radio":
+		fill = Color(StaticPalette.CYAN_DEEP)
+	if at != Vector2.ZERO:                  # the tail
+		var below := at.y > box.end.y
+		var base := Vector2(clampf(at.x, box.position.x + 20, box.end.x - 20), box.end.y - 2 if below else box.position.y + 2)
+		var tip := base.lerp(at, 0.75)
+		on.draw_colored_polygon(PackedVector2Array([base + Vector2(-8, 0), base + Vector2(8, 0), tip]), Color(fill, a))
+		on.draw_polyline(PackedVector2Array([base + Vector2(-8, 0), tip, base + Vector2(8, 0)]), Color(INK, a), 1.5)
+	on.draw_rect(Rect2(box.position + Vector2(3, 3), box.size), Color(INK, 0.35 * a))
+	on.draw_rect(box, Color(fill, a))
+	on.draw_rect(box, Color(INK, a), false, 1.5)
+	var name_c := StaticPalette.CYAN if who == "Radio" else Color("b04a2a")
+	on.draw_string(font, box.position + Vector2(8, 12), "[ RADIO ]" if who == "Radio" else who.to_upper(),
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(name_c, a))
+	var text_c := StaticPalette.HOT if who == "Radio" else INK
+	var left := shown
+	for i in lines.size():
+		var s: String = lines[i]
+		var part := s.left(left)
+		left -= s.length() + 1
+		if part.is_empty():
+			break
+		on.draw_string(font, box.position + Vector2(8, 26 + i * 14), part, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(text_c, a))
+
+
+func _wrap(font: Font, text: String, width: float, size: int) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var line := ""
+	for word in text.split(" "):
+		var next := word if line.is_empty() else line + " " + word
+		if font.get_string_size(next, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > width and not line.is_empty():
+			out.append(line)
+			line = word
+		else:
+			line = next
+	out.append(line)
+	return out

@@ -29,6 +29,7 @@ extends Interactable
 
 @export var requires_flags: Array[StringName] = []   ## level flags that must all be set (the roof door: fuse + breaker)
 @export var locked_text := "It won't open."
+@export var draw_frame := true              ## off: the art behind is the door (the Static tower's doorway)
 
 var _start_locked := false
 
@@ -119,6 +120,8 @@ func reset_state() -> void:
 
 
 func _draw() -> void:
+	if not draw_frame:
+		return
 	var w := 22.0
 	var h := 38.0
 	draw_rect(Rect2(-w / 2, -h, w, h), Color("2a1f1a"))

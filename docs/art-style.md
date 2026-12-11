@@ -30,9 +30,22 @@ Crisp pixel art at a native 1× grid, an Amsterdam canal front seen **from acros
 
 Rules: **no pure black** (the darkest colour is navy/glass); **light from the top-left** (the right edge of each facade is 1 shade darker); orange is an accent (about 1 in 4 houses, awnings, boats), not the majority.
 
-## 3b. The Static's palette (an exception, 2026-12-11)
+## 3b. The Static's palette and art (an exception, 2026-12-11)
 
-"Static Between Stations" (chapter D, [`level-sync-signal.md`](level-sync-signal.md)) is a world between radio stations and has its own locked palette, set by its design doc: `scripts/fx/static_palette.gd` (`StaticPalette`). Deep indigo voids (`#0a0b14` `#12142a` `#1d2045`), muted purple fog (`#3a2d5c` `#5b4a85`), electric cyan (`#00f0ff` `#0a7f8c` `#0b3a4a`), hot magenta (`#ff2e9f` `#7a1a52`), signal red `#ff3b3b`, "clear" green (`#39ff14` `#1f7a1a`), desaturated rust (`#7a4a3a` `#4a2e2a`), scan-line grey (`#8a93a6` `#4a5066`), the brightest `#e8fdff`, and the van's warm light `#f2bc58` (the only warm colour). It is drawn in code (no PNGs), so `tools/check_palette.py` doesn't cover it. The same rules hold: no pure black (the darkest is an indigo), light from the top-left. The Signal Rewire minigame and the Static film use it too, with a CRT pass (`shaders/crt_signal.gdshader`: scan lines, a little chromatic split, glitch pulses).
+"Static Between Stations" (chapter D, [`level-sync-signal.md`](level-sync-signal.md)) is a world between radio stations with its own palette, taken from the reference paintings "Static overworld map 1/2" (petrol-teal night, coral and pink rock, a sick-green moon, signal red) and kept in `scripts/fx/static_palette.gd` (`StaticPalette`):
+
+| Role | Colours |
+|---|---|
+| Night, darkest first (no pure black) | void `#141516` · night `#1b1d1d` · indigo `#1f3132` · fog `#2a4b49` · fog light `#466a6b` |
+| Teal / cyan (sea, ridges, the clear signal) | `#7fe0cf` · `#2a6471` · `#223338` |
+| Coral and pink rock | coral `#d35856` · pink `#cb4a63` · magenta `#df5f79` / `#7c3346` · plum `#96466d` · salmon `#e69a95` |
+| Moon and "clear" green | moon `#529867` · `#86c48a` · `#408155` |
+| Warm (the sunset rooms, the van) | dusk `#e5401f` · ember `#f4842e` · warm `#f4ac4c` · red `#ef3a1c` · blood `#4a0d0a` · rust `#87433a` / `#352121` |
+| Light | paper `#dbcfcb` · hot `#f2e9e2` · scan `#8ca6a5` |
+
+**The art is painted, not drawn in code.** Every picture of the Static was generated with SpriteCook (HD, from the reference paintings and the band line-up as style guides; the asset ids are in `assets/static/spritecook-assets.json`) and composed by `tools/static_art.py` (crop, seam-dither, resize) into `assets/static/map/` (the overworld's layers), `assets/static/level/` (Sync Signal's skies, props and ground tile) and `assets/static/film/` (the comic film's panels). The raw picks are in `assets/static/src/` (Godot ignores it). The code lays them out: `StaticScenery` (`scripts/fx/static_scenery.gd`, presets in `static_scenery_presets.gd`) draws parallax layers with bobbing rocks, a blinking eye, drifting parts and blinking aerial lights; the sea is `StaticWater`. These pictures aren't held to the 32 colours and `tools/check_palette.py` doesn't cover them; the rules that hold: no pure black, light from the top-left, the band stays the brightest, most saturated thing on screen.
+
+The film is HD comic art (linear filtering) with a grade pass (`shaders/comic_grade.gdshader`): the city's warm colours first, then from 42 s to 62 s it snaps the page to the Static's colours, with grain and a vignette. The Signal Rewire minigame keeps its CRT pass (`shaders/crt_signal.gdshader`).
 
 ## 4. Screen layout (world map, 640×360 view at 1×)
 - Sky: y 0–206 (the houses take the lower part)
