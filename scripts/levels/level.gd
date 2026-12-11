@@ -44,6 +44,7 @@ var _member_room := {}                      # BandMember -> Room
 var _member_checkpoint := {}                # solo_respawn: BandMember -> Vector2
 var _checkpoints := {}                      # Room -> {position, hp: {BandMember: int}, node}
 var _highlighted: Interactable
+var _rooms: Array[Room] = []                # room_at(): every Room, collected once
 
 @onready var band: Band = $Band
 @onready var hud: CanvasLayer = $HUD
@@ -130,12 +131,23 @@ func _process(delta: float) -> void:
 		showstopper_changed.emit(showstopper_charges, showstopper_fill)
 
 
-## The room a point is in (by bounds), or null.
+## The room a point is in (by bounds), or null. Called by every enemy for
+## every member each tick: the rooms are collected once (they don't change
+## while the level runs), not searched for in the whole tree each call.
 func room_at(pos: Vector2) -> Room:
-	for r in find_children("*", "Room", true, false):
-		if (r as Room).has_point(pos):
+	for r in rooms():
+		if r.has_point(pos):
 			return r
 	return null
+
+
+## Every Room of the level (cached).
+func rooms() -> Array[Room]:
+	if _rooms.is_empty() or not is_instance_valid(_rooms[0]):
+		_rooms.clear()
+		for r in find_children("*", "Room", true, false):
+			_rooms.append(r as Room)
+	return _rooms
 
 
 func _physics_process(_delta: float) -> void:
