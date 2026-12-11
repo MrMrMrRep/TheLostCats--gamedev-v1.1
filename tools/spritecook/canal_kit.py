@@ -123,20 +123,23 @@ for _i, _n in enumerate(n for names in list(FACADE_SHEETS.values())[13:] for n i
 LANDMARKS = {"waag_a": "lm_waag", "church_n1": "lm_church", "church_oude": "lm_oude_kerk",
              "th_c": "lm_theatre", "th_b": "lm_grand_hotel", "bs_c": "lm_band_storage", "tw_a": "lm_tower",
              "term_a": "lm_terminal", "intl_a": "lm_international"}
-# Gaps in the row (2026-12-11): a steeg seen straight on, flat like the
-# fronts (no vanishing point, so the canal mirrors it the right way up): the
-# set-back house at its end, in shade, sky above it. A KitLandmark like the
-# landmarks; source -> (name, the columns kept: the raw render's own flanking
-# walls are cut off, the row's houses stand there).
-GAPS = {"steeg_a": ("gap_steeg", (29, 133)), "steeg_b": ("gap_hofje", (40, 121)),
-        "steeg_c": ("gap_warehouse", (28, 133)), "steeg_d": ("gap_bell", (34, 134))}
-# A flanking wall kept for its lantern: only its lower part (piece columns
-# outside [x0, x1) are cleared above row y), like steeg_a's shaded left side.
-GAP_SIDES = {"gap_bell": (10, 82, 150)}
+# Gaps in the row (2026-12-11, redone the same day): a steeg seen straight
+# on, flat like the fronts (no vanishing point, so the canal mirrors it the
+# right way up), kept as drawn: the set-back house at its end, the shaded
+# side walls of the two houses beside it, the alley floor. Only the strips of
+# the neighbours' own fronts at the render's outer edges are cut off (the
+# row's houses stand there), and no colours are merged.
+# source -> (name, the columns kept, (where the left side wall ends, where
+# the right one starts) in piece px). KitLandmark cuts each side wall's top
+# to the height of the house beside it in the row (CanalKit.GAP_SIDES).
+GAPS = {"steeg_alley": ("gap_alley", (44, 194), (10, 142)),
+        "steeg_bell": ("gap_bell", (26, 133), (18, 91)),
+        "steeg_hofje": ("gap_hofje", (26, 133), (23, 85)),
+        "steeg_warehouse": ("gap_warehouse", (26, 133), (12, 95))}
 # Their lit glass at night: the set-back house's windows (found; none in the
-# bottom rows, where the bins are) plus the wall lantern's glass (piece px).
-GAP_LAMPS = {"gap_steeg": [(10, 118, 9, 9)], "gap_hofje": [(72, 114, 7, 11)],
-             "gap_warehouse": [(11, 118, 8, 9)], "gap_bell": [(79, 116, 7, 9)]}
+# bottom rows, none narrower than 10 px) plus the wall lantern's glass (piece px).
+GAP_LAMPS = {"gap_alley": [(121, 305, 8, 9)], "gap_bell": [(86, 165, 7, 8)],
+             "gap_hofje": [(86, 165, 7, 9)], "gap_warehouse": [(12, 164, 7, 8)]}
 # Night-life people for the red light district (RedLightNight): drawn at twice
 # the band's size, so halved (nearest) to stand at band scale.
 NIGHT_SHEET = ("night_b", ["nl_hoodie", "nl_leather", "nl_coat", "nl_cap", "nl_tourist"])
@@ -190,6 +193,15 @@ def clean(img, colours=COLOURS, hard_alpha=True):
     if hard_alpha:
         alpha = np.where(alpha >= 128, 255, 0).astype(np.uint8)
     return Image.fromarray(np.dstack([out, alpha]), "RGBA")
+
+
+def keep_colours(img):
+    """Hard alpha and no pure black, the drawing's colours otherwise kept."""
+    a = np.array(img.convert("RGBA"))
+    dark = (a[:, :, 0] < 20) & (a[:, :, 1] < 20) & (a[:, :, 2] < 28)
+    a[dark, :3] = NAVY
+    a[:, :, 3] = np.where(a[:, :, 3] >= 128, 255, 0)
+    return Image.fromarray(a, "RGBA")
 
 
 def bbox(img):
@@ -355,17 +367,12 @@ def main():
         img = img.crop(bbox(img))
         img.save(OUT / (name + ".png"))
         facades[name] = (img.size, windows(img))
-    for src, (name, (x0, x1)) in GAPS.items():
-        img = clean(Image.open(SRC / (src + ".png")).convert("RGBA").crop((x0, 0, x1, 288)), 64)
-        if name in GAP_SIDES:
-            sx0, sx1, sy = GAP_SIDES[name]
-            a = np.array(img)
-            a[:sy, :sx0, 3] = 0
-            a[:sy, sx1:, 3] = 0
-            img = Image.fromarray(a, "RGBA")
-        img = img.crop(bbox(img))
+    for src, (name, (x0, x1), _sides) in GAPS.items():
+        raw = Image.open(SRC / (src + ".png")).convert("RGBA")
+        img = keep_colours(raw.crop((x0, 0, x1, raw.height)))
+        img = img.crop((0,) + bbox(img)[1:2] + (img.width,) + bbox(img)[3:4])   # rows only: the side walls' columns stay
         img.save(OUT / (name + ".png"))
-        lit = [w for w in windows(img) if w[1] + w[3] < img.height - 24]
+        lit = [w for w in windows(img) if w[1] + w[3] < img.height - 24 and w[2] >= 10]   # not a flower or a crate
         facades[name] = (img.size, lit + GAP_LAMPS.get(name, []))
     src, names = NEON_SHEET
     sheet = clean(Image.open(SRC / (src + ".png")), 32)
@@ -547,6 +554,9 @@ def write_gd(facades, strips, mouths, neons=None, roads=None):
     lines += ["}", "", "## Gable silhouette per facade (neighbours differ).", "const GABLES := {"]
     for name, g in GABLES.items():
         lines.append(f'\t&"{name}": {g},')
+    lines += ["}", "", "## Steegjes: where the left side wall ends and the right one starts (texture px);", "## KitLandmark cuts each to the height of the house beside it.", "const GAP_SIDES := {"]
+    for _src, (name, _cols, (l, r)) in GAPS.items():
+        lines.append(f'\t&"{name}": Vector2i({l}, {r}),')
     lines += ["}", "", "## Texture sizes (art px).", "const SIZES := {"]
     for name, (size, _win) in facades.items():
         lines.append(f'\t&"{name}": Vector2i({size[0]}, {size[1]}),')

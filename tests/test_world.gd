@@ -245,10 +245,12 @@ func _test_refine() -> void:
 			and (row == 0 or not solid.call(col, row - 1) or not solid.call(col + 1, row - 1))
 		poles += 1
 	_check(poles_ok and poles >= 3, "the landmarks' flagpoles stand on their roofs (%d)" % poles)
-	# Steegjes: flat-on gaps between two whole rows, solid over the ground floor
-	# (80 art px) at both edges: no see-through to the backdrop at street level.
+	# Steegjes: the drawings kept whole (CanalKit.GAP_SIDES), between two whole
+	# rows, solid over the ground floor (80 art px) at both edges, their side
+	# walls no taller than the houses beside them, and not snapped to the
+	# palette (they keep the drawing's colours, like the kit rows).
 	var steegs: Array = map.find_children("*", "KitLandmark", true, false).filter(
-		func(l): return String(l.piece).begins_with("gap_"))
+		func(l): return CanalKit.GAP_SIDES.has(l.piece))
 	var designs := {}
 	var steeg_ok := steegs.size() >= 6
 	for l in steegs:
@@ -263,8 +265,9 @@ func _test_refine() -> void:
 			if b.kit:
 				before = before or absf(b.kit_span().y - sp.x) < 0.5
 				after = after or absf(b.kit_span().x - sp.y) < 0.5
-		steeg_ok = steeg_ok and before and after
-	_check(steeg_ok and designs.size() >= 4, "steegjes: %d flat-on gaps in %d designs, each between two rows, solid at street level" % [steegs.size(), designs.size()])
+		var hs: Vector2 = l.side_heights()
+		steeg_ok = steeg_ok and before and after and hs.x > 0.0 and hs.y > 0.0 and l.material == null
+	_check(steeg_ok and designs.size() >= 4, "steegjes: %d whole drawings in %d designs, each between two rows, side walls cut to the houses beside them, solid at street level, their own colours" % [steegs.size(), designs.size()])
 	# Steps down to the water in the quay wall, in front of a steeg: mirrored
 	# with the wall (drawn before the Water node), no elm on them.
 	var stairs: Array = map.find_children("*", "QuaySteps", true, false)

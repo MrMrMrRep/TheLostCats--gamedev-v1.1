@@ -384,11 +384,11 @@ kit = true
 [node name="Steeg1" type="Node2D" parent="Buildings/CanalBelt"]
 position = Vector2(10706.0, 288)
 script = ExtResource("93_kitlm")
-piece = &"gap_steeg"
+piece = &"gap_alley"
 
 [node name="Block50_1" type="Node2D" parent="Buildings/CanalBelt" unique_id=584747898]
 texture_repeat = 2
-position = Vector2(10758, 288)
+position = Vector2(10781, 288)
 script = ExtResource("6_1co5k")
 houses = 2
 seed_value = 51
@@ -411,7 +411,7 @@ piece = &"gap_bell"
 
 [node name="Block70_0" type="Node2D" parent="Buildings/CanalBelt" unique_id=1538109820]
 texture_repeat = 2
-position = Vector2(11614, 288)
+position = Vector2(11617.5, 288)
 script = ExtResource("6_1co5k")
 seed_value = 70
 shop_signs = PackedStringArray("KOFFIE", "BOEKEN", "ANTIEK", "KAAS", "GALERIE", "CAFE DE GRACHT", "BLOEMEN", "VINTAGE", "BAR \'T SLUISJE", "FIETSEN")
@@ -432,7 +432,7 @@ piece = &"gap_warehouse"
 
 [node name="Block80_1" type="Node2D" parent="Buildings/CanalBelt" unique_id=1463429386]
 texture_repeat = 2
-position = Vector2(12568.5, 288)
+position = Vector2(12569.5, 288)
 script = ExtResource("6_1co5k")
 houses = 1
 seed_value = 81
@@ -450,11 +450,11 @@ kit = true
 [node name="Steeg2" type="Node2D" parent="Buildings/CanalBelt"]
 position = Vector2(13242.0, 288)
 script = ExtResource("93_kitlm")
-piece = &"gap_steeg"
+piece = &"gap_alley"
 
 [node name="Block90_1" type="Node2D" parent="Buildings/CanalBelt" unique_id=1451035710]
 texture_repeat = 2
-position = Vector2(13294, 288)
+position = Vector2(13317, 288)
 script = ExtResource("6_1co5k")
 houses = 3
 seed_value = 91
@@ -468,7 +468,7 @@ piece = &"gap_hofje"
 
 [node name="Block100_0" type="Node2D" parent="Buildings/CanalBelt" unique_id=1557265652]
 texture_repeat = 2
-position = Vector2(13758.5, 288)
+position = Vector2(13771.5, 288)
 script = ExtResource("6_1co5k")
 houses = 3
 seed_value = 100
@@ -512,7 +512,7 @@ piece = &"gap_bell"
 
 [node name="Block140_0" type="Node2D" parent="Buildings/CanalBelt" unique_id=1434786599]
 texture_repeat = 2
-position = Vector2(16006, 288)
+position = Vector2(16009.5, 288)
 script = ExtResource("6_1co5k")
 seed_value = 140
 style = 2

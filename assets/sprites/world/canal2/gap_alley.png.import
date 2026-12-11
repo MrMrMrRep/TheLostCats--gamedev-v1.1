@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://3ctu1kt2w70h"
-path="res://.godot/imported/gap_steeg.png-e2061b5c68e1ed0b703998cd4ce3af2f.ctex"
+uid="uid://bdhl8b1rwo3q"
+path="res://.godot/imported/gap_alley.png-6466f433664add99794969e9668aa71d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/world/canal2/gap_steeg.png"
-dest_files=["res://.godot/imported/gap_steeg.png-e2061b5c68e1ed0b703998cd4ce3af2f.ctex"]
+source_file="res://assets/sprites/world/canal2/gap_alley.png"
+dest_files=["res://.godot/imported/gap_alley.png-6466f433664add99794969e9668aa71d.ctex"]
 
 [params]
 
