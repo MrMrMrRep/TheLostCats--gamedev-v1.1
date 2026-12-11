@@ -7,7 +7,6 @@ extends SceneTree
 ## autoloads exist in --script mode.
 
 const EXPECTED_CHECKS := 129
-const EXPECTED_CHECKS := 128
 const GY := 288.0
 const WALK_SPEED := 180.0                   # Joep, px/s
 const ACTIONS := ["move_left", "move_right", "jump", "interact"]
