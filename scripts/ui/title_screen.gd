@@ -254,7 +254,7 @@ func _on_chosen(i: int) -> void:
 				# The story starts: the band meets up at the storage (WorldIntro).
 				Game.party.assign(Game.MEMBERS)
 				Game.set_flag(&"intro_pending")
-				SceneRouter.go_to(MAP, &"StorageGate", "Chapter A: the get-together")
+				SceneRouter.go_to(MAP, &"StorageGate", "Chapter A: the gear")
 			else:
 				SceneRouter.go_to(MAP, &"", "Loading the tour")
 		1: SceneRouter.go_to(BASE, &"BaseEntry", "Loading the base")

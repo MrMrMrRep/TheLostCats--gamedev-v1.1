@@ -1,16 +1,17 @@
 extends SceneTree
-## Headless checks for the story, chapters A and B (exits 1 on failure):
-## Joep's wiring puzzle (HackPuzzle: one solution per board, its rules, undo,
-## hints, both boards to open the lock); the intro film at the storage (and
-## skipping it); Geordie's gate code and the broken keypad (only Joep hacks
-## it); the storage level, every member's one skill on the way to unit 13,
-## Beth's key, the instruments one each into the van, Geordie's Monster; then
-## all together to Geordie and the band starts the map in the van (chapter C).
+## Headless checks for the story, chapter A (exits 1 on failure): Joep's
+## wiring puzzle (HackPuzzle: one solution per board, its rules, undo, hints,
+## both boards to open the lock); the intro film at the storage (and skipping
+## it); Geordie's gate code and the broken keypad (only Joep hacks it); the
+## storage level without Geoff (he's still lost), every member's one skill on
+## the way to unit 13, Beth's key, the four instruments one each into the van,
+## Geordie's Monster; all together to Geordie, out beside the van and in:
+## chapter B, off to get Geoff (the rest: tests/test_world.gd).
 ## Run: godot --headless --path . --script res://tests/test_story.gd
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 66
+const EXPECTED_CHECKS := 64
 const GY := 288.0
 const STEP := 1200.0
 const T := 24.0
@@ -38,7 +39,7 @@ func _run() -> void:
 	await _test_intro()
 	await _test_gate()
 	await _test_storage()
-	await _test_off_to_the_gig()
+	await _test_off_to_get_geoff()
 	await _test_lost_key()
 	if checks != EXPECTED_CHECKS:
 		print("  FAIL ran %d of %d checks (script error?)" % [checks, EXPECTED_CHECKS])
@@ -148,11 +149,11 @@ func _test_intro() -> void:
 			bikes = v
 		else:
 			van = v
-	_check(game.get_flag(&"intro_seen") and game.get_flag(&"quest_geoff", "") == "searching" and not map.cutscene,
-		"after the film: go and get Geoff")
+	_check(game.get_flag(&"intro_seen") and game.get_flag(&"quest_geoff", "") == "" and not map.cutscene,
+		"after the film: the gear first (chapter A)")
 	_check(absf(bikes.global_position.x - gate.global_position.x) < 100.0 and absf(van.global_position.x - gate.global_position.x) < 260.0
 		and map.get_node("Places/Storage/Geordie").visible, "the bikes by the gate, the van parked, Geordie there")
-	_check(map.hud._objective.text.contains("International"), "objective: %s" % map.hud._objective.text)
+	_check(map.hud._objective.text.contains("Geordie"), "objective: %s" % map.hud._objective.text)
 	# Traffic again, and it drives past the parked van (at the kerb) instead of queueing behind it.
 	_check(back_lane.all(func(t): return not t.quiet), "the traffic comes back after the film")
 	var tr = back_lane[0]
@@ -167,15 +168,14 @@ func _test_intro() -> void:
 	map.radio.power(false)
 
 
-# --- Chapter B: the code and the keypad -------------------------------------
+# --- Chapter A: the code and the keypad -------------------------------------
 
 func _test_gate() -> void:
 	map.queue_free()
 	await _frames(2)
-	game.set_flag(&"geoff_found")           # back from The International
 	router.pending_spawn = &"StorageGate"
 	map = await _load_map()
-	_check(map.hud._objective.text.contains("Geordie"), "with Geoff: back to Geordie (%s)" % map.hud._objective.text)
+	_check(map.hud._objective.text.contains("Geordie") and map.party.size() == 4, "four of them (no Geoff yet): to Geordie (%s)" % map.hud._objective.text)
 	var gate = map.get_node("Places/Storage/StorageGate")
 	await _place_leader(gate.global_position.x)
 	map.switch_leader(_member(&"jay"))
@@ -223,7 +223,7 @@ func _test_gate() -> void:
 	await _frames(5)
 
 
-# --- Chapter B: the storage level -------------------------------------------
+# --- Chapter A: the storage level (Geoff's still lost) ----------------------
 
 func _test_storage() -> void:
 	game.party.assign(game.MEMBERS)
@@ -240,7 +240,8 @@ func _test_storage() -> void:
 		doors_ok = doors_ok and door.get_node_or_null(door.target_door) != null
 	_check(doors_ok, "every door leads somewhere")
 	var dock = rooms.get_node("Dock")
-	_check(band.members.size() == 5 and level.members_in(dock).size() == 5, "all five in the yard, by the van")
+	_check(band.members.size() == 4 and band.member_by_id(&"geoff") == null and level.members_in(dock).size() == 4,
+		"the four of them in the yard, by the van (Geoff's still lost)")
 	for r in get_nodes_in_group(&"rat"):    # rats are timing, not gates
 		r.defeat()
 	var geordie = dock.get_node("Geordie")
@@ -261,19 +262,8 @@ func _test_storage() -> void:
 	lift.interact(band.active, level)
 	await _idle()
 	var floor2 = rooms.get_node("Floor2")
-	_check(level.members_in(floor2).size() == 5, "up to the second floor, all five")
-
-	# The caretaker: Geoff.
-	var care = floor2.get_node("Caretaker")
-	joep = await _use(&"joep", Vector2(STEP + 70, GY), 1.0)
-	Input.action_press("move_right")
-	await _frames(60)
-	Input.action_release("move_right")
-	_check(joep.global_position.x < care.global_position.x, "the caretaker won't let a band past")
-	var geoff = await _use(&"geoff", care.global_position + Vector2(-50, 0), 1.0)
-	geoff.stamina.refill()
-	await _tap("action_b")
-	_check(care.persuaded, "Geoff talks him round (K)")
+	_check(level.members_in(floor2).size() == 4 and floor2.get_node_or_null("Caretaker") == null,
+		"up to the second floor, all four (no caretaker: only Geoff could talk him round)")
 	var unit_door = floor2.get_node("UnitDoor")
 	joep = await _use(&"joep", unit_door.global_position, 1.0)
 	unit_door.interact(joep, level)
@@ -292,17 +282,17 @@ func _test_storage() -> void:
 	nikki.stamina.refill()
 	await _bridge()
 	_check(get_nodes_in_group(&"note_bridge").size() == 1, "Nikki plays a bridge over the broken floor (K)")
-	geoff = await _use(&"geoff", Vector2(STEP + 20 * T, GY), 1.0)
+	var walker = await _use(&"germ", Vector2(STEP + 20 * T, GY), 1.0)
 	Input.action_press("move_right")       # to the end of the notes, and a hop
-	await _walk_until(geoff, func(): return geoff.global_position.x > STEP + 28 * T - 24)
+	await _walk_until(walker, func(): return walker.global_position.x > STEP + 28 * T - 24)
 	await _hold("jump", 10)
-	await _walk_until(geoff, func(): return geoff.global_position.x > STEP + 30 * T and geoff.is_on_floor())
+	await _walk_until(walker, func(): return walker.global_position.x > STEP + 30 * T and walker.is_on_floor())
 	Input.action_release("move_right")
-	_check(geoff.global_position.x > STEP + 29 * T and geoff.is_on_floor() and not geoff.is_dead,
-		"Geoff walks across it (x %.0f)" % geoff.global_position.x)
-	for id in [&"joep", &"jay", &"nikki", &"germ"]:   # the others follow him over
+	_check(walker.global_position.x > STEP + 29 * T and walker.is_on_floor() and not walker.is_dead,
+		"The Germ walks across it (x %.0f)" % walker.global_position.x)
+	for id in [&"joep", &"jay", &"nikki"]:  # the others follow him over
 		var m = band.member_by_id(id)
-		m.global_position = Vector2(STEP + 29.5 * T + [&"joep", &"jay", &"nikki", &"germ"].find(id) * 14, GY)
+		m.global_position = Vector2(STEP + 29.5 * T + [&"joep", &"jay", &"nikki"].find(id) * 14, GY)
 		m.velocity = Vector2.ZERO
 	await _frames(40)
 
@@ -310,7 +300,6 @@ func _test_storage() -> void:
 	var hatch = floor2.get_node("ToBeth")
 	for id in [&"nikki", &"germ"]:          # out of Jay's way
 		band.member_by_id(id).global_position = Vector2(STEP + 30 * T + [&"nikki", &"germ"].find(id) * 14, GY)
-	geoff.global_position = Vector2(STEP + 31 * T, GY)
 	jay = await _use(&"jay", Vector2(STEP + 33 * T - 40, GY), 1.0)
 	joep = band.member_by_id(&"joep")
 	joep.global_position = Vector2(STEP + 33 * T - 22, GY)
@@ -361,23 +350,23 @@ func _test_storage() -> void:
 	nikki = await _use(&"nikki", Vector2(STEP + 29 * T + 11, GY), -1.0)
 	nikki.stamina.refill()
 	await _bridge()
-	geoff = await _use(&"geoff", Vector2(STEP + 30 * T, GY), -1.0)
+	walker = await _use(&"germ", Vector2(STEP + 30 * T, GY), -1.0)
 	Input.action_press("move_left")
-	await _walk_until(geoff, func(): return geoff.global_position.x < STEP + 22 * T + 24)
+	await _walk_until(walker, func(): return walker.global_position.x < STEP + 22 * T + 24)
 	await _hold("jump", 10)
-	await _walk_until(geoff, func(): return geoff.global_position.x < STEP + 20 * T and geoff.is_on_floor())
+	await _walk_until(walker, func(): return walker.global_position.x < STEP + 20 * T and walker.is_on_floor())
 	Input.action_release("move_left")
-	_check(geoff.global_position.x < STEP + 21 * T and not geoff.is_dead, "and back across on a new bridge (x %.0f)" % geoff.global_position.x)
-	for id in [&"joep", &"jay", &"nikki", &"germ"]:
+	_check(walker.global_position.x < STEP + 21 * T and not walker.is_dead, "and back across on a new bridge (x %.0f)" % walker.global_position.x)
+	for id in [&"joep", &"jay", &"nikki"]:
 		var m = band.member_by_id(id)
-		m.global_position = Vector2(STEP + 15 * T + [&"joep", &"jay", &"nikki", &"germ"].find(id) * 14, GY)
+		m.global_position = Vector2(STEP + 15 * T + [&"joep", &"jay", &"nikki"].find(id) * 14, GY)
 		m.velocity = Vector2.ZERO
 	await _frames(40)
 	await _gather(unit_door.global_position)
 	unit_door.interact(band.member_by_id(&"joep"), level)
 	await _idle()
 	var unit = rooms.get_node("Unit")
-	_check(not unit_door.locked and level.members_in(unit).size() == 5, "Beth's key opens unit 13: all five in")
+	_check(not unit_door.locked and level.members_in(unit).size() == 4, "Beth's key opens unit 13: all four in")
 
 	# One each.
 	var cases := {}
@@ -392,7 +381,7 @@ func _test_storage() -> void:
 		var m = await _use(id, cases[id].global_position, 1.0)
 		await _frames(4)
 		all_have = all_have and m.inventory.has(story.instrument_id(id))
-	_check(all_have and cases.size() == 5, "everyone takes their own instrument")
+	_check(all_have and cases.size() == 4 and not cases.has(&"geoff"), "everyone takes their own instrument (Geoff has his mic with him)")
 
 	# Down to the van.
 	for d in ["Unit/FromCorridor", "Floor2/FromLift"]:
@@ -400,15 +389,15 @@ func _test_storage() -> void:
 		await _gather(door.global_position)
 		door.interact(band.active, level)
 		await _idle()
-	_check(level.members_in(dock).size() == 5, "back down in the yard with the instruments")
+	_check(level.members_in(dock).size() == 4, "back down in the yard with the instruments")
 	geordie.interact(band.member_by_id(&"germ"), level)
 	_check(geordie.said.contains("unit 13"), "Geordie: nothing in yet")
 	var van = dock.get_node("VanDock")
 	for id in cases:
 		var m = await _use(id, van.global_position + Vector2(van.doors_x + 8, 0), -1.0)
 		await _frames(4)
-	_check(story.loaded_count() == 5 and game.get_flag(&"loaded_nikki"), "the five instruments go into the back of the van")
-	_check(map_objective().contains("5/5"), "objective: %s" % map_objective())
+	_check(story.loaded_count() == 4 and story.all_loaded() and game.get_flag(&"loaded_nikki"), "the four instruments go into the back of the van")
+	_check(map_objective().contains("4/4"), "objective: %s" % map_objective())
 	band.member_by_id(&"jay").global_position = Vector2(500, 264)
 	await _frames(10)
 	var coins: int = game.coins
@@ -423,8 +412,8 @@ func _test_storage() -> void:
 	await _gather(geordie.global_position)
 	geordie.interact(band.active, level)
 	await _seconds(1.8)
-	_check(game.get_flag(&"van_loaded") and game.get_flag(&"storage_unlocked") and game.get_flag(&"quest_cafe", "") == "active"
-		and target[0] == "res://scenes/world/world_map.tscn", "all together: Everybody in the van! (chapter B done)")
+	_check(game.get_flag(&"van_loaded") and game.get_flag(&"storage_unlocked") and game.get_flag(&"quest_geoff", "") == ""
+		and target[0] == "res://scenes/world/world_map.tscn", "all together: Everybody in the van! (out to the van on the map)")
 	await _frames(60)
 	for n in root.get_children():
 		if n.name != "Game" and n.name != "SceneRouter" and n.name != "Audio" and n.scene_file_path != "":
@@ -434,14 +423,20 @@ func _test_storage() -> void:
 	await _frames(5)
 
 
-func _test_off_to_the_gig() -> void:
+func _test_off_to_get_geoff() -> void:
 	# (The router already opened a map above, which took the flag: as if arriving again.)
-	game.set_flag(&"board_van")
+	game.set_flag(&"by_the_van")
 	router.pending_spawn = &"StorageGate"
 	map = await _load_map()
-	_check(map.vehicle != null and map.vehicle.kind == 1 and map.party.size() == 5,
-		"chapter C begins: all five in the van")
-	_check(map.hud._objective.text.contains("Café De Kat"), "objective: %s" % map.hud._objective.text)
+	var van = null
+	for v in map.vehicles():
+		if v.kind == 1:
+			van = v
+	_check(map.vehicle == null and map.party.size() == 4 and absf(map.leader.global_position.x - van.global_position.x) < 80.0
+		and map.hud._objective.text.contains("in the van"), "out on the street beside the van: get in (%s)" % map.hud._objective.text)
+	map.board(van)
+	_check(map.vehicle == van and game.get_flag(&"quest_geoff", "") == "searching" and map.hud._objective.text.contains("International"),
+		"everybody in: chapter B, off to get Geoff (%s)" % map.hud._objective.text)
 	map.queue_free()
 	await _frames(3)
 	var again = load("res://scenes/levels/storage.tscn").instantiate()

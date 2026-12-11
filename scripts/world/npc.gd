@@ -4,11 +4,10 @@ extends Interactable
 ## A person on the world map you can talk to (E). Place as many as you like:
 ## duplicate one in the editor, drag it, and set its name, look and `talk_lines`
 ## lines in the inspector. Only the one with `tour_quest` on (Geordie) gives
-## the story's quests (Story): "where's Geoff?" (chapter A), the gate code
-## (chapter B; the loading itself is in the storage level), then the gig
-## (chapter C, Café De Kat, `quest_cafe`). He shows "!" when he has a quest
-## for you and "?" when you've done it. While the band loads the van he waits
-## in the storage yard (hidden here).
+## the story's quests (Story): the gate code (chapter A; the loading itself
+## is in the storage level), where Geoff is (chapter B), the gig (chapter C,
+## Café De Kat). He shows "!" while he has the code for you. While the band
+## loads the van he waits in the storage yard (hidden here).
 
 const MARKER_COLOR := WorldPalette.O3
 
@@ -99,66 +98,47 @@ func lines() -> Array[String]:
 		var out: Array[String] = []
 		out.assign(talk_lines)
 		return out
-	if Game.get_flag(&"quest_geoff", "") != "done":
-		return _geoff_lines()
-	match Game.get_flag(&"quest_cafe", ""):
-		"":
+	match Story.chapter():
+		"A":
+			return _gear_lines()
+		"B":
+			if Game.get_flag(&"geoff_found"):
+				return ["You got him! Flip-flop and all. Into the van, then: Café De Kat!"]
 			return [
-				"Morning! Van's loaded, coffee's... somewhere.",
-				"First gig of the tour: Café De Kat, back in the centre. Soundcheck's soon!",
-				"Take the van, but it only stops at the P signs. The bikes by the studio are handy for short hops.",
+				"Geoff's at the International: west, on the Warmoesstraat, by the red lights.",
+				"There's a P right by it. Park the van, go in and drag him out!",
 			]
-		"active":
-			if Game.get_flag(&"cafe_finished"):
-				return [
-					"You played Café De Kat?! The whole street is talking about it.",
-					"Tour day 1: done. Get some sleep, legends. Tomorrow we do it all again.",
-				]
-			return ["Café De Kat is west of here, in the centre past the studio. Go on, go!"]
-	return ["Rest up. Big day tomorrow."]
+	if Game.get_flag(&"cafe_finished"):
+		return [
+			"You played Café De Kat?! The whole street is talking about it.",
+			"Tour day 1: done. Get some sleep, legends. Tomorrow we do it all again.",
+		]
+	return ["Café De Kat is west of here, in the centre past the studio. Soundcheck's soon. Go on, go!"]
 
 
-## Chapters A and B (Story): Geoff's gone missing; then the gate code, and
-## the van waits to be loaded.
-func _geoff_lines() -> Array[String]:
-	if Game.get_flag(&"geoff_found"):
-		if not Game.in_party(&"geoff"):
-			return ["You found Geoff? Then bring him along: we load the van together."]
-		if not Game.get_flag(&"gate_code"):
-			return [
-				"There he is! Flip-flop and all. Morning, Geoff.",
-				"Right: the instruments are upstairs in our unit, number 13. One each, down into the van.",
-				"Gate code's 4-0-2-5. Mind you, that keypad's been playing up all week...",
-				"If it won't take the code, Joep can hack it. Select him and press E at the keypad.",
-			]
-		if not Game.get_flag(&"storage_gate_open"):
-			return ["Keypad being difficult? Joep, work your magic. E at the keypad."]
+## Chapter A (Story): the gear first: the gate code, the keypad, the van.
+func _gear_lines() -> Array[String]:
+	if not Game.get_flag(&"gate_code"):
+		return [
+			"Right! The gear first: our instruments are upstairs in our unit, number 13. One each, down into the van.",
+			"Gate code's 4-0-2-5. Mind you, that keypad's been playing up all week...",
+			"If it won't take the code, Joep can hack it. Select him and press E at the keypad.",
+			"Then we pick up Geoff. He's got his mic with him, at least.",
+		]
+	if not Game.get_flag(&"storage_gate_open"):
+		return ["Keypad being difficult? Joep, work your magic. E at the keypad."]
+	if not Game.get_flag(&"van_loaded"):
 		return ["Instruments, unit 13, one each, into the van. I'll be in the yard. Go go go!"]
-	if Game.get_flag(&"quest_geoff", "") == "searching":
-		return ["Still no Geoff? The International: west, on the Warmoesstraat, by the red lights."]
 	return [
-		"Morning! Anyone seen or heard anything from Geoff?",
-		"We gotta get going! Can you guys get Geoff? I talked to him this morning.",
-		"He was at the International. He's probably still there: west, on the Warmoesstraat, by the red lights.",
+		"Van's loaded! Everybody in.",
+		"Next stop: the International, to pick up Geoff. West, by the red lights. There's a P right by it.",
 	]
 
 
 ## Called after the conversation: advance the quest.
 func talked() -> void:
-	if not tour_quest:
-		return
-	if Game.get_flag(&"quest_geoff", "") != "done":
-		if not Game.get_flag(&"geoff_found"):
-			Game.set_flag(&"quest_geoff", "searching")
-		elif Game.in_party(&"geoff"):     # back with Geoff: the code for the gate
-			Game.set_flag(&"gate_code")
-		return
-	match Game.get_flag(&"quest_cafe", ""):
-		"":
-			Game.set_flag(&"quest_cafe", "active")
-		"active":
-			if Game.get_flag(&"cafe_finished"):
-				Game.set_flag(&"quest_cafe", "done")
+	if tour_quest and Story.chapter() == "A" and not Game.get_flag(&"gate_code"):
+		Game.set_flag(&"gate_code")
 
 
 func marker() -> String:
@@ -166,17 +146,7 @@ func marker() -> String:
 		return ""
 	if Engine.is_editor_hint():
 		return "!"
-	var g: String = Game.get_flag(&"quest_geoff", "")
-	if g != "done":
-		if Game.get_flag(&"geoff_found"):
-			return "?" if Game.in_party(&"geoff") and not Game.get_flag(&"gate_code") else ""
-		return "!" if g == "" else ""
-	var q: String = Game.get_flag(&"quest_cafe", "")
-	if q == "":
-		return "!"
-	if q == "active" and Game.get_flag(&"cafe_finished"):
-		return "?"
-	return ""
+	return "!" if Story.chapter() == "A" and not Game.get_flag(&"gate_code") else ""
 
 
 func interact(_member: BandMember, map: Node) -> void:

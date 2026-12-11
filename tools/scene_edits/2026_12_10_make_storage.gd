@@ -15,6 +15,8 @@ extends SceneTree
 ## Back down to the van with them (VanDock), all together to Geordie, and off.
 ## Run: godot --headless --path . --script res://tools/scene_edits/2026_12_10_make_storage.gd
 ## It overwrites the level: after that, edit it in the editor.
+## (2026-12-11: the caretaker and Geoff's mic case are gone from the scene:
+## tools/scene_edits/2026_12_11_story_swap.py. The chapters swapped round.)
 
 const PATH := "res://scenes/levels/storage.tscn"
 const T := 24

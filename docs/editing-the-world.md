@@ -69,7 +69,7 @@ Useful settings in the Inspector:
 | Kit row (CityBlock with `kit` on, 6400–18706) | `district` (hotels, park, oldtown, wallen, canal, flats, industry: which houses), `seed_value` (another mix). It fills from where it stands to the next row or landmark by itself, the houses shoulder to shoulder |
 | Kit opening (SideOpening, under Bridges) | Not used since 2026-12-10: the rows have no openings (the script stays for the record). `kind` (canal, street, steeg), `district` (its view), `seed_value` |
 | Parked cars (Zone `parked_cars`) | Never on a P spot, in front of a map door or an NPC (`Traffic._keep_clear()`); the storage's zone has none, so only the band's van stands there |
-| Kit landmark (KitLandmark) | `piece` (lm_theatre, lm_mall, lm_band_storage…, or a steeg seen straight on: `gap_alley`, `gap_bell`, `gap_hofje`, `gap_warehouse`, where a block starts, with that block moved to its right edge; see city-layout §18–§20), `sign_text` on its board, `repeat`, `on_pavement` (off by the motorway) |
+| Kit landmark (KitLandmark) | `piece` (lm_theatre, lm_mall, lm_band_storage…, or a gap seen straight on: the steegjes `gap_alley`, `gap_bell`, `gap_hofje`, `gap_warehouse`, the pocket park `gap_park` and the lane `gap_lane`, where a block starts, with that block moved to its right edge; see city-layout §18–§21), `sign_text` on its board, `repeat`, `on_pavement` (off by the motorway) |
 | Quay steps (QuaySteps) | `steps`, `run` (tread depth), `landing` (art px); y 288, before `QuayTrees` and `Water`, where no houseboat is moored; the elms keep off them (city-layout §19) |
 | Big buildings (WorldBuilding) | `kind` (mall, church, hotel, flats, airport…), `sign_text`, `seed_value` |
 | Bridge | `width`, `kind` (bridge or side street), `landmark` (the Pontsteiger view) |
@@ -142,6 +142,16 @@ and `CanalYards`. Each has one `Backdrop` child: `span` (world x range),
 `base` (world y of the strip's foot: lower = less of it above the roofs) and
 `seed_value`. See `docs/city-layout.md` §8.
 
+Single pieces at a chosen spot are `BackdropPieces` nodes
+(`scripts/world/backdrop_pieces.gd`, city-layout §21): `CanalLandmarks/Landmarks`
+(the church tower, the station, the museum, the gate tower, the high-rise
+over the roofs) and `PolderFar/Factories` (the smoking factories in the
+fields by the east motorway). `pieces` (art in
+`assets/sprites/world/scenery/`), `xs` (world x where each stands as the
+camera passes), `lifts` (per piece, world px higher than `base`), `base`
+(world y of their feet), `texel` (world px per art px: 0.5 is further off),
+`day_tint`, `wind` (where the smoke drifts).
+
 ## 7. Code-only things
 
 Made by code every frame, so you can't place them one by one:
@@ -198,7 +208,8 @@ follow it.
 | zoom_bike_slow / zoom_bike | 1.4 / 1.2 | On the bikes, slow / fast |
 | zoom_van_slow / zoom_van | 1.333 / 1.1 | Van parked / at speed |
 | zoom_road | 0.5 | The road trip (west of ScenicFrom) |
-| zoom_out_rate / zoom_in_rate | 1.1 / 0.28 | How fast the zoom changes |
+| zoom_out_time / zoom_in_time | 1.4 / 2.2 s | How long one zoom glide takes (it eases in and out every drawn frame; no slow creeping tail) |
+| scenic_time, idle_zoom_time | 9 / 6 s | The road trip opening up; the idle wander out |
 | tempo_settle | 2.5 | Seconds before the zoom calms down after slowing |
 | idle_after, zoom_idle, drift_* | 15 s, 1.1 | Standing still a while: the camera slowly wanders out and sways |
 | focus_cap, fit_margin, focus_lead | 170, 80, 34 | How the shot frames the group |

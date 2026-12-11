@@ -27,6 +27,10 @@ const SHADER := preload("res://shaders/water_reflection.gdshader")
 	set(value):
 		wobble = value
 		_apply()
+@export var light_gain := 2.3:              ## at night lit windows and lamps mirror this much brighter than they show on the facades
+	set(value):
+		light_gain = value
+		_apply()
 @export var glints := 0.5:                  ## strength of the light glints drifting on the water
 	set(value):
 		glints = value
@@ -54,6 +58,7 @@ func _apply() -> void:
 		_mat.set_shader_parameter("quay_rows", quay_rows)
 		_mat.set_shader_parameter("wobble", wobble)
 		_mat.set_shader_parameter("glints", glints)
+		_mat.set_shader_parameter("light_gain", light_gain)
 
 
 func _process(_delta: float) -> void:

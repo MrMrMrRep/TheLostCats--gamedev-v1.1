@@ -8,8 +8,9 @@ extends Node2D
 ## people go to bed: the homes' windows go dark one by one (`awake`,
 ## DayConfig.awake); shop windows, neon and lamps stay on.
 
-const GLASS_ON := Color(0.85, 0.55, 0.22, 0.8)
+const GLASS_ON := Color(0.85, 0.55, 0.22, 0.42)  # 2026-12-11: subtle (was 0.8); the canal mirrors it brighter (Water.light_gain)
 const HALO := Color(1.0, 0.82, 0.5, 0.55)
+const SPILL := Vector2(0.1, 0.03)          # a window's light round its frame, near and further (of its own alpha)
 # Street light by area (lamp_colour): warm white in town, orange sodium on the
 # motorway and in the industry, a cool white at the airport.
 const LAMP_WARM := Color(1.0, 0.84, 0.58)
@@ -305,11 +306,11 @@ func _draw() -> void:
 			else:
 				draw_rect(rr, Color(c, c.a * a))
 			if life == WINDOW_LADY:          # the light spills round the window, not over her
-				_frame(rr.grow(1.5), 1.5, Color(c, c.a * a * 0.18))
-				_frame(rr.grow(3.5), 2.0, Color(c, c.a * a * 0.06))
+				_frame(rr.grow(1.5), 1.5, Color(c, c.a * a * SPILL.x))
+				_frame(rr.grow(3.5), 2.0, Color(c, c.a * a * SPILL.y))
 				continue
-			draw_rect(rr.grow(1.5), Color(c, c.a * a * 0.18))
-			draw_rect(rr.grow(3.5), Color(c, c.a * a * 0.06))   # the room's light spilling out
+			draw_rect(rr.grow(1.5), Color(c, c.a * a * SPILL.x))
+			draw_rect(rr.grow(3.5), Color(c, c.a * a * SPILL.y))   # the room's light spilling out (faint)
 	for k in cones:                         # a lamp's light falling to the ground (under its halo)
 		var a := level(k[3])
 		if a > 0.0:

@@ -47,6 +47,7 @@ uniform float moon = 0.0;                   // how strong its reflection is (nig
 uniform float rain = 0.0;                   // rain: rings on the water, a duller mirror
 uniform float world_left = 0.0;           // world x of the screen's left edge (keeps ripples in place)
 uniform float skip_rows = 22.0;             // world rows between the waterline and where the mirror goes on after the quay (the mirror shows what stands there and up)
+uniform float light_gain = 1.0;             // at night warm lights mirror this much brighter (the windows are subtle on the facades, bright on the water)
 uniform float quay_rows = 0.0;              // world rows of the quay wall's face just above the waterline, mirrored first (a true mirror); 0: none
 
 const vec3 T0 = vec3(0.114, 0.157, 0.220);
@@ -72,6 +73,15 @@ vec3 snap(vec3 c, vec2 cell) {
 	vec3 d = c * 31.0;                                        // no dither: calm, solid tones
 	ivec3 q = ivec3(clamp(floor(d + 0.5), vec3(0.0), vec3(31.0)));
 	return texelFetch(lut, ivec2(q.b * 32 + q.r, q.g), 0).rgb;
+}
+
+// At night a warm light (a lit window, a lamp) in the mirror is brightened
+// by light_gain: the windows glow softly on the facades, but the water shows
+// them as bright as a real canal at night does.
+vec3 night_light(vec3 col) {
+	float l = dot(col, vec3(0.30, 0.59, 0.11));
+	float w = smoothstep(0.16, 0.32, l) * smoothstep(0.05, 0.15, col.r - col.b) * night;
+	return mix(col, min(col * light_gain, vec3(1.0)), w);
 }
 
 void fragment() {
@@ -110,6 +120,7 @@ void fragment() {
 	vec2 dx = vec2(px_per_world * px.x, 0.0);
 	vec3 s = (texture(screen_tex, ruv).rgb * 2.0
 		+ texture(screen_tex, ruv - dx).rgb + texture(screen_tex, ruv + dx).rgb) / 4.0;
+	s = night_light(s);
 	// The example canal: the street upside down, only a little darker and teal.
 	vec3 tint = world_tint.rgb;
 	vec3 water = mix(water_color.rgb, deep_color.rgb, depth) * tint;
@@ -154,7 +165,7 @@ void fragment() {
 		for (int k = 1; k <= 6; k++) {
 			float up = src_row + float(k) * streak_reach / 6.0;
 			vec2 suv = vec2(ruv.x, max(water_top_uv - up * px_per_world * px.y, px.y * 0.5));
-			vec3 q = texture(screen_tex, suv).rgb;
+			vec3 q = night_light(texture(screen_tex, suv).rgb);
 			float ql = dot(q, vec3(0.30, 0.59, 0.11));
 			float qw = smoothstep(0.42, 0.62, ql) * smoothstep(0.1, 0.25, q.r - q.b);
 			best = max(best, qw * (1.0 - float(k) * 0.08));

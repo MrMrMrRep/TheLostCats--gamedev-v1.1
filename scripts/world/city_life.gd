@@ -66,7 +66,7 @@ const LIGHTBOX := Color(1.0, 0.92, 0.78)
 const VEND_GLOW := {&"vend_red": Color(1.0, 0.5, 0.45), &"vend_blue": Color(0.6, 0.8, 1.0), &"atm": Color(0.55, 0.8, 1.0)}
 const HEAT := Color(1.0, 0.45, 0.15)
 
-@export var seed_value := 27                ## 2026-12-11: 17 -> 27 after the steegjes moved four blocks (17 left one billboard, a gap of 830 px)
+@export var seed_value := 137               ## 2026-12-11: 17 -> 27 after the steegjes moved four blocks, 27 -> 137 after the parks and lanes (27 left one billboard, a gap of 715 px)
 
 var props: Array = []                       # [x (centre, local), name, flip]: on the pavement, front to back by x
 var patrons: Array = []                     # [x, name, flip, phase]
