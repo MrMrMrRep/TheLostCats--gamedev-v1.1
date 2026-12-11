@@ -123,6 +123,15 @@ for _i, _n in enumerate(n for names in list(FACADE_SHEETS.values())[13:] for n i
 LANDMARKS = {"waag_a": "lm_waag", "church_n1": "lm_church", "church_oude": "lm_oude_kerk",
              "th_c": "lm_theatre", "th_b": "lm_grand_hotel", "bs_c": "lm_band_storage", "tw_a": "lm_tower",
              "term_a": "lm_terminal", "intl_a": "lm_international"}
+# Gaps in the row (2026-12-11): a steeg seen straight on, flat like the
+# fronts (no vanishing point, so the canal mirrors it the right way up): the
+# set-back house at its end, in shade, sky above it. A KitLandmark like the
+# landmarks; source -> (name, the columns kept: the raw render's own flanking
+# walls are cut off, the row's houses stand there).
+GAPS = {"steeg_a": ("gap_steeg", (29, 133))}
+# Their lit glass at night: the set-back house's windows (found; none in the
+# bottom rows, where the bins are) plus the wall lantern's glass (piece px).
+GAP_LAMPS = {"gap_steeg": [(10, 118, 9, 9)]}
 # Night-life people for the red light district (RedLightNight): drawn at twice
 # the band's size, so halved (nearest) to stand at band scale.
 NIGHT_SHEET = ("night_b", ["nl_hoodie", "nl_leather", "nl_coat", "nl_cap", "nl_tourist"])
@@ -341,6 +350,12 @@ def main():
         img = img.crop(bbox(img))
         img.save(OUT / (name + ".png"))
         facades[name] = (img.size, windows(img))
+    for src, (name, (x0, x1)) in GAPS.items():
+        img = clean(Image.open(SRC / (src + ".png")).convert("RGBA").crop((x0, 0, x1, 288)), 64)
+        img = img.crop(bbox(img))
+        img.save(OUT / (name + ".png"))
+        lit = [w for w in windows(img) if w[1] + w[3] < img.height - 24]
+        facades[name] = (img.size, lit + GAP_LAMPS.get(name, []))
     src, names = NEON_SHEET
     sheet = clean(Image.open(SRC / (src + ".png")), 32)
     al = np.array(sheet)[:, :, 3] > 0

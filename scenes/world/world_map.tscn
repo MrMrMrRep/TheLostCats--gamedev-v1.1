@@ -380,6 +380,11 @@ seed_value = 50
 shop_signs = PackedStringArray("KOFFIE", "BOEKEN", "ANTIEK", "KAAS", "GALERIE", "CAFE DE GRACHT", "BLOEMEN", "VINTAGE", "BAR \'T SLUISJE", "FIETSEN")
 kit = true
 
+[node name="Steeg1" type="Node2D" parent="Buildings/CanalBelt"]
+position = Vector2(10706.0, 288)
+script = ExtResource("93_kitlm")
+piece = &"gap_steeg"
+
 [node name="Block50_1" type="Node2D" parent="Buildings/CanalBelt" unique_id=584747898]
 texture_repeat = 2
 position = Vector2(10706, 288)
@@ -430,6 +435,11 @@ script = ExtResource("6_1co5k")
 seed_value = 90
 shop_signs = PackedStringArray("KOFFIE", "BOEKEN", "ANTIEK", "KAAS", "GALERIE", "CAFE DE GRACHT", "BLOEMEN", "VINTAGE", "BAR \'T SLUISJE", "FIETSEN")
 kit = true
+
+[node name="Steeg2" type="Node2D" parent="Buildings/CanalBelt"]
+position = Vector2(13242.0, 288)
+script = ExtResource("93_kitlm")
+piece = &"gap_steeg"
 
 [node name="Block90_1" type="Node2D" parent="Buildings/CanalBelt" unique_id=1451035710]
 texture_repeat = 2

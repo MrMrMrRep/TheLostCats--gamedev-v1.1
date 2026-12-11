@@ -385,3 +385,39 @@ storage zone's `parked_cars` off).
   both of the pole's art columns). The storage's flag no longer hangs in the
   air over its sloping roof.
 
+
+## 18. Steegjes again, seen straight on (2026-12-11)
+
+The old openings (§11, removed in §13) were one-point perspective views:
+side walls and cobbles running to a vanishing point. That doesn't fit a
+side-view street where every front is drawn flat. The canal mirrors it too,
+so the converging lines came back in the water. The new gap is drawn the
+way the fronts are:
+
+- **`gap_steeg`** (104 × 240 art px = 52 world px wide, SpriteCook source
+  `canal_kit_src/steeg_a.png`, cut by `tools/spritecook/canal_kit.py`,
+  `GAPS`): a steeg seen straight on, with no vanishing point and no side
+  walls. At its end stands a set-back house with a stepped gable, in the
+  shade of the house to its left (light from the top-left). A wall lantern
+  hangs on the corner of the left house, and there are two wheelie bins, a
+  bike and a strip of cobbles. Above the set-back house is open sky, so the
+  backyard trees and the skyline show through. Its edges are solid over the
+  ground floor (80 art px): no see-through at street level. The render's own flanking
+  walls are cut off, because the row's houses stand there.
+- **Placement**: a `KitLandmark` with `piece = &"gap_steeg"`, standing where
+  one block meets the next. The row before it ends at its left edge and the
+  row after it starts at its right edge (`CityBlock.kit_span`), so both
+  neighbours are whole houses. There are two now, both on the canal:
+  `Buildings/CanalBelt/Steeg1` (x 10706) and `Steeg2` (x 13242). Scene edit:
+  `tools/scene_edits/2026_12_11_steegjes.py`. To add another, put a
+  KitLandmark with that piece at a block boundary.
+  (`kit_span` fix: a landmark at the very x where
+  a block starts belongs to that block's start. The block after it used to
+  take it as its own start too and overlap.) Blocks with a door
+  (Studio, Venue) and their `WorldDoor`s should stay clear.
+- **Night**: the set-back house's windows light up (NightGlow, the windows
+  found by the slicer) and so does the lantern's glass (`GAP_LAMPS`).
+- **Reflection**: the water mirrors the screen above it
+  (`water_reflection.gdshader`), so a flat-on gap comes out as a straight,
+  upside-down copy of itself in the canal, like the fronts on either side.
+  The old perspective openings didn't. Checked with the ripples off.

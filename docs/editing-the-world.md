@@ -66,10 +66,10 @@ Useful settings in the Inspector:
 | Piece | Settings |
 |---|---|
 | Canal houses (CityBlock) | `houses` (how many), `style` (canal / old town / ring), `shop_rate`, `shop_signs`, `sign_text`, `seed_value` |
-| Kit row (CityBlock with `kit` on, 6400–18706) | `district` (hotels, park, oldtown, wallen, canal, flats, industry: which houses), `seed_value` (another mix). It fills from where it stands to the next row or landmark by itself, the houses shoulder to shoulder (no steegjes) |
+| Kit row (CityBlock with `kit` on, 6400–18706) | `district` (hotels, park, oldtown, wallen, canal, flats, industry: which houses), `seed_value` (another mix). It fills from where it stands to the next row or landmark by itself, the houses shoulder to shoulder |
 | Kit opening (SideOpening, under Bridges) | Not used since 2026-12-10: the rows have no openings (the script stays for the record). `kind` (canal, street, steeg), `district` (its view), `seed_value` |
 | Parked cars (Zone `parked_cars`) | Never on a P spot, in front of a map door or an NPC (`Traffic._keep_clear()`); the storage's zone has none, so only the band's van stands there |
-| Kit landmark (KitLandmark) | `piece` (lm_theatre, lm_mall, lm_band_storage…), `sign_text` on its board, `repeat`, `on_pavement` (off by the motorway) |
+| Kit landmark (KitLandmark) | `piece` (lm_theatre, lm_mall, lm_band_storage…, or `gap_steeg`: a steeg seen straight on, put at a block boundary; see city-layout §18), `sign_text` on its board, `repeat`, `on_pavement` (off by the motorway) |
 | Big buildings (WorldBuilding) | `kind` (mall, church, hotel, flats, airport…), `sign_text`, `seed_value` |
 | Bridge | `width`, `kind` (bridge or side street), `landmark` (the Pontsteiger view) |
 | Canopy (tree clump) | `width`, `seed_value` |

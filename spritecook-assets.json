@@ -850,5 +850,10 @@
     "asset_id": "79425431-c26f-4a85-9c9f-572b8661616c",
     "label": "big old lime tree, the near tree by the west road (gemini-nano-banana-2.1) (tools/spritecook/props_src/big_tree.png)",
     "sha12": "4851995aed82"
+  },
+  "canal2_steeg_a": {
+    "asset_id": "1fdf4d8d-5a68-4686-a125-ed587454ea98",
+    "label": "Steeg seen straight on, set-back house at its end (gemini-nano-banana-2.1, style refs fac_d1, fac_d2, back4) (tools/spritecook/canal_kit_src/steeg_a.png)",
+    "sha12": "88404eee8740"
   }
 }

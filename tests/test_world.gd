@@ -6,7 +6,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 129
+const EXPECTED_CHECKS := 130
 const GY := 288.0
 const WALK_SPEED := 180.0                   # Joep, px/s
 const ACTIONS := ["move_left", "move_right", "jump", "interact"]
@@ -231,6 +231,23 @@ func _test_refine() -> void:
 			and (row == 0 or not solid.call(col, row - 1) or not solid.call(col + 1, row - 1))
 		poles += 1
 	_check(poles_ok and poles >= 3, "the landmarks' flagpoles stand on their roofs (%d)" % poles)
+	# Steegjes: flat-on gaps between two whole rows, solid over the ground floor
+	# (80 art px) at both edges: no see-through to the backdrop at street level.
+	var steegs: Array = map.find_children("*", "KitLandmark", true, false).filter(func(l): return l.piece == &"gap_steeg")
+	var steeg_ok := steegs.size() >= 2
+	var gap_img: Image = load("res://assets/sprites/world/canal2/gap_steeg.png").get_image()
+	for y in range(gap_img.get_height() - 80, gap_img.get_height()):
+		steeg_ok = steeg_ok and gap_img.get_pixel(0, y).a > 0.5 and gap_img.get_pixel(gap_img.get_width() - 1, y).a > 0.5
+	for l in steegs:
+		var sp: Vector2 = l.span()
+		var before := false
+		var after := false
+		for b in map.find_children("*", "CityBlock", true, false):
+			if b.kit:
+				before = before or absf(b.kit_span().y - sp.x) < 0.5
+				after = after or absf(b.kit_span().x - sp.y) < 0.5
+		steeg_ok = steeg_ok and before and after
+	_check(steeg_ok, "steegjes: %d flat-on gaps, each between two rows, solid at street level" % steegs.size())
 	var walk_ok: bool = kit.WALKERS.size() == 8
 	for n in kit.WALKERS:
 		var w: Array = kit.WALKERS[n]
