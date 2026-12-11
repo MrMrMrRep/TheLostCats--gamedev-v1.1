@@ -6,7 +6,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 131
+const EXPECTED_CHECKS := 132
 const GY := 288.0
 const WALK_SPEED := 180.0                   # Joep, px/s
 const ACTIONS := ["move_left", "move_right", "jump", "interact"]
@@ -135,8 +135,12 @@ func _test_canal_kit() -> void:
 			if c is CanvasItem:
 				z = maxi(z, node.z_index + c.z_index)
 		order_ok = order_ok and z >= wz and node.get_index() > water.get_index()
-	_check(order_ok and absf(map.get_node("Water/Canal").street_gap - 24.0) < 0.1,
-		"the canal mirrors the van, the traffic and the quay trees, near things first (water z %d)" % wz)
+	# Like a photo of a canal: the quay wall's face first (13 world px), then
+	# straight on to the houses' feet, the band and the cars (44 px up): the
+	# road and the pavement are flat, a mirror at water level never shows them.
+	var canal_w = map.get_node("Water/Canal")
+	_check(order_ok and absf(canal_w.street_gap - 44.0) < 0.1 and absf(canal_w.quay_rows - 13.0) < 0.1,
+		"the canal mirrors the quay wall, then the van, the traffic and the quay trees, near things first (water z %d)" % wz)
 	# Boats sailing by are nearer to us than the moored houseboats: drawn over
 	# them, in lanes further out, the near lanes bigger than the far ones.
 	var canal = map.get_node("CanalLife")
@@ -243,12 +247,15 @@ func _test_refine() -> void:
 	_check(poles_ok and poles >= 3, "the landmarks' flagpoles stand on their roofs (%d)" % poles)
 	# Steegjes: flat-on gaps between two whole rows, solid over the ground floor
 	# (80 art px) at both edges: no see-through to the backdrop at street level.
-	var steegs: Array = map.find_children("*", "KitLandmark", true, false).filter(func(l): return l.piece == &"gap_steeg")
-	var steeg_ok := steegs.size() >= 2
-	var gap_img: Image = load("res://assets/sprites/world/canal2/gap_steeg.png").get_image()
-	for y in range(gap_img.get_height() - 80, gap_img.get_height()):
-		steeg_ok = steeg_ok and gap_img.get_pixel(0, y).a > 0.5 and gap_img.get_pixel(gap_img.get_width() - 1, y).a > 0.5
+	var steegs: Array = map.find_children("*", "KitLandmark", true, false).filter(
+		func(l): return String(l.piece).begins_with("gap_"))
+	var designs := {}
+	var steeg_ok := steegs.size() >= 6
 	for l in steegs:
+		designs[l.piece] = true
+		var gap_img: Image = load("res://assets/sprites/world/canal2/%s.png" % l.piece).get_image()
+		for y in range(gap_img.get_height() - 80, gap_img.get_height()):
+			steeg_ok = steeg_ok and gap_img.get_pixel(0, y).a > 0.5 and gap_img.get_pixel(gap_img.get_width() - 1, y).a > 0.5
 		var sp: Vector2 = l.span()
 		var before := false
 		var after := false
@@ -257,7 +264,22 @@ func _test_refine() -> void:
 				before = before or absf(b.kit_span().y - sp.x) < 0.5
 				after = after or absf(b.kit_span().x - sp.y) < 0.5
 		steeg_ok = steeg_ok and before and after
-	_check(steeg_ok, "steegjes: %d flat-on gaps, each between two rows, solid at street level" % steegs.size())
+	_check(steeg_ok and designs.size() >= 4, "steegjes: %d flat-on gaps in %d designs, each between two rows, solid at street level" % [steegs.size(), designs.size()])
+	# Steps down to the water in the quay wall, in front of a steeg: mirrored
+	# with the wall (drawn before the Water node), no elm on them.
+	var stairs: Array = map.find_children("*", "QuaySteps", true, false)
+	var stairs_ok := stairs.size() >= 1
+	for st in stairs:
+		var ssp: Vector2 = st.span()
+		var fronts := false
+		for l in steegs:
+			fronts = fronts or (ssp.x >= l.span().x - 1.0 and ssp.y <= l.span().y + 1.0)
+		var water_node: Node = map.get_node("Water")
+		stairs_ok = stairs_ok and fronts and st.get_index() < water_node.get_index() \
+			and st.z_index <= (water_node as CanvasItem).z_index
+		for t in map.get_node("QuayTrees").spots():
+			stairs_ok = stairs_ok and (t[0] < ssp.x - 30.0 or t[0] > ssp.y + 30.0)
+	_check(stairs_ok, "quay steps down to the water: %d, in front of a steeg, mirrored, clear of the elms" % stairs.size())
 	var walk_ok: bool = kit.WALKERS.size() == 8
 	for n in kit.WALKERS:
 		var w: Array = kit.WALKERS[n]

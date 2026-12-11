@@ -422,3 +422,46 @@ way the fronts are:
   (`water_reflection.gdshader`), so a flat-on gap comes out as a straight,
   upside-down copy of itself in the canal, like the fronts on either side.
   The old perspective openings didn't. Checked with the ripples off.
+
+## 19. More steegjes, steps down to the water, a truer mirror (2026-12-11)
+
+- **Three more designs**, cut the same way (`canal_kit.py`, `GAPS`; sources
+  `canal_kit_src/steeg_b/c/d.png`, SpriteCook, with steeg_a and two canal
+  fronts as style guides):
+  - `gap_hofje` (81 × 256 art px, 40.5 world px): a white garden wall with
+    an arched gate into a hofje, a tree over the wall, a bench and a bike in
+    front.
+  - `gap_warehouse` (105 × 240, 52.5 world px): an old brick house with
+    green shutters at the end of an alley, crates and a sack truck.
+  - `gap_bell` (100 × 239, 50 world px): a white bell gable with hollyhocks.
+    The flanking wall on its right is kept below the lantern (`GAP_SIDES`:
+    the columns outside the house are cleared above that row), so the
+    lantern hangs whole, like steeg_a's shaded left side.
+  Each has its lantern's glass in `GAP_LAMPS` (lit at night).
+- **Placed** (`tools/scene_edits/2026_12_11_steegjes_more.py`), each where a
+  block started, that block moved to its right edge (piece width / 2):
+  `Steeg3` bell at 11564 (`Block70_0` → 11614), `Steeg4` warehouse at 12516
+  (`Block80_1` → 12568.5), `Steeg5` hofje at 13718 (`Block100_0` →
+  13758.5), `Steeg6` bell at 15956 (`Block140_0` → 16006). Six steegjes now,
+  in four designs, about one every 900 px of canal.
+- **Steps down to the water** (`QuaySteps`, `scripts/world/quay_steps.gd`):
+  stone steps built against the quay wall's face, seen straight on like the
+  wall. A flight of 5 steps (4 art px rise, 7 deep) from under the coping
+  down to a landing just above the waterline, an iron rail on the canal side
+  that starts over the coping at the road, a mooring post on the landing,
+  algae where the water laps. Drawn in code in the palette, lit from the
+  top-left, with a shadow on the wall to the right. `QuaySteps1` stands at
+  13722, in front of the hofje, where no houseboat is moored. It sits before
+  `QuayTrees` and `Water` in the tree (z 4), so the canal mirrors it with the
+  wall, and the elms keep off it (`QuayTrees._keep_clear`). To add more,
+  put a QuaySteps node there at y 288 where no houseboat lies
+  (`Houseboats/*` spots).
+- **The mirror, like a canal photo**: a real mirror at water level shows
+  the quay wall's face, then everything that stands up behind it from the
+  bottom of what's visible over the edge; it never shows the flat road or
+  pavement. So the canal's water shader now mirrors the wall first
+  (`quay_rows` 13 world px) and then jumps to 44 px above the waterline
+  (`street_gap`), at the houses' feet: the stones, then the band and the
+  cars from about the knees up, the doors, the houses, the sky. Scene edit:
+  `tools/scene_edits/2026_12_11_canal_mirror.py`. The ditches keep the old
+  values (no quay wall there).

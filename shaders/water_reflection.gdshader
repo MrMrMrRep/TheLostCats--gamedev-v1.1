@@ -8,7 +8,8 @@
 // mirrored above the top of the screen, a dark line runs along the quay;
 // at night warm lights stay gold. Everything is anchored to the world and
 // moves smoothly (no pixel snapping, no palette snap), so it never flickers
-// when the camera moves. The mirror starts at the street line (skip_rows).
+// when the camera moves. The mirror starts with the quay wall's face
+// (quay_rows), then goes on from skip_rows above the waterline.
 // WorldWater sets the waterline, the pixel scale, the world x and the night.
 shader_type canvas_item;
 // Unshaded: the night tint (CanvasModulate) skips the water, like the lights
@@ -45,7 +46,8 @@ uniform float moon_x = -1.0;                // the moon's screen x (0..1) at nig
 uniform float moon = 0.0;                   // how strong its reflection is (night, the moon up)
 uniform float rain = 0.0;                   // rain: rings on the water, a duller mirror
 uniform float world_left = 0.0;           // world x of the screen's left edge (keeps ripples in place)
-uniform float skip_rows = 22.0;             // world rows between the waterline and the street (the mirror shows what stands on it)
+uniform float skip_rows = 22.0;             // world rows between the waterline and where the mirror goes on after the quay (the mirror shows what stands there and up)
+uniform float quay_rows = 0.0;              // world rows of the quay wall's face just above the waterline, mirrored first (a true mirror); 0: none
 
 const vec3 T0 = vec3(0.114, 0.157, 0.220);
 const vec3 T1 = vec3(0.173, 0.255, 0.322);
@@ -93,7 +95,14 @@ void fragment() {
 	float bs = sin(band * 1.93 + wxf * 0.013 + t * 1.15) * 0.6 + sin(band * 0.71 - t * 0.75 + 1.7) * 0.4;
 	sway += floor(bs * band_shift * calm + 0.5);
 	float lift = sin(wxf * 0.07 + row * 0.6 - t * 1.3) * stretch * calm;      // world rows
-	float src_row = max(row * squash + skip_rows + lift, skip_rows);         // a flip of the street side
+	// A flip of the street side. Like a real canal: right under the waterline
+	// the quay wall's own face (the nearest thing standing over the water),
+	// then straight on to what stands on the street (the band, the tops of the
+	// cars, the houses): the road and the pavement are top surfaces, which a
+	// reflection never shows.
+	float mrow = row * squash;
+	float src_row = mrow < quay_rows ? max(mrow + lift, 0.0)
+		: max(mrow - quay_rows + skip_rows + lift, skip_rows);
 	vec2 ruv = vec2(SCREEN_UV.x + sway * px_per_world * px.x, water_top_uv - (src_row + 0.5) * px_per_world * px.y);
 	ruv.y = max(ruv.y, px.y * 0.5);                               // above the screen: the sky's top row
 	// A calm mirror: three samples across (just enough to soften the pixels),

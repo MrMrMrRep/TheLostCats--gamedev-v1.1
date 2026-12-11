@@ -15,9 +15,13 @@ const SHADER := preload("res://shaders/water_reflection.gdshader")
 	set(value):
 		deep_color = value
 		_apply()
-@export var street_gap := 36.0:             ## world px from the waterline up to the street (mirrored from there)
+@export var street_gap := 36.0:             ## world px from the waterline up to where the mirror shows the street side (after the quay's face)
 	set(value):
 		street_gap = value
+		_apply()
+@export var quay_rows := 0.0:               ## world px of the quay wall's face over the waterline, mirrored first (then the mirror goes on from street_gap)
+	set(value):
+		quay_rows = value
 		_apply()
 @export var wobble := 1.1:                  ## world px the mirror sways sideways out on the water (the ripples)
 	set(value):
@@ -47,6 +51,7 @@ func _apply() -> void:
 		_mat.set_shader_parameter("deep_color", deep_color)
 		_mat.set_shader_parameter("highlight", WorldPalette.WATER_HI)
 		_mat.set_shader_parameter("skip_rows", street_gap)
+		_mat.set_shader_parameter("quay_rows", quay_rows)
 		_mat.set_shader_parameter("wobble", wobble)
 		_mat.set_shader_parameter("glints", glints)
 

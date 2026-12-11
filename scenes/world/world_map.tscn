@@ -43,6 +43,7 @@
 [ext_resource type="Script" path="res://scripts/world/kit_landmark.gd" id="93_kitlm"]
 [ext_resource type="Script" path="res://scripts/world/red_light.gd" id="94_redlt"]
 [ext_resource type="SpriteFrames" path="res://assets/sprites/characters/npc_geordie/npc_geordie_frames.tres" id="95_geord"]
+[ext_resource type="Script" path="res://scripts/world/quay_steps.gd" id="96_qstep"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ao3qg"]
 shader = ExtResource("27_078hn")
@@ -403,9 +404,14 @@ seed_value = 60
 shop_signs = PackedStringArray("KOFFIE", "BOEKEN", "ANTIEK", "KAAS", "GALERIE", "CAFE DE GRACHT", "BLOEMEN", "VINTAGE", "BAR \'T SLUISJE", "FIETSEN")
 kit = true
 
+[node name="Steeg3" type="Node2D" parent="Buildings/CanalBelt"]
+position = Vector2(11564.0, 288)
+script = ExtResource("93_kitlm")
+piece = &"gap_bell"
+
 [node name="Block70_0" type="Node2D" parent="Buildings/CanalBelt" unique_id=1538109820]
 texture_repeat = 2
-position = Vector2(11564, 288)
+position = Vector2(11614, 288)
 script = ExtResource("6_1co5k")
 seed_value = 70
 shop_signs = PackedStringArray("KOFFIE", "BOEKEN", "ANTIEK", "KAAS", "GALERIE", "CAFE DE GRACHT", "BLOEMEN", "VINTAGE", "BAR \'T SLUISJE", "FIETSEN")
@@ -419,9 +425,14 @@ seed_value = 80
 shop_signs = PackedStringArray("KOFFIE", "BOEKEN", "ANTIEK", "KAAS", "GALERIE", "CAFE DE GRACHT", "BLOEMEN", "VINTAGE", "BAR \'T SLUISJE", "FIETSEN")
 kit = true
 
+[node name="Steeg4" type="Node2D" parent="Buildings/CanalBelt"]
+position = Vector2(12516.0, 288)
+script = ExtResource("93_kitlm")
+piece = &"gap_warehouse"
+
 [node name="Block80_1" type="Node2D" parent="Buildings/CanalBelt" unique_id=1463429386]
 texture_repeat = 2
-position = Vector2(12516, 288)
+position = Vector2(12568.5, 288)
 script = ExtResource("6_1co5k")
 houses = 1
 seed_value = 81
@@ -450,9 +461,14 @@ seed_value = 91
 shop_signs = PackedStringArray("KOFFIE", "BOEKEN", "ANTIEK", "KAAS", "GALERIE", "CAFE DE GRACHT", "BLOEMEN", "VINTAGE", "BAR \'T SLUISJE", "FIETSEN")
 kit = true
 
+[node name="Steeg5" type="Node2D" parent="Buildings/CanalBelt"]
+position = Vector2(13718.0, 288)
+script = ExtResource("93_kitlm")
+piece = &"gap_hofje"
+
 [node name="Block100_0" type="Node2D" parent="Buildings/CanalBelt" unique_id=1557265652]
 texture_repeat = 2
-position = Vector2(13718, 288)
+position = Vector2(13758.5, 288)
 script = ExtResource("6_1co5k")
 houses = 3
 seed_value = 100
@@ -489,9 +505,14 @@ style = 2
 shop_signs = PackedStringArray("KOFFIE", "BOEKEN", "ANTIEK", "KAAS", "GALERIE", "CAFE DE GRACHT", "BLOEMEN", "VINTAGE", "BAR \'T SLUISJE", "FIETSEN")
 kit = true
 
+[node name="Steeg6" type="Node2D" parent="Buildings/CanalBelt"]
+position = Vector2(15956.0, 288)
+script = ExtResource("93_kitlm")
+piece = &"gap_bell"
+
 [node name="Block140_0" type="Node2D" parent="Buildings/CanalBelt" unique_id=1434786599]
 texture_repeat = 2
-position = Vector2(15956, 288)
+position = Vector2(16006, 288)
 script = ExtResource("6_1co5k")
 seed_value = 140
 style = 2
@@ -984,6 +1005,11 @@ town = Vector2(6000, 18706)
 map_width = 22616.0
 map_min = -4000.0
 
+[node name="QuaySteps1" type="Node2D" parent="."]
+position = Vector2(13722.0, 288)
+script = ExtResource("96_qstep")
+z_index = 4
+
 [node name="QuayTrees" type="Node2D" parent="."]
 position = Vector2(0, 288)
 script = ExtResource("92_qtree")
@@ -1019,7 +1045,8 @@ offset_bottom = 830.0
 mouse_filter = 2
 color = Color(0.20784314, 0.3764706, 0.42352942, 1)
 script = ExtResource("28_12evo")
-street_gap = 24.0
+street_gap = 44.0
+quay_rows = 13.0
 
 [node name="DitchEast" type="ColorRect" parent="Water" unique_id=1656000291]
 material = SubResource("ShaderMaterial_ink1j")

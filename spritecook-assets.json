@@ -855,5 +855,20 @@
     "asset_id": "1fdf4d8d-5a68-4686-a125-ed587454ea98",
     "label": "Steeg seen straight on, set-back house at its end (gemini-nano-banana-2.1, style refs fac_d1, fac_d2, back4) (tools/spritecook/canal_kit_src/steeg_a.png)",
     "sha12": "88404eee8740"
+  },
+  "canal2_steeg_b": {
+    "asset_id": "0520b636-78ec-4529-941d-e61dae3c1b97",
+    "label": "Steeg seen straight on: a hofje gate in a white garden wall, tree over it (style refs steeg_a, fac_d1, fac_d2, back4, ot_res_b) (tools/spritecook/canal_kit_src/steeg_b.png)",
+    "sha12": "e3dd9bea2407"
+  },
+  "canal2_steeg_c": {
+    "asset_id": "06bcf7d6-3919-49fc-acdc-ece103f8ac56",
+    "label": "Steeg seen straight on: an old brick warehouse house with shutters at its end (style refs steeg_a, fac_d1, fac_d2, back4, ot_res_b) (tools/spritecook/canal_kit_src/steeg_c.png)",
+    "sha12": "b72ed4f5131f"
+  },
+  "canal2_steeg_d": {
+    "asset_id": "b3b574fb-76d1-41d7-b11b-89e8c8ef54d1",
+    "label": "Steeg seen straight on: a white bell-gable house with hollyhocks (style refs steeg_a, fac_d1, fac_d2, back4, ot_res_b) (tools/spritecook/canal_kit_src/steeg_d.png)",
+    "sha12": "c7888496f259"
   }
 }
