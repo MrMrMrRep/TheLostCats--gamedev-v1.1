@@ -76,6 +76,9 @@ func _physics_process(delta: float) -> void:
 		dissolve()
 		return
 	_record()
+	_check_trap()
+	if not alive:
+		return
 	calm_left = maxf(calm_left - delta, 0.0)
 	if calm_left > 0.0:
 		_ghost.modulate = Color(StaticPalette.SCAN, 0.35)
@@ -90,7 +93,6 @@ func _physics_process(delta: float) -> void:
 			_ghost.animation = snap[2]
 			_ghost.frame = snap[3]
 		_ghost.flip_h = snap[4]
-	_check_trap()
 	_attack()
 	queue_redraw()
 

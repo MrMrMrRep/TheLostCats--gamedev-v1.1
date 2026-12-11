@@ -1,9 +1,9 @@
 # The story: tour day 1
 
-Three chapters. The state lives in `Game` flags; `scripts/story/story.gd`
+Four chapters. The state lives in `Game` flags; `scripts/story/story.gd`
 (`Story.chapter()`, `Story.objective()`) reads them, and the map HUD shows
 `Story.objective()`. Tests: `tests/test_story.gd` (chapter A end to end; B and C: test_world, test_the_international, test_soundcheck),
-`tests/test_the_international.gd`, `tests/test_soundcheck.gd`, `tests/test_world.gd`.
+`tests/test_the_international.gd`, `tests/test_soundcheck.gd`, `tests/test_world.gd`, `tests/test_sync_signal.gd`.
 
 ## Chapter A: the gear
 
@@ -46,11 +46,24 @@ doors take only the active member.
 | R8 Stage | the truss over the pit, waves of security, five cue marks (everyone on theirs) → the encore exit | `wave_started`, `wave_cleared`, `encore` |
 
 Out of the exit: `cafe_finished` (Game flag) and the end screen (`GigResult`:
-FINISHED, or COMPLETED with all five side quests). The map HUD then reads
-"Tour day 1 complete! (to be continued...)": the end, for now.
+FINISHED, or COMPLETED with all five side quests), then straight on into
+chapter D.
+
+## Chapter D: Static Between Stations
+
+Full page: [`level-sync-signal.md`](level-sync-signal.md).
+
+| Step | Where | What happens | Flags |
+|---|---|---|---|
+| The film | `scenes/story/static_transition.tscn` (`StaticTransition`) | 65 s, skippable: Café De Kat at night, all five into the van (Geordie drives, Geoff in the front), the van radio drifts off station and glitches, the city smears into static, the van rolls into the Static, the radio tower, the title card. | `static_film_seen` |
+| Sync Signal | `scenes/levels/sync_signal.tscn` (`SyncSignalLevel`) | Five rooms (Split Frequency, Carrier Lock, Echo Sync, Phase Gauntlet, Master Sync); every big gate needs several members at once; Joep's Signal Rewire hack panels; Frequency Hunters, Echo Doubles, carrier lasers. The Master Switch clears the static. Result card: FINISHED, or COMPLETED with the three voices, the fragment and Geoff's switch. | level: `r1_gate_open`, `r2_stairs`, `core_synced`, `r4_synced`, `master_unlocked`, `master_thrown`, `static_cleared`; Game: `sync_signal_finished` |
+| Back | map, Café De Kat's door | "Tour day 1 complete! The Static is quiet... for now": the end, for now. Geordie: the van radio stays off. | |
+
+(`Story.chapter()` stays at "C" on the map; "D" is the level selection's
+chapter, story flags = `cafe_finished`.)
 
 **Testing**: the title menu's **Level selection** starts any chapter (map or
-level) or any soundcheck room, with the story flags (`TitleScreen.story_flags`)
+level), any soundcheck room, the Static film or any Sync Signal room, with the story flags (`TitleScreen.story_flags`)
 and level flags (`Game.level_flags`) it would have by then.
 
 After chapter A the storage is the band's garage-to-be: the yard shows "THE

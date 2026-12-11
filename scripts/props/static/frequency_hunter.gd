@@ -219,7 +219,8 @@ func take_hit(dmg: int, from: Vector2, stun_time := 0.0, how: StringName = &"") 
 	if state == State.DEAD:
 		return false
 	if how == &"slap" or how == &"slap_boost" or how == &"combo":
-		_kick = signf(global_position.x - from.x) * _cfg().hunter_knockback_tiles * TILE / 0.3
+		# v0 so that slowing at 600 px/s^2 it slides hunter_knockback_tiles
+		_kick = signf(global_position.x - from.x) * sqrt(2.0 * 600.0 * _cfg().hunter_knockback_tiles * TILE)
 		stun_time = maxf(stun_time, 1.0)
 	var landed := super(dmg, from, stun_time, how)
 	if landed and state != State.DEAD and target == null:

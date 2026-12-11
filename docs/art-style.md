@@ -30,6 +30,10 @@ Crisp pixel art at a native 1× grid, an Amsterdam canal front seen **from acros
 
 Rules: **no pure black** (the darkest colour is navy/glass); **light from the top-left** (the right edge of each facade is 1 shade darker); orange is an accent (about 1 in 4 houses, awnings, boats), not the majority.
 
+## 3b. The Static's palette (an exception, 2026-12-11)
+
+"Static Between Stations" (chapter D, [`level-sync-signal.md`](level-sync-signal.md)) is a world between radio stations and has its own locked palette, set by its design doc: `scripts/fx/static_palette.gd` (`StaticPalette`). Deep indigo voids (`#0a0b14` `#12142a` `#1d2045`), muted purple fog (`#3a2d5c` `#5b4a85`), electric cyan (`#00f0ff` `#0a7f8c` `#0b3a4a`), hot magenta (`#ff2e9f` `#7a1a52`), signal red `#ff3b3b`, "clear" green (`#39ff14` `#1f7a1a`), desaturated rust (`#7a4a3a` `#4a2e2a`), scan-line grey (`#8a93a6` `#4a5066`), the brightest `#e8fdff`, and the van's warm light `#f2bc58` (the only warm colour). It is drawn in code (no PNGs), so `tools/check_palette.py` doesn't cover it. The same rules hold: no pure black (the darkest is an indigo), light from the top-left. The Signal Rewire minigame and the Static film use it too, with a CRT pass (`shaders/crt_signal.gdshader`: scan lines, a little chromatic split, glitch pulses).
+
 ## 4. Screen layout (world map, 640×360 view at 1×)
 - Sky: y 0–206 (the houses take the lower part)
 - **Street (the band's feet): y 206**, 14 px cobbles + curb

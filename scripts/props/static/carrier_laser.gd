@@ -170,12 +170,12 @@ func _draw() -> void:
 		return
 	var w := width()
 	var t := Time.get_ticks_msec() / 1000.0
-	draw_line(a, b, Color(StaticPalette.RED, 0.18), w + 4.0)
-	draw_line(a, b, Color(StaticPalette.MAGENTA, 0.55), w)
-	draw_line(a, b, StaticPalette.RED, maxf(w * 0.35, 1.5))
+	draw_line(a, b, Color(StaticPalette.RED, 0.08), w + 4.0)                 # the danger width, faint
+	draw_line(a, b, Color(StaticPalette.MAGENTA, 0.22), w * 0.55)
+	draw_line(a, b, StaticPalette.RED, maxf(w * 0.18, 1.5))
 	draw_line(a, b, Color(StaticPalette.HOT, 0.85), 1.0)
 	var L2 := a.distance_to(b)
 	var d := fmod(t * 120.0, 24.0)
 	while d < L2:                           # carrier ripples along it
-		draw_line(a + dirv * d - n * w * 0.5, a + dirv * d + n * w * 0.5, Color(StaticPalette.HOT, 0.35), 1.0)
+		draw_line(a + dirv * d - n * w * 0.3, a + dirv * d + n * w * 0.3, Color(StaticPalette.HOT, 0.3), 1.0)
 		d += 24.0

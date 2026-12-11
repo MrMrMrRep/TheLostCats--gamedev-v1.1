@@ -16,3 +16,4 @@ project.godot.bak
 /build/
 /*.zip
 *.bundle
+__pycache__/

@@ -12,8 +12,12 @@ extends RefCounted
 ## lost flip-flop, out with him (`geoff_found`), into the van (`quest_geoff`
 ## "done", `quest_cafe` "active").
 ## Chapter C, the first gig: drive to Café De Kat and play it
-## (`cafe_finished`). The end, for now. From chapter A on the storage is the
-## band's garage-to-be (`storage_unlocked`).
+## (`cafe_finished`). From chapter A on the storage is the band's
+## garage-to-be (`storage_unlocked`).
+## Chapter D, Static Between Stations: straight from the gig the van radio
+## glitches the band into the Static (the film, `static_film_seen`), Sync
+## Signal (`sync_signal_finished`, `static_cleared`), back out at Café De Kat.
+## The end, for now. (D is a level-selection chapter; chapter() stays at C.)
 
 const STORAGE := "res://scenes/levels/storage.tscn"
 ## Each member's instrument in the storage, carried down to the van (Geoff's
@@ -91,6 +95,8 @@ static func objective() -> String:
 			if not Game.get_flag(&"geoff_found"):
 				return "Chapter B: drive to the International, get Geoff (west, by the red lights)"
 			return "Chapter B: Geoff's back! Everybody in the van"
+	if Game.get_flag(&"sync_signal_finished"):
+		return "Tour day 1 complete! The Static is quiet... for now (to be continued...)"
 	if Game.get_flag(&"cafe_finished"):
 		return "Tour day 1 complete! (to be continued...)"
 	return "Chapter C: drive to the gig! Café De Kat (in the centre)"
