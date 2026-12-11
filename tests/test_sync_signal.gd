@@ -12,7 +12,7 @@ extends SceneTree
 ## Run: godot --headless --path . --script res://tests/test_sync_signal.gd
 ## Game classes stay untyped (see test_level.gd).
 
-const EXPECTED_CHECKS := 106
+const EXPECTED_CHECKS := 121
 const LEVEL := "res://scenes/levels/sync_signal.tscn"
 const FILM := "res://scenes/story/static_transition.tscn"
 const MAP := "res://scenes/world/static_map.tscn"
@@ -45,6 +45,7 @@ func _run() -> void:
 	await _frames(2)
 	await _test_film()
 	await _test_static_map()
+	await _test_arrived_map()
 	await _test_level_selection()
 
 	if checks != EXPECTED_CHECKS:
@@ -400,9 +401,11 @@ func _test_static_map() -> void:
 	_check(ResourceLoader.exists(MAP), "the Static map exists")
 	router.pending_spawn = &""
 	game.level_flags = {}
+	game.set_flag(&"static_map_arrived", false)
 	var m = load(MAP).instantiate()
 	root.add_child(m)
 	await _frames(5)
+	await _test_arrival(m)
 	var door = m.find_child("TowerDoor", true, false)
 	_check(door != null and door.target_scene == LEVEL, "the tower door leads into Sync Signal")
 	_check(m.find_child("Start", true, false) != null and m.find_child("Band", true, false) != null, "the map has Start and the band")
@@ -419,6 +422,58 @@ func _test_static_map() -> void:
 			rooms[node.preset] = true
 	_check(rooms.size() == 5, "each Sync Signal room has its own Static scenery (%d)" % rooms.size())
 	l.queue_free()
+	await _frames(2)
+
+
+## The arrival: the van crawls in from the west with everyone inside, breaks
+## down, they get out; a skip lands on the end; then the game.
+func _test_arrival(m) -> void:
+	var a = m.get_node_or_null("Arrival")
+	var van = m.find_child("Van", true, false)
+	var sc = m.find_child("Scenery", true, false)
+	_check(a != null and a.playing, "the Static map opens with the arrival")
+	_check(sc.rect.size.x >= 9600.0 and van.global_position.x < 2000.0 and van.global_position.x > 300.0,
+		"the map is twice as long: the van comes in from the west (%d)" % van.global_position.x)
+	_check(m.band.members.all(func(b): return not b.visible) and van.riders.size() == 5 and van.driver != null,
+		"everyone's in the van, Geordie at the wheel")
+	_check(m.is_busy and m.band.locked, "nobody plays during the film")
+	var x0: float = van.global_position.x
+	await _seconds(0.5)
+	_check(van.global_position.x > x0 and not van.broken, "the van drives east, slowly (%.0f px/s)" % ((van.global_position.x - x0) / 0.5))
+	var stop: float = a.van_x(a.T_STOP)
+	_check(a.van_x(a.T_BREAK - 1.0) < stop and is_equal_approx(stop, a.van_x(a.T_STOP + 5.0)) and a.T_BREAK > a.T_END * 0.3
+		and a.T_BREAK < a.T_END * 0.6, "it breaks down halfway and stops at %d" % stop)
+	_check(a.SOUNDS.any(func(s): return s[1] == &"van_groan") and ResourceLoader.exists("res://audio/sfx/van_groan.wav")
+		and ResourceLoader.exists("res://audio/sfx/van_sputter.wav"), "the engine makes weird noises")
+	var door_line: bool = a.LINES.any(func(l): return l[1] == &"geordie" and l[2].contains("door"))
+	_check(door_line and a.LINES.any(func(l): return l[1] == &"geordie" and l[2].contains("stay with the van")),
+		"Geordie sees a big door, and stays with the van")
+	a.skipped = true
+	await _frames(3)
+	var geordie = m.find_child("Geordie", true, false)
+	_check(van.broken and not van.lights and van.speed == 0.0 and is_equal_approx(van.global_position.x, stop),
+		"a skip: the van dead where it stopped, smoking")
+	_check(m.band.members.all(func(b): return b.visible and absf(b.global_position.x - stop) < 160.0),
+		"everyone's out by the van")
+	_check(geordie.visible and absf(geordie.global_position.x - stop - a.GEORDIE_AT) < 1.0 and geordie.lines.size() == a.FIX_LINES.size(),
+		"Geordie at the bonnet, fixing it")
+	_check(not m.is_busy and not m.band.locked and m.band.active.is_active and m.band.camera.target == m.band.active,
+		"then the game starts")
+	_check(game.get_flag(&"static_map_arrived"), "the arrival plays once")
+
+
+## Back on the map after the arrival: straight in, the van where it broke down.
+func _test_arrived_map() -> void:
+	router.pending_spawn = &""
+	var m = load(MAP).instantiate()
+	root.add_child(m)
+	await _frames(5)
+	var van = m.find_child("Van", true, false)
+	_check(not m.get_node("Arrival").playing and not m.is_busy and van.broken and m.band.members.all(func(b): return b.visible),
+		"after the arrival: no film again, the van broken down")
+	var sc = m.find_child("Scenery", true, false)
+	_check(sc.layers().any(func(l): return l.has("fade") and l.has("glow")), "the far tower's door glows down the road")
+	m.queue_free()
 	await _frames(2)
 
 

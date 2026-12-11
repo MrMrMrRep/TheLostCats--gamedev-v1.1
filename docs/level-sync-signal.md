@@ -9,7 +9,7 @@ differs from the doc.
 | What | Where |
 |---|---|
 | The film (an animated comic: van → radio glitch → the moon tears → the Static) | `scenes/story/static_transition.tscn`, `scripts/story/static_transition.gd` (`StaticTransition`), `shaders/comic_grade.gdshader` |
-| The Static map (van → road → tower) | `scenes/world/static_map.tscn` (generator `tools/scene_edits/2026_12_11_make_static_map.gd`), `scripts/fx/static_water.gd` |
+| The Static map (the van breaks down → the road → the tower) | `scenes/world/static_map.tscn` (generator `tools/scene_edits/2026_12_11_make_static_map.gd`), `scripts/story/static_arrival.gd` (`StaticArrival`), `scripts/props/static/static_van.gd`, `scripts/fx/static_water.gd` |
 | The level | `scenes/levels/sync_signal.tscn` (generator `tools/scene_edits/2026_12_11_make_sync_signal.gd`), `scripts/levels/sync_signal.gd` (`SyncSignalLevel`) |
 | The props | `scripts/props/static/` |
 | The hack minigame | `scenes/minigames/signal_rewire/`, `scripts/minigames/signal_rewire/`, boards in `resources/minigames/rewire_puzzles/` (generator `tools/make_rewire_puzzles.gd`) |
@@ -17,7 +17,7 @@ differs from the doc.
 | Look | SpriteCook art in `assets/static/` (composed by `tools/static_art.py`), `scripts/fx/static_scenery.gd` + `static_scenery_presets.gd` (`StaticScenery`: the parallax backdrops), `scripts/fx/static_palette.gd`, `scripts/levels/static_block.gd`, `shaders/crt_signal.gdshader` |
 | Sound | `tools/make_static_audio.py` → `audio/music/static_ambient.wav`, `radio_detuned.wav`, 24 sfx |
 | Tests | `tests/test_signal_rewire.gd` (the minigame), `tests/test_sync_signal.gd` (level, film, map, level selection) |
-| Screenshots | `tools/level_capture.gd` (a level at chosen spawns), `tools/film_capture.gd` (the film at chosen seconds) |
+| Screenshots | `tools/level_capture.gd` (a level at chosen spawns; `--times=` for a cutscene, `--flags=static_map_arrived` to skip the arrival), `tools/film_capture.gd` (the film at chosen seconds) |
 
 ## The flow
 
@@ -34,11 +34,22 @@ differs from the doc.
    between 42 s and 62 s. Sets `static_film_seen`, puts all five in the
    party, goes to the Static map.
 3. The Static map (`static_map.tscn`): the same side view as the city map,
-   at the map's 1x scale, 4,800 px of road on a causeway: the van and
-   Geordie at the west end, then the starry sky, the green moon, floating
-   coral rocks, teal ridges, the eye in the sea (it blinks), dishes and
-   pylons, the dark sea mirroring all of it, the tower at the east end. Its
-   door (`TowerDoor`, sets `static_map_walked`) leads into Sync Signal.
+   at the map's 1x scale, 9,600 px of road on a causeway. It opens with **the
+   arrival** (`scripts/story/static_arrival.gd`, `StaticArrival`, 71 s, E /
+   Enter / Space skips, once: Game flag `static_map_arrived`): from black the
+   van crawls east (48 px/s) with all five in the back and Geordie at the
+   wheel, and they talk (where are we, the green moon, the eye in the water,
+   the dead radio, the clock stuck at 02:14). Halfway (28.5 s) the engine
+   coughs, clunks, groans and dies in black smoke; it stops at x 2,000. They
+   get out and talk: what now? Geordie spots a big door far down the road
+   (the far tower, in front of the green moon, its door glowing), stays with
+   the van to fix it, and sends the band to have a look. Then the game starts
+   (Joep). Geordie stays at the bonnet (`FIX_LINES`, a clank now and then);
+   the van keeps smoking. East of it: floating coral rocks, the eye in the
+   sea (it blinks), dishes and pylons, the dark sea mirroring all of it, the
+   tower at the east end. Its door (`TowerDoor`, sets `static_map_walked`)
+   leads into Sync Signal. Sounds: `van_engine` (loop), `van_sputter`,
+   `van_clunk`, `van_groan`, `van_die`, `steam_hiss` (`tools/make_static_audio.py`).
 4. Sync Signal: five rooms, all five members, no solo respawn, doors move
    the whole band, one Showstopper charge.
 5. Out of the exit (after the Master Switch): the result card

@@ -18,6 +18,9 @@ extends Node2D
 ##   drift    px per s sideways       blink  Vector2(every s, shut s): shows tex2
 ##   lights   [[Vector2 texture px, Color, period s], ...]: blinking beacons
 ##   grad     [top Color, bottom Color] with h: a gradient band (no tex)
+##   glow     [[Vector2 texture px, Color, radius px], ...]: a soft pulsing halo (a lit doorway)
+##   fade     Vector2(x0, x1): fades out as the view's middle goes from x0 to
+##            x1 (from the rect's left): a far landmark gone once the real one shows
 
 const VIEW := Vector2(320, 180)             # in the editor: a level's 2x view (the Static map's is 640 x 360)
 
@@ -127,6 +130,11 @@ func _draw_layers(on: CanvasItem, front: bool) -> void:
 		var top := bottom - size.y
 		var rep: float = l.get("rep", 0.0)
 		var mod: Color = l.get("mod", Color.WHITE)
+		if l.has("fade"):
+			var fd: Vector2 = l["fade"]
+			mod.a *= 1.0 - smoothstep(fd.x, fd.y, view.get_center().x - rect.position.x)
+			if mod.a <= 0.0:
+				continue
 		var k0 := 0
 		var k1 := 0
 		if rep > 0.0:
@@ -135,11 +143,14 @@ func _draw_layers(on: CanvasItem, front: bool) -> void:
 		for k in range(k0, k1 + 1):
 			var dest := Rect2(x + k * rep, top, size.x, size.y)
 			_blit(on, tex, dest, clip, mod, s)
+			if l.has("glow"):
+				for gl: Array in l["glow"]:
+					_glow(on, dest.position + Vector2(gl[0]) * s, Color(gl[1], gl[1].a * mod.a), gl[2], clip)
 			if l.has("lights"):
 				for li: Array in l["lights"]:
 					var p: Vector2 = dest.position + Vector2(li[0]) * s
 					if clip.has_point(p):
-						_light(on, p, li[1], li[2], k)
+						_light(on, p, Color(li[1], li[1].a * mod.a), li[2], k)
 
 
 func _texture(l: Dictionary) -> Texture2D:
@@ -178,6 +189,15 @@ func _band(on: CanvasItem, r: Rect2, top: Color, bot: Color, clip: Rect2) -> voi
 	var b := top.lerp(bot, k1)
 	on.draw_polygon(PackedVector2Array([c.position, Vector2(c.end.x, c.position.y), c.end, Vector2(c.position.x, c.end.y)]),
 		PackedColorArray([a, a, b, b]))
+
+
+func _glow(on: CanvasItem, p: Vector2, c: Color, r: float, clip: Rect2) -> void:
+	if not clip.grow(r).has_point(p):
+		return
+	var pulse := 0.75 + 0.25 * sin(_t * 1.7)
+	for i in 4:
+		var k := 1.0 - i / 4.0
+		on.draw_circle(p, r * k, Color(c, c.a * 0.16 * pulse))
 
 
 func _light(on: CanvasItem, p: Vector2, c: Color, period: float, k: int) -> void:

@@ -9,12 +9,17 @@ extends SceneTree
 ## own start), optionally +dx[:dy] world px from it: the level is loaded at
 ## that spawn, the band placed there. One PNG per spot (<scene>_<spot>.png).
 ## Prints "captured <path>" for each, then quits.
+## --times=2,30,45 instead shoots each spot at those seconds after it loads
+## (a cutscene: the Static map's arrival), <scene>_<spot>_t<s>.png;
+## --flags=static_map_arrived sets Game flags first (skip that cutscene).
 
 var scene := ""
 var spots: PackedStringArray = []
 var out := ""
 var chapter := "D"
 var wait := 40
+var times: PackedFloat64Array = []
+var flags: PackedStringArray = []
 
 
 func _initialize() -> void:
@@ -27,6 +32,11 @@ func _initialize() -> void:
 			out = a.trim_prefix("--out=")
 		elif a.begins_with("--chapter="):
 			chapter = a.trim_prefix("--chapter=")
+		elif a.begins_with("--times="):
+			for t in a.trim_prefix("--times=").split(","):
+				times.append(float(t))
+		elif a.begins_with("--flags="):
+			flags = a.trim_prefix("--flags=").split(",")
 		elif a.begins_with("--wait="):
 			wait = int(a.trim_prefix("--wait="))
 	_run.call_deferred()
@@ -48,6 +58,8 @@ func _run() -> void:
 		var story: Dictionary = title.story_flags(chapter)
 		for f in story:
 			game.set_flag(f, story[f])
+		for f in flags:
+			game.set_flag(StringName(f))
 		game.party.assign(game.MEMBERS)
 		router.pending_spawn = StringName("" if spawn == "start" else spawn)
 		paused = false
@@ -58,12 +70,25 @@ func _run() -> void:
 		var band = lv.get_node_or_null("Band")
 		if band and off != Vector2.ZERO:
 			band.place_at(band.active.global_position + off)
-		for i in wait:
-			await process_frame
-		var path := "%s/%s_%s.png" % [out, tag, spot.replace("+", "_").replace(":", "_")]
-		root.get_texture().get_image().save_png(path)
-		print("captured ", path)
+		var name := "%s/%s_%s" % [out, tag, spot.replace("+", "_").replace(":", "_")]
+		if times.is_empty():
+			for i in wait:
+				await process_frame
+			_shot(name + ".png")
+		else:
+			var gone := 10.0 / 60.0
+			for t in times:
+				if t > gone:
+					await create_timer(t - gone, true, false, true).timeout
+					gone = t
+				await process_frame
+				_shot("%s_t%04.1f.png" % [name, t])
 		lv.queue_free()
 		for i in 3:
 			await process_frame
 	quit()
+
+
+func _shot(path: String) -> void:
+	root.get_texture().get_image().save_png(path)
+	print("captured ", path)
