@@ -51,7 +51,10 @@ differs from the doc.
    coming in (the camera pulls out wide, looking east), stays with
    the van to fix it, and sends the band to have a look. Then the game starts
    (Joep). Geordy stays at the bonnet (`FIX_LINES`, a clank now and then);
-   the van keeps smoking. East of it: floating coral rocks, the eye in the
+   the van keeps smoking. In the road just ahead of it (x 2,150) lies the
+   **frequency gun** (`FreqGun`, an `ItemPickup`; for now: "we'll find it
+   somewhere"): walk over it, R draws it, A fires, 8 ways
+   ([`skills.md`](skills.md)). East of it: floating coral rocks, the eye in the
    sea (it blinks), dishes and pylons, the dark sea mirroring all of it, the
    tower at the east end. Its door (`TowerDoor`, sets `static_map_walked`)
    leads into Sync Signal. Sounds: `van_engine` (loop), `van_sputter`,

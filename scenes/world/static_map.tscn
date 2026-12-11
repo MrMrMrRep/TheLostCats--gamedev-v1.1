@@ -16,6 +16,8 @@
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="14_2tuy8"]
 [ext_resource type="PackedScene" path="res://scenes/ui/debug_overlay.tscn" id="15_ec36y"]
 [ext_resource type="Script" path="res://scripts/ui/debug_overlay.gd" id="16_scp1n"]
+[ext_resource type="Script" path="res://scripts/props/item_pickup.gd" id="17_gunpk"]
+[ext_resource type="Resource" path="res://resources/items/freq_gun.tres" id="18_fqgun"]
 
 [node name="StaticMap" type="Node2D" unique_id=654072315]
 script = ExtResource("1_j0d2m")
@@ -61,6 +63,11 @@ lines = PackedStringArray("She\'s not dead. She\'s just... thinking about it.", 
 
 [node name="Start" type="Marker2D" parent="Rooms/Road" unique_id=1414503128]
 position = Vector2(2080, 216)
+
+[node name="FreqGun" type="Area2D" parent="Rooms/Road"]
+position = Vector2(2150, 216)
+script = ExtResource("17_gunpk")
+item = ExtResource("18_fqgun")
 
 [node name="TowerDoor" type="Area2D" parent="Rooms/Road" unique_id=1237789588]
 position = Vector2(9422, 216)
