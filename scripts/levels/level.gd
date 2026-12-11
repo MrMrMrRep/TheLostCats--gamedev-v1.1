@@ -25,6 +25,7 @@ const RESPAWN_GRACE := 1.0                  # i-frames after a respawn
 @export var party_only := true              ## only the party chosen at the base comes in (off: the base itself)
 @export var hide_missing := false           ## leave out who's lost in the story (Game.missing: Geoff at the base)
 @export var music: StringName = &""         ## the level's music (empty: tense in levels, calm at the base)
+@export var camera_zoom := Vector2.ZERO     ## the camera's zoom here (zero: the band camera's own, 2x)
 @export_group("Skills v3 rules")
 @export var solo_respawn := false           ## only the dead member respawns (their checkpoint, full HP); the world doesn't reset
 @export var doors_move_active_only := false ## a door takes just the active member (Lost Vikings style)
@@ -69,6 +70,8 @@ func _ready() -> void:
 	for m in band.members:
 		m.health.died.connect(kill.bind(m, &"hurt"))
 		GameFeel.hook_member(m, self)
+	if camera_zoom != Vector2.ZERO:
+		band.camera.set_scene_zoom(camera_zoom)
 	band.active_changed.connect(func(_m: BandMember, _i: int) -> void: Audio.sfx(&"switch"))
 	band.gather_filter = func(m: BandMember) -> bool: return room_of_member(m) == room_of_member(band.active)
 	band.same_room = func(a: BandMember, b: BandMember) -> bool: return room_of_member(a) == room_of_member(b)

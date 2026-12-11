@@ -11,6 +11,7 @@ godot --headless --disable-crash-handler --path . --import   # after new assets
 tools/run_tests.sh                                       # all headless tests, in parallel (~5 min); --quick skips test_world (~1.5 min); or name one: test_world
 godot --display-driver x11 --rendering-driver opengl3 --rendering-method gl_compatibility --audio-driver Dummy --path .   # play (no GPU)
 godot ... --path . --script res://tools/profile_rooms.gd -- [--scene=res://...] [--attribute]   # frame time per room (same flags as play)
+godot ... --path . --script res://tools/level_capture.gd -- --scene=res://... --at=start,C2+300 --out=$PWD/.shots   # screenshots of a level (film: tools/film_capture.gd)
 ```
 CI: `.github/workflows/tests.yml` (PRs and `main`: quick and slow suites side by side), `.github/workflows/web.yml` (after Tests pass on `main` → Web export → `gh-pages`; no second test run).
 

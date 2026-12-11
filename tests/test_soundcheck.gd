@@ -10,7 +10,7 @@ extends SceneTree
 ## Run: godot --headless --path . --script res://tests/test_soundcheck.gd
 ## Game classes stay untyped (see test_level.gd).
 
-const EXPECTED_CHECKS := 38
+const EXPECTED_CHECKS := 39
 const SOUNDCHECK := "res://scenes/levels/soundcheck.tscn"
 const TITLE := "res://scripts/ui/title_screen.gd"
 ## LEVELS spawn -> the room it should start in.
@@ -139,6 +139,12 @@ func _test_performance() -> void:
 	for a in arts:
 		layered = layered and a.get_child_count(true) == 1 and a.get_child(0, true).name == "_Weather"
 	_check(layered, "the back walls draw once; only their weather layer redraws")
+	var hall = load("res://scenes/levels/abilities_test.tscn").instantiate()
+	root.add_child(hall)
+	await _frames(3)
+	_check(hall.get_node("Backdrops/HallWall") is BaseRoomArt and PatternTexture._cache.has("base_bricks"),
+		"the practice hall's brick wall is a tiled pattern too (was ~17,000 rects)")
+	hall.queue_free()
 	_check(lv.get_node("Backdrops/AlleyArt")._t > 0.5 and lv.get_node("Backdrops/NeonRoofArt")._t == 0.0,
 		"the rain falls where the camera is, and rests off screen")
 	lv.queue_free()

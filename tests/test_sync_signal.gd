@@ -1,18 +1,21 @@
 extends SceneTree
 ## Headless checks for "Static Between Stations": Sync Signal
-## (scenes/levels/sync_signal.tscn, docs/level-sync-signal.md) and the film
-## into it (scenes/story/static_transition.tscn). Exits 1 on failure.
+## (scenes/levels/sync_signal.tscn, docs/level-sync-signal.md), the comic film
+## into the Static (scenes/story/static_transition.tscn) and the Static map
+## between them (scenes/world/static_map.tscn). Exits 1 on failure.
 ##   the start, the hack panels (Joep only; backing out leaves them usable;
 ##   solving applies the effect), Split Frequency's three-way gate and its
 ##   hunter, Carrier Lock's armed levers, Echo Sync's echoes, trap floor and
 ##   Core, Phase Gauntlet's lasers and corridor, the four-way Master Sync, the
-##   Master Switch and the ranking; the film's length and its skip.
+##   Master Switch and the ranking; the film's length, colour shift and skip;
+##   the map's tower door, water, camera and scenery; the rooms' scenery.
 ## Run: godot --headless --path . --script res://tests/test_sync_signal.gd
 ## Game classes stay untyped (see test_level.gd).
 
-const EXPECTED_CHECKS := 96
+const EXPECTED_CHECKS := 106
 const LEVEL := "res://scenes/levels/sync_signal.tscn"
 const FILM := "res://scenes/story/static_transition.tscn"
+const MAP := "res://scenes/world/static_map.tscn"
 const T := 24.0
 
 var failures := 0
@@ -41,6 +44,7 @@ func _run() -> void:
 	lv.queue_free()
 	await _frames(2)
 	await _test_film()
+	await _test_static_map()
 	await _test_level_selection()
 
 	if checks != EXPECTED_CHECKS:
@@ -364,19 +368,58 @@ func _test_ranking() -> void:
 func _test_film() -> void:
 	_check(ResourceLoader.exists(FILM), "the van-radio film exists")
 	var film = load(FILM).instantiate()
-	_check(film.total_time() <= 75.0 and film.total_time() >= 50.0, "the film runs under 75 s (%.1f)" % film.total_time())
+	_check(film.total_time() <= 100.0 and film.total_time() >= 75.0, "the comic film runs 75-100 s (%.1f)" % film.total_time())
 	root.add_child(film)
 	await _seconds(1.0)
 	_check(film.beat_name() != "", "it plays its beats (%s)" % film.beat_name())
+	var arts := {}
+	for page: String in film.PAGES:
+		for p: Array in film.PAGES[page]:
+			if ResourceLoader.exists(film.ART % p[0]):
+				arts[p[0]] = true
+	_check(arts.size() >= 10, "the pages are painted panels (%d pictures)" % arts.size())
+	film.t = 5.0
+	var city: float = film.shift()
+	film.t = film.total_time() - 2.0
+	_check(city < 0.05 and film.shift() > 0.95, "city colours first, the Static's at the end")
+	film.t = 1.0
 	var target: Array = []
 	film.finished.connect(func(path: String) -> void: target.append(path))
 	film.go_on = false                      # the test stays here
 	film.skip()
 	await _frames(3)
-	_check(target == [LEVEL], "skip: straight on to Sync Signal")
+	_check(target == [MAP], "skip: on to the Static map")
 	film.queue_free()
 	var sc := FileAccess.get_file_as_string("res://scenes/levels/soundcheck.tscn")
 	_check(sc.contains("static_transition.tscn") and sc.contains("cafe_finished"), "the soundcheck's exit leads into the film")
+
+
+## The Static overworld: the road from the van to the tower, which leads into
+## Sync Signal; its own scenery, water and a 1x camera.
+func _test_static_map() -> void:
+	_check(ResourceLoader.exists(MAP), "the Static map exists")
+	router.pending_spawn = &""
+	game.level_flags = {}
+	var m = load(MAP).instantiate()
+	root.add_child(m)
+	await _frames(5)
+	var door = m.find_child("TowerDoor", true, false)
+	_check(door != null and door.target_scene == LEVEL, "the tower door leads into Sync Signal")
+	_check(m.find_child("Start", true, false) != null and m.find_child("Band", true, false) != null, "the map has Start and the band")
+	_check(_is(m.find_child("Water", true, false), "static_water.gd"), "the Static sea mirrors the sky")
+	var sc = m.find_child("Scenery", true, false)
+	_check(_is(sc, "static_scenery.gd") and sc.preset == "map" and sc.layers().size() >= 15, "the Static scenery: its own sky, moon, peaks and road")
+	_check(m.band.camera.zoom.is_equal_approx(Vector2.ONE), "the map is seen at map scale (1x)")
+	m.queue_free()
+	await _frames(2)
+	var l = await _load()
+	var rooms := {}
+	for node in l.find_children("*", "Node2D", true, false):
+		if _is(node, "static_scenery.gd") and not node.layers().is_empty():
+			rooms[node.preset] = true
+	_check(rooms.size() == 5, "each Sync Signal room has its own Static scenery (%d)" % rooms.size())
+	l.queue_free()
+	await _frames(2)
 
 
 ## The title screen's level selection: chapter D, the film and each room.
@@ -386,6 +429,7 @@ func _test_level_selection() -> void:
 	var d: Dictionary = title.story_flags("D")
 	_check(d.get(&"cafe_finished", false) and d.get(&"quest_geoff") == "done", "chapter D: after the first gig")
 	_check(title.LEVELS.any(func(l): return l[1] == FILM and l[3] == "D"), "the film is in the level selection")
+	_check(title.LEVELS.any(func(l): return l[1] == MAP and l[3] == "D"), "the Static map is in the level selection")
 	var n := 0
 	for l: Array in title.LEVELS:
 		if l[1] != LEVEL:
@@ -406,6 +450,10 @@ func _load(spawn := &""):
 	root.add_child(l)
 	await _frames(5)
 	return l
+
+
+func _is(node, script_file: String) -> bool:
+	return node != null and node.get_script() != null and String(node.get_script().resource_path).ends_with(script_file)
 
 
 func _frames(n: int) -> void:

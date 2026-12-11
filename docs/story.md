@@ -55,7 +55,8 @@ Full page: [`level-sync-signal.md`](level-sync-signal.md).
 
 | Step | Where | What happens | Flags |
 |---|---|---|---|
-| The film | `scenes/story/static_transition.tscn` (`StaticTransition`) | 65 s, skippable: Café De Kat at night, all five into the van (Geordie drives, Geoff in the front), the van radio drifts off station and glitches, the city smears into static, the van rolls into the Static, the radio tower, the title card. | `static_film_seen` |
+| The film | `scenes/story/static_transition.tscn` (`StaticTransition`) | 92 s animated comic, skippable: Café De Kat at 02:14 in the rain, all five into the van (Geordie drives, Geoff in the front), the hand on the radio dial, four faces in the rear-view mirror, the moon over the road and the page tearing, the skull in the mirror, the Static (the eye in the sea), the tower, the title card. The city's colours turn into the Static's halfway. | `static_film_seen` |
+| The Static map | `scenes/world/static_map.tscn` | The road from the van to the radio tower on a causeway over a dark sea; Geordie by the van. The tower door leads into Sync Signal. | `static_map_walked` |
 | Sync Signal | `scenes/levels/sync_signal.tscn` (`SyncSignalLevel`) | Five rooms (Split Frequency, Carrier Lock, Echo Sync, Phase Gauntlet, Master Sync); every big gate needs several members at once; Joep's Signal Rewire hack panels; Frequency Hunters, Echo Doubles, carrier lasers. The Master Switch clears the static. Result card: FINISHED, or COMPLETED with the three voices, the fragment and Geoff's switch. | level: `r1_gate_open`, `r2_stairs`, `core_synced`, `r4_synced`, `master_unlocked`, `master_thrown`, `static_cleared`; Game: `sync_signal_finished` |
 | Back | map, Café De Kat's door | "Tour day 1 complete! The Static is quiet... for now": the end, for now. Geordie: the van radio stays off. | |
 
@@ -63,7 +64,7 @@ Full page: [`level-sync-signal.md`](level-sync-signal.md).
 chapter, story flags = `cafe_finished`.)
 
 **Testing**: the title menu's **Level selection** starts any chapter (map or
-level), any soundcheck room, the Static film or any Sync Signal room, with the story flags (`TitleScreen.story_flags`)
+level), any soundcheck room, the Static film, the Static map or any Sync Signal room, with the story flags (`TitleScreen.story_flags`)
 and level flags (`Game.level_flags`) it would have by then.
 
 After chapter A the storage is the band's garage-to-be: the yard shows "THE
