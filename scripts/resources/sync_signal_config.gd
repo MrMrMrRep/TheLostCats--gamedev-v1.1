@@ -59,7 +59,7 @@ static var _default: SyncSignalConfig
 
 @export_group("Finale")
 @export var elite_spawn_delay := 1.0        ## after the first of the four goes live
-@export var geordie_idle := 20.0            ## no input this long: Geordie on the radio
+@export var geordie_idle := 20.0            ## no input this long: Geordy on the radio
 
 
 static func get_default() -> SyncSignalConfig:

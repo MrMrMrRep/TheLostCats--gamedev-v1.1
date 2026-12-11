@@ -45,7 +45,7 @@ Rules: **no pure black** (the darkest colour is navy/glass); **light from the to
 
 **The art is painted, not drawn in code.** Every picture of the Static was generated with SpriteCook (HD, from the reference paintings and the band line-up as style guides; the asset ids are in `assets/static/spritecook-assets.json`) and composed by `tools/static_art.py` (crop, seam-dither, resize) into `assets/static/map/` (the overworld's layers), `assets/static/level/` (Sync Signal's skies, props and ground tile) and `assets/static/film/` (the comic film's panels). The raw picks are in `assets/static/src/` (Godot ignores it). The code lays them out: `StaticScenery` (`scripts/fx/static_scenery.gd`, presets in `static_scenery_presets.gd`) draws parallax layers with bobbing rocks, a blinking eye, drifting parts and blinking aerial lights; the sea is `StaticWater`. These pictures aren't held to the 32 colours and `tools/check_palette.py` doesn't cover them; the rules that hold: no pure black, light from the top-left, the band stays the brightest, most saturated thing on screen.
 
-The film is HD comic art (linear filtering) with a grade pass (`shaders/comic_grade.gdshader`): the city's warm colours first, then from 42 s to 62 s it snaps the page to the Static's colours, with grain and a vignette. The Signal Rewire minigame keeps its CRT pass (`shaders/crt_signal.gdshader`).
+The film is HD comic art (linear filtering) with a grade pass (`shaders/comic_grade.gdshader`): the city's warm colours first, then from 43 s to 56 s it snaps the page to the Static's colours, with grain and a vignette. The Signal Rewire minigame keeps its CRT pass (`shaders/crt_signal.gdshader`).
 
 ## 4. Screen layout (world map, 640×360 view at 1×)
 - Sky: y 0–206 (the houses take the lower part)
@@ -91,7 +91,7 @@ So new band sprites drop straight into the engine:
 - **Minimum animations** (row names): `idle`, `run`, `jump_start`, `jump`, `fall`, `land`, `hurt`, `death`
 - **Ability animations** (any order, any frame count): Joep `climb`, `wall_slide`; Jay `push`, `throw`, `bass_wave`; Nikki `hover` (standing on the guitar); The Germ `punch`, `air_attack` (ground pound), `shield`, `shield_up`; Geoff `talk`, `bubble`; everyone `drink`, `ride_bike` (sitting)
 - Per sheet, describe it in a `<instrument>_<name>.json` next to the sheet (same shape as `public/assets/amwoods/assets.json`; `tools/sync_sprites.sh` copies finished sheets in from the separate `the-lost-cats--assets` repo) (`frame_size`, `columns`, `animations: [{name, frames: [[col,row]...], fps, loop}]`). The engine builds the SpriteFrames from that
-- **NPCs in the band's format**: Geordie (tour manager, drives the van) is `assets/sprites/characters/npc_geordie/` (built by `tools/spritecook/geordie.py` from `tools/spritecook/geordie_src/`, then `tools/build_member_frames.py npc_geordie`): `idle_breathing`, `walk`, `idle_drinking` (energy drink), `idle_smoking` (cigarillo), `rock_out` (devil horns, headbang). Pink hair under a black paisley bandana, short dark beard, black skull tank top, tattoo sleeves. An `Npc` with a sheet like this is drawn at the band's size and plays its `idle_extras` now and then; in the van he sits at the wheel (`Vehicle.driver`)
+- **NPCs in the band's format**: Geordy (tour manager, drives the van) is `assets/sprites/characters/npc_geordie/` (built by `tools/spritecook/geordie.py` from `tools/spritecook/geordie_src/`, then `tools/build_member_frames.py npc_geordie`): `idle_breathing`, `walk`, `idle_drinking` (energy drink), `idle_smoking` (cigarillo), `rock_out` (devil horns, headbang). Pink hair under a black paisley bandana, short dark beard, black skull tank top, tattoo sleeves. An `Npc` with a sheet like this is drawn at the band's size and plays its `idle_extras` now and then; in the van he sits at the wheel (`Vehicle.driver`)
 - Silhouettes should tell members apart at 32 px: Geoff (mic, singer pose), Jay (bass), Joep (keys/keytar), Nikki (guitar), The Germ (drumsticks, sturdy build)
 
 ## 9. Decisions so far (2026-10-19)
@@ -129,7 +129,7 @@ Zoom changes ease (~1.6 s) when you enter or leave a zone. It's pixel-perfect at
 - **Time only runs on the world map / road**, never in levels (gigs are their own scenes)
 - **One tour day ≈ 8 minutes of map time**: morning 2 min → afternoon 3 min → evening 1.5 min → night 1.5 min. Visiting a gig skips you to after the show (night). Sleeping (studio/hotel/van) jumps to the next morning = next tour day
 - **Visual**: sky palette and lighting shift (day → golden evening → blue night), sun/moon, stars; windows light up, street lamps and van headlights glow (as in your night references)
-- **Gameplay** (after v1, one at a time): venues open in the evening ("soundcheck at 4"); shops have opening hours; NPCs move around (Geordie at the studio by day, at the venue at night); **police patrol the highway at night** (GDD); calmer radio by night; more fans in the evening
+- **Gameplay** (after v1, one at a time): venues open in the evening ("soundcheck at 4"); shops have opening hours; NPCs move around (Geordy at the studio by day, at the venue at night); **police patrol the highway at night** (GDD); calmer radio by night; more fans in the evening
 - **v1**: the visual cycle plus venue opening hours. The rest after v1
 
 ## 12. Band van (first pass: `public/assets/vehicles/band_van.png`)

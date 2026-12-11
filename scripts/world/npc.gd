@@ -3,7 +3,7 @@ class_name Npc
 extends Interactable
 ## A person on the world map you can talk to (E). Place as many as you like:
 ## duplicate one in the editor, drag it, and set its name, look and `talk_lines`
-## lines in the inspector. Only the one with `tour_quest` on (Geordie) gives
+## lines in the inspector. Only the one with `tour_quest` on (Geordy) gives
 ## the story's quests (Story): the gate code (chapter A; the loading itself
 ## is in the storage level), where Geoff is (chapter B), the gig (chapter C,
 ## Café De Kat). He shows "!" while he has the code for you. While the band
@@ -11,7 +11,7 @@ extends Interactable
 
 const MARKER_COLOR := WorldPalette.O3
 
-@export var speaker := "Geordie"            ## name shown in the dialogue box
+@export var speaker := "Geordy"            ## name shown in the dialogue box
 @export var tint := Color(0.75, 0.6, 0.45):  ## colour of the placeholder sprite
 	set(value):
 		tint = value
@@ -23,11 +23,11 @@ const MARKER_COLOR := WorldPalette.O3
 		face_left = value
 		if _sprite:
 			_sprite.flip_h = value
-@export var tour_quest := false             ## on for Geordie: gives the tour quest (his lines are in npc.gd)
+@export var tour_quest := false             ## on for Geordy: gives the tour quest (his lines are in npc.gd)
 ## What they say, one box per line (when `tour_quest` is off).
 @export_multiline var talk_lines: PackedStringArray = ["Lovely day for it."]
 ## Now and then, instead of breathing, one of these plays once (a sheet in the
-## band's format, e.g. Geordie's: idle_drinking, idle_smoking, rock_out).
+## band's format, e.g. Geordy's: idle_drinking, idle_smoking, rock_out).
 @export var idle_extras: PackedStringArray = []
 @export var idle_extra_every := Vector2(5.0, 9.0)   ## seconds between them (min, max)
 
@@ -38,7 +38,7 @@ const BAND_OFFSET := Vector2(0, -48)
 const PLACEHOLDER_OFFSET := Vector2(0, -28)
 
 var _sprite: AnimatedSprite2D
-var away := false                           # Geordie: off driving the van
+var away := false                           # Geordy: off driving the van
 var _idle_anim := &"idle"
 var _extra_in := 0.0
 
@@ -66,7 +66,7 @@ func _ready() -> void:
 		_update_presence()
 
 
-## Geordie is in the storage yard with the van while the band loads it.
+## Geordy is in the storage yard with the van while the band loads it.
 func _update_presence() -> void:
 	visible = not away and not (tour_quest and Game.get_flag(&"storage_gate_open") and not Game.get_flag(&"van_loaded"))
 

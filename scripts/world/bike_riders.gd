@@ -3,7 +3,8 @@ extends RefCounted
 ## Riding clips for the members who don't have them in their own sheet yet
 ## (only Joep's sheet has bike_pedal / bike_roll). tools/make_bike_riders.py
 ## builds them from Joep's frames: assets/sprites/vehicles/bike_ride_<id>.png,
-## 8 frames of 96 px, row 0 pedal, row 1 roll. Kept apart from jtc_bike.gd,
+## 8 frames of 96 px, row 0 pedal, row 1 roll (bike_ride_<id>_gig.png once
+## Geoff wears his gig clothes). Kept apart from jtc_bike.gd,
 ## which tools/sync_sprites.sh overwrites from the asset repo.
 
 const STRIP := "res://assets/sprites/vehicles/bike_ride_%s.png"
@@ -19,6 +20,9 @@ static func ensure(m: BandMember) -> void:
 	if m.sprite.sprite_frames == null or JTCBike.has_bike_art(m) or m.profile == null:
 		return
 	var path := STRIP % m.profile.id
+	if m.profile.gig_frames and m.profile.frames_now() == m.profile.gig_frames \
+			and ResourceLoader.exists(STRIP % (String(m.profile.id) + "_gig")):
+		path = STRIP % (String(m.profile.id) + "_gig")   # Geoff dressed for the gig
 	if not ResourceLoader.exists(path):
 		return
 	var tex: Texture2D = load(path)

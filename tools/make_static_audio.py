@@ -141,6 +141,7 @@ def effects():
     add(b, 0, 2.0, note(57), "pulse", 0.08, 0.002, 0.6)
     noise(b, 0, 0.3, 0.5, 0.1, 0.3); out["title_hit"] = b
     out.update(van_effects())
+    out.update(film_storm())
     return out
 
 
@@ -220,6 +221,48 @@ def van_effects():
     noise(b, 0, 2.0, 0.35, 1.2, 0.15)
     hiss(b, 0, 2.0, 0.12, 0.9, 0.1)
     out["steam_hiss"] = b
+    return out
+
+
+def film_storm():
+    """The film's storm (StaticTransition): thunder, rain, the radio's noise
+    turned all the way up. Made after the rest, so their sounds don't change."""
+    rng = random.Random(77)
+    out = {}
+    # thunder: a crack, then a long rolling rumble
+    b = sfx(4.0)
+    last = 0.0
+    for i in range(len(b)):
+        t = i / RATE
+        last = last * 0.985 + rng.uniform(-1, 1) * 0.015
+        roll = 0.55 + 0.45 * math.sin(2 * math.pi * 1.3 * t) * math.sin(2 * math.pi * 0.41 * t + 1.0)
+        b[i] += last * 9.0 * roll * min(1.0, t / 0.05) * math.exp(-t / 1.6)
+    for i in range(int(0.35 * RATE)):
+        t = i / RATE
+        b[i] += rng.uniform(-1, 1) * 0.9 * math.exp(-t / 0.07)
+    add(b, 0, 1.2, 42, "sine", 0.5, 0.002, 0.5, slide=-0.3)
+    out["thunder"] = b
+    # the radio's noise, flat out: clipped white noise with crackle
+    b = sfx(1.4)
+    for i in range(len(b)):
+        t = i / RATE
+        v = rng.uniform(-1, 1) * 2.2
+        if rng.random() < 0.002:
+            v *= 3
+        env = min(1.0, t / 0.01) * min(1.0, (1.4 - t) / 0.15)
+        b[i] = max(-1.0, min(1.0, v)) * env
+    out["static_burst"] = b
+    # rain on the roof and the street: soft noise and drops (loops)
+    b = sfx(6.0)
+    last = 0.0
+    for i in range(len(b)):
+        last = last * 0.7 + rng.uniform(-1, 1) * 0.3
+        b[i] += last * 0.18
+    for _ in range(900):
+        at = rng.randrange(len(b) - 200)
+        for j in range(160):
+            b[at + j] += rng.uniform(-1, 1) * 0.12 * math.exp(-j / 30)
+    out["rain_loop"] = b
     return out
 
 

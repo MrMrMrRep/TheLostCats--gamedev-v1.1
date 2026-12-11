@@ -13,7 +13,7 @@ Design decisions come from [`gdd-review.md`](gdd-review.md) (§2 fixes, §4 valu
 ### In v1
 - **World map (hand-built, ~6 screens wide, left and right of center):** band studio/storage (center, spawn), city strip on both sides with 1 shop, van parking, 1 venue door ("Café De Kat", club level), 1 service station (decor only), map edges blocked by "Road closed" signs.
 - **Vehicles:** bike (short distance, stops anywhere) and band van (fast, gets in/out only at parking spots).
-- **1 NPC questline:** Geordie (tour manager) at the studio → "Get to Café De Kat for soundcheck… and where is Geoff?" → level → back to Geordie → "Tour day 1 complete".
+- **1 NPC questline:** Geordy (tour manager) at the studio → "Get to Café De Kat for soundcheck… and where is Geoff?" → level → back to Geordy → "Tour day 1 complete".
 - **1 level with 4 rooms** + finale room "Find Geoff". Each room teaches or combines abilities.
 - **All 5 members playable**, switching with Tab/Q/E and 1–5, plus Gather.
 - **One core ability per member** (gating matrix in the review, §3.2) + shared drink rule (beer).
@@ -140,20 +140,20 @@ Reworked after the first playtests; full reference in [`skills.md`](skills.md).
 - [x] **Done when:** keycard and beer can be handed over, and Geoff follows the papers through a room ✅
 
 ### M8 — World map
-- [x] `scenes/world/world_map.tscn` (**main scene**, 3840 px, about 6 screens): road block → west city → **Studio** (Geordie, bikes) → van P → east city → service station + P → venue P → **Café De Kat** → road block. Canal houses, studio and venue fronts drawn in code (placeholder art)
+- [x] `scenes/world/world_map.tscn` (**main scene**, 3840 px, about 6 screens): road block → west city → **Studio** (Geordy, bikes) → van P → east city → service station + P → venue P → **Café De Kat** → road block. Canal houses, studio and venue fronts drawn in code (placeholder art)
 - [x] The band moves as a group: the active member leads, the others trail on the leader's exact path, 16 px apart (jumps included). No switching, no deaths
 - [x] **Bikes**: E at the bikes, the whole band rides at 1.6× walking speed; E anywhere to get off, the bikes stay parked there
 - [x] **Band van**: 3× walking speed with smooth acceleration; get in/out only at a **P** sign. Where you parked it is remembered across levels
 - [x] Doors: Café De Kat → the test level; the service station says "not open yet". Coming out of the level's last door brings you back to the venue
 - [x] Packages: +10 coins once (remembered); not collected from inside the van
-- [x] Geordie: "!" → dialogue box (typewriter, E advances) → quest "Get to Café De Kat" → after the gig "?" → "Tour day 1 complete!"
+- [x] Geordy: "!" → dialogue box (typewriter, E advances) → quest "Get to Café De Kat" → after the gig "?" → "Tour day 1 complete!"
 - [x] Map HUD: objective + coins + vehicle hint. Camera: zoom 1×, slower follow, look-ahead 80 px walking / 160 px driving. World text full size on the map
 - [x] Headless test `tests/test_world.gd` (38 checks)
 - [x] **Done when:** you can take the bike or van from the studio to the venue and enter it ✅
 - [x] **Art pass** (`docs/art-style.md`): sky + drifting clouds, parallax skyline / back street / polder (turbines, mills, cows, highway), new canal houses, 3 bridges, live canal reflection (`shaders/water_reflection.gdshader`), birds outside town, the black band van sprite. Zoom zones 3× studio, 2× city, 1× van in town, 0.5× outside town. The map is built by `tools/build_world_map.gd`
 - [x] **Studio door** → the abilities test level; its exit brings you back to the studio
 - [x] **Bigger map (9600 px)**: polder west with a farm (the van waits there), the canal centre twice as long (6 bridges, studio, Café De Kat), outskirts (service station, shopping centre, car parks, self storage) and **the band's storage** at the east end. Houses ~1.3× bigger
-- [x] **Storage gate**: locked keypad, Joep hacks it with his phone (gate opens on his hack-complete frame), then it's the door into the abilities level. Coming out of a level puts you back at the door you used. Geordie waits in front of the storage
+- [x] **Storage gate**: locked keypad, Joep hacks it with his phone (gate opens on his hack-complete frame), then it's the door into the abilities level. Coming out of a level puts you back at the door you used. Geordy waits in front of the storage
 - [x] **Vehicles**: engine/pedal pull that fades near top speed, coasting with drag, braking by steering back; the van pitches on a spring and puffs exhaust smoke
 - [x] **Map 18400 px, softer edges**: west of the centre the old town (churches, market square, bars and little shops), a park and the theatre, hotels; then a highway sweeps in from the distance and joins a long country road (~15 s by van). East of the centre new apartment blocks lead into the industrial outskirts
 - [x] **Traffic**: a back lane (behind the band, smaller, hazy; bikes in town) and a front lane outside town (in front of the band, reflected) — you pass and get passed, never bump. Van 2.2x walking speed; the driving zoom eases slowly (~10 s)
@@ -173,7 +173,7 @@ Blockout with grey tiles first, then dress with the amwoods tileset. One new ide
 - [x] **R4 Backstage:** combines all of the above. Split the team over two paths
 - [x] **Finale "Where is Geoff?":** Geoff is asleep in the drum case on top of the stage rig. The other four reach him (no Geoff abilities needed), then the rolling papers lure him to the exit
 - [x] Hidden extra NPC (Gwinny) with a faint sound cue, counts for "Completed"
-- [x] End screen: Finished / Completed (NPCs x/y), back to the world map → Geordie completes the quest
+- [x] End screen: Finished / Completed (NPCs x/y), back to the world map → Geordy completes the quest
 
 ### M10 — Pace, audio & juice
 - [x] Two music loops (calm world map / tense level), 1.5 s crossfade on door transitions (`scripts/autoload/audio.gd`)

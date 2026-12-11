@@ -34,7 +34,7 @@ The top folders are **depth layers**. Things lower in the list are drawn
 | PeopleBack / TrafficBack | Walkers and cars **behind** the band (code; see Zones) |
 | Signs | Speed signs, the fork, the overhead motorway signs (gantries) |
 | RoadBlockWest/East | The ends of the map (the van stops here) |
-| Places | Things you use: doors, the storage gate, Geordie, Start, bikes, van, P spots, packages |
+| Places | Things you use: doors, the storage gate, Geordy, Start, bikes, van, P spots, packages |
 | Band | The band |
 | PeopleFront / TrafficFront | Walkers and cars **in front of** the band |
 | Water | Ditch, canal, ditch: the water strips (resize them like boxes) |
@@ -119,10 +119,10 @@ Zones may touch but shouldn't overlap. Changes show when you press Play.
 
 ## 5. People you can talk to (NPCs)
 
-Geordie is in `Places/Storage`. To add someone: copy Geordie, drag the copy,
+Geordy is in `Places/Storage`. To add someone: copy Geordy, drag the copy,
 and in the Inspector:
 
-- turn **off** `tour_quest` (only Geordie gives the tour quest)
+- turn **off** `tour_quest` (only Geordy gives the tour quest)
 - `speaker`: their name in the dialogue box
 - `talk_lines`: what they say, one box per line
 - `tint`, `sprite_frames`, `face_left`: how they look

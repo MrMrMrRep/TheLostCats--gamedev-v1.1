@@ -6,6 +6,8 @@ extends Level
 ## (Level exports): solo respawn, doors take the active member only.
 ##   - Geoff: asleep at `geoff_spot` until the green-room gate (`green_gate`)
 ##     opens. Then he's found ("singer_found"), gets one Showstopper charge.
+##     He's in his gig clothes ("geoff_dressed"): black shirt half open, grey
+##     baggy trousers, sunglasses (the profile's gig_frames).
 ##   - The pump: breaking the clog ("broken_pump_clog") sets "pump_running":
 ##     the cellar drains, the gators calm down, the service lift works.
 ##   - The stage: the first member past `stage_x` brings on security, in waves
@@ -30,6 +32,7 @@ var _wave: Array[Enemy] = []
 
 func _ready() -> void:
 	super()
+	Game.set_flag(&"geoff_dressed")         # he got here first and changed for the gig (Story.dressed_for_gig)
 	geoff = band.member_by_id(&"geoff")
 	_gate = get_node_or_null(green_gate) as Gate
 	if geoff and not flag(&"singer_found"):

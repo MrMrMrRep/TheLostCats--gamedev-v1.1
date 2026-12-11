@@ -5,7 +5,7 @@ extends Node2D
 ## in the Static's cold light, its headlights the only warm light around.
 ## Parked (Split Frequency's start), or in the Static map's arrival
 ## (StaticArrival): it drives (`speed`, the wheels turn), the band in the
-## windows (`riders`, Geordie at the wheel), it sputters (`sputter` 0..1: it
+## windows (`riders`, Geordy at the wheel), it sputters (`sputter` 0..1: it
 ## shakes, the lights stutter, black coughs from the exhaust), and once it has
 ## `broken` down smoke and steam pour out from under the bonnet for good.
 ## Purely visual. Origin = between the tyres, on the ground.
@@ -129,7 +129,7 @@ func _draw() -> void:
 		draw_rect(Rect2(s[0], Vector2(1, 1)), Color(StaticPalette.WARM, 1.0 - s[2] / 0.5))
 
 
-## Who's inside, through the windows: Geordie in the cab, the band two to a
+## Who's inside, through the windows: Geordy in the cab, the band two to a
 ## rear window (the city van's seats, Vehicle.BACK_SEATS), then the glass over them.
 func _draw_riders(frame_at: Vector2) -> void:
 	var origin := Vector2(-FRAME.x / 2.0, -GROUND)

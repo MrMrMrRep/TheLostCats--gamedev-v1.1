@@ -94,7 +94,7 @@ garage_sign = NodePath("../GarageSign")
 [node name="Geordie" type="Area2D" parent="Rooms/Dock" unique_id=716922602]
 position = Vector2(228, 288)
 script = ExtResource("7_6v7vm")
-speaker = "Geordie"
+speaker = "Geordy"
 frames = ExtResource("8_26qfv")
 face_left = true
 lines = PackedStringArray("Hello!")

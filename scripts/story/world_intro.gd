@@ -5,11 +5,11 @@ extends Node
 ## up slowly and passes Nikki and Joep on foot ("eyo!" "Jay!!" "What is up
 ## guys!"), locks his bike by the storage gate, the three hang about and Joep
 ## and Jay light up. The band van rolls in from the east, music up loud,
-## Geordie driving and The Germ in the back; they park, get out, say hi and
+## Geordy driving and The Germ in the back; they park, get out, say hi and
 ## light up too. "Anyone seen or heard anything from Geoff?" "Nope." Then
-## Geordie sends them off to the International, and the game begins.
+## Geordy sends them off to the International, and the game begins.
 ## E / Enter / Space skips. Started by the WorldMap when `intro_pending` is set
-## (a new tour from the title screen); sets `intro_seen` (then: talk to Geordie).
+## (a new tour from the title screen); sets `intro_seen` (then: talk to Geordy).
 
 signal done
 
@@ -43,7 +43,7 @@ var _cam_x := 0.0
 var _cam_goal := 0.0
 var _cam_ease := 1.2
 var _t := 0.0
-var _smokers: Array[Node2D] = []            # Geordie's cigarette, on a sheet without a smoking clip
+var _smokers: Array[Node2D] = []            # Geordy's cigarette, on a sheet without a smoking clip
 var _moves := {}                            # BandMember -> [target x, speed]
 var _van_home := 0.0                        # where the van parks (its spot by the storage)
 var _ended := false
@@ -237,7 +237,7 @@ func _script() -> void:
 		_van.visible = true
 		_van.occupied = true
 		_van.riders.clear()
-		_van.driver = _geordie.sprite_frames    # Geordie at the wheel, the Germ in the back
+		_van.driver = _geordie.sprite_frames    # Geordy at the wheel, the Germ in the back
 		if _germ:
 			_van.riders.append(_germ.profile.sprite_frames)
 		if not map.radio.play_title("Drums Motif"):   # the band's own song, up loud
@@ -275,7 +275,7 @@ func _script() -> void:
 	walk.tween_property(_geordie, "global_position:x", gate_x - 150.0, 2.4)
 	_geordie_walk(true)
 	_talk = true                            # close in on the band for the conversation
-	_cam_goal = gate_x - 96.0               # the middle of the group (Geordie to Jay)
+	_cam_goal = gate_x - 96.0               # the middle of the group (Geordy to Jay)
 	_cam_ease = 1.0
 	await _wait(1.0)
 	_say_geordie("Morning, legends!")
@@ -347,7 +347,7 @@ func _finish() -> void:
 		if is_instance_valid(t):
 			t.quiet = false
 	_shade.color = Color(WorldPalette.W5, 0.0)
-	# Geordie's orders, in close-up (the map eases back out after).
+	# Geordy's orders, in close-up (the map eases back out after).
 	_talk = true
 	_cam_x = gate_x - 96.0
 	_cam_goal = _cam_x
@@ -356,7 +356,7 @@ func _finish() -> void:
 	map.zoom = _film_zoom(_zoom)
 	map.apply_view()
 	# The mission.
-	await map.dialogue.play("Geordie", [
+	await map.dialogue.play("Geordy", [
 		"We gotta get going! The gear first: it's all up in the storage.",
 		"Then we pick up Geoff. I talked with him this morning, he was at the International.",
 		"Come here a sec, I've got the gate code for you.",
@@ -420,7 +420,7 @@ func _geordie_walk(on: bool) -> void:
 		spr.play(_geordie._idle_anim)
 
 
-## Geordie lights up: his own smoking clip, or a drawn cigarette on an old sheet.
+## Geordy lights up: his own smoking clip, or a drawn cigarette on an old sheet.
 func _geordie_smokes() -> void:
 	if _geordie.play_extra(&"idle_smoking"):
 		return

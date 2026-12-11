@@ -870,5 +870,89 @@
     "asset_id": "f94b6d84-ae7f-4ea5-ba18-9ee0d4994565",
     "label": "Steeg seen straight on: an old brick warehouse house with shutters and crates (tools/spritecook/canal_kit_src/steeg_warehouse.png)",
     "sha12": "99faba9e3906"
+  },
+  "geoff_gig_base": {
+    "asset_id": "8981e1a5-8a8c-4fd8-9116-f9c11e04b50f",
+    "label": "Geoff in his gig clothes, 96 px idle frame (edit of his old idle frame, the user's photo as style guide, gemini-nano-banana-3) (tools/spritecook/geoff_gig_src/base.png)",
+    "sha12": "f715749702e8"
+  },
+  "geoff_gig_idle_breathing": {
+    "asset_id": "2b01aa71-27e0-4467-b127-9f6c5b0df95a",
+    "label": "Geoff (gig) idle breathing, 8 x 62 px (pixel-engine-v1.1) (tools/spritecook/geoff_gig_src/idle_breathing.png)",
+    "sha12": "ba32b94577f8"
+  },
+  "geoff_gig_walk": {
+    "asset_id": "956a971a-1905-4b49-bb3f-9ef37b036934",
+    "label": "Geoff (gig) walk, 8 x 62 px (pixel-engine-v1.5) (tools/spritecook/geoff_gig_src/walk.png)",
+    "sha12": "3ab6bc7ab226"
+  },
+  "geoff_gig_run": {
+    "asset_id": "c852d57b-d443-4c26-a80c-ee2060f1a975",
+    "label": "Geoff (gig) run, 10 x 62 px (pixel-engine-v1.5) (tools/spritecook/geoff_gig_src/run.png)",
+    "sha12": "02eb92e450ba"
+  },
+  "geoff_gig_idle_drinking": {
+    "asset_id": "1164b8c7-a8b1-4263-9f8b-014a89289096",
+    "label": "Geoff (gig) drinking a beer can, 16 x 62 px (pixel-engine-v1.1) (tools/spritecook/geoff_gig_src/idle_drinking.png)",
+    "sha12": "1bb824735a72"
+  },
+  "geoff_gig_idle_smoking": {
+    "asset_id": "ed0ea4d9-59c6-416d-82e7-6c5ac22b14a2",
+    "label": "Geoff (gig) smoking, 16 x 62 px (pixel-engine-v1.5) (tools/spritecook/geoff_gig_src/idle_smoking.png)",
+    "sha12": "d7d34b5fd190"
+  },
+  "geoff_gig_instrument_in": {
+    "asset_id": "b35f3d63-da17-4789-b45d-3d2994bf40e0",
+    "label": "Geoff (gig) pulls out his mic, 8 x 62 px (pixel-engine-v1.5) (tools/spritecook/geoff_gig_src/instrument_in.png)",
+    "sha12": "d5920298db95"
+  },
+  "geoff_gig_instrument_loop": {
+    "asset_id": "f9eed7b3-ad02-4ca5-981a-f307d2c56840",
+    "label": "Geoff (gig) singing, 6 x 62 px (pixel-engine-v1.5) (tools/spritecook/geoff_gig_src/instrument_loop.png)",
+    "sha12": "acdec298c991"
+  },
+  "geoff_gig_crouch": {
+    "asset_id": "5e38c39b-caae-44da-871a-44f14a73df10",
+    "label": "Geoff (gig) crouch, 8 x 62 px (pixel-engine-v1.5) (tools/spritecook/geoff_gig_src/crouch.png)",
+    "sha12": "11505b4238c4"
+  },
+  "geoff_gig_jump": {
+    "asset_id": "2c98863b-c1bf-4266-b91c-28440298cc6c",
+    "label": "Geoff (gig) jump, 8 x 62 px (pixel-engine-v1.5) (tools/spritecook/geoff_gig_src/jump.png)",
+    "sha12": "1062690347ad"
+  },
+  "geoff_gig_wall_slide": {
+    "asset_id": "553debe0-5d53-4593-8f4c-3bac1d728f32",
+    "label": "Geoff (gig) wall slide, 4 x 62 px (pixel-engine-v1.5) (tools/spritecook/geoff_gig_src/wall_slide.png)",
+    "sha12": "96c1236bf950"
+  },
+  "geoff_gig_wall_jump": {
+    "asset_id": "a0259a45-e7eb-4f75-8175-a405cee6b3f7",
+    "label": "Geoff (gig) wall jump, 4 x 62 px (pixel-engine-v1.5) (tools/spritecook/geoff_gig_src/wall_jump.png)",
+    "sha12": "85da6d436647"
+  },
+  "geoff_gig_use": {
+    "asset_id": "6f3ca3ff-f597-4126-a7cb-677b0ac9f82f",
+    "label": "Geoff (gig) use, 6 x 62 px (pixel-engine-v1.5) (tools/spritecook/geoff_gig_src/use.png)",
+    "sha12": "c5dbf506b4ec"
+  },
+  "geoff_gig_punch": {
+    "asset_id": "d376c669-4cdb-44f8-89da-675fd501ec24",
+    "label": "Geoff (gig) punch, 8 x 62 px (pixel-engine-v1.5) (tools/spritecook/geoff_gig_src/punch.png)",
+    "sha12": "2e7279306364"
+  },
+  "geoff_gig_throw": {
+    "asset_id": "293ca0f6-e2e9-4ea2-85a2-c8f6c26d51cd",
+    "label": "Geoff (gig) throws a beer can, 8 x 62 px (pixel-engine-v1.5) (tools/spritecook/geoff_gig_src/throw.png)",
+    "sha12": "9d0653b1f63f"
+  },
+  "geoff_gig_special": {
+    "asset_id": "709e9c70-1f2e-4c63-ad25-18784332a712",
+    "label": "Geoff (gig) Showstopper: belting into the mic, 12 x 62 px (pixel-engine-v1.5) (tools/spritecook/geoff_gig_src/special.png)",
+    "sha12": "0c007fb1c4c0"
+  },
+  "geoff_photo": {
+    "asset_id": "d9dbe7b0-9239-403e-be4c-330818365ac2",
+    "label": "the user's photo of Geoff (crop), style guide for his gig clothes (not in the repo)"
   }
 }

@@ -97,15 +97,11 @@ func _split_frequency() -> void:
 	_solid(0, 0, 51, 0)
 	_solid(0, 1, 0, 14)
 	_solid(51, 1, 51, 14)
-	_solid(0, 15, 11, 17)                   # where the van landed
+	_solid(0, 15, 11, 17)                   # the landing
 	_solid(26, 15, 30, 17)
 	_solid(31, 17, 32, 17)                  # the plate's pit (out of the hunter's sight)
 	_solid(33, 15, 51, 17)
 	_marker("Start", 10, 15)
-	_obj(P_ST + "static_van.gd", "Van", _f(5, 15), Node2D)
-	_npc("Geordie", 8, 15, "Geordie", ["Radio's dead. Van's fine. Engine's fine. Us? Not so sure.",
-		"The gate over there wants three things at once: two levers and someone heavy on the plate.",
-		"I'll mind the van. Shout if you need me. I'll be on the radio."])
 	_sign(10, 3, "SPLIT FREQUENCY", "The floor phases with the signal. The gate needs\nLever A, Lever B and the plate, all at once.")
 	# the phase zone: the floor comes and goes, the waveforms rise while it's gone
 	_hazard("Void", HZ.KO, _p(12, 16), Vector2(14 * T, 2 * T))

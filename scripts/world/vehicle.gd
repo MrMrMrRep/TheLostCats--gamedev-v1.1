@@ -33,8 +33,8 @@ const EXHAUST := Vector2(-39, -7)           # tailpipe (world px, facing right)
 const VAN_WINDOWS := [Rect2(75, 11, 12, 10), Rect2(31, 12, 18, 9), Rect2(9, 12, 18, 9)]
 const VAN_SEATS := [Vector2(80, 0), Vector2(43, 1), Vector2(35, 1), Vector2(21, 2), Vector2(13, 2)]   # head x, window
 const HEAD := Vector2(48, 41)               # top of the head in a member's 96 px cell
-const DRIVER_HEAD := Vector2(48, 34)        # Geordie's (under his hair), so the cab shows his face
-# With Geordie driving, the five sit in the back: two at the front window, three at the rear one.
+const DRIVER_HEAD := Vector2(48, 34)        # Geordy's (under his hair), so the cab shows his face
+# With Geordy driving, the five sit in the back: two at the front window, three at the rear one.
 const BACK_SEATS := [Vector2(45, 1), Vector2(36, 1), Vector2(24, 2), Vector2(18, 2), Vector2(12, 2)]
 const HEAD_SCALE := 0.56                    # sheet px per cell px: a head fills a window
 const HEAD_TOP := 11.5                      # sheet y of the tops of their heads
@@ -57,7 +57,7 @@ var occupied := false:
 		occupied = value
 		queue_redraw()
 var riders: Array[SpriteFrames] = []        # in the van: the band (the leader first)
-var driver: SpriteFrames                    # at the wheel (Geordie); none: the leader drives
+var driver: SpriteFrames                    # at the wheel (Geordy); none: the leader drives
 var _idle_t := 0.0
 
 
@@ -214,7 +214,7 @@ func _draw_van() -> void:
 
 ## The band inside: each rider's head and shoulders (their idle animation)
 ## behind a window, then the glass again, faintly, over them. With a `driver`
-## (Geordie) he has the cab and the band all sit in the back.
+## (Geordy) he has the cab and the band all sit in the back.
 func _draw_riders(frame_at: Vector2) -> void:
 	var origin := Vector2(-VAN_FRAME.x / 2.0, -VAN_GROUND)
 	var seats: Array = VAN_SEATS

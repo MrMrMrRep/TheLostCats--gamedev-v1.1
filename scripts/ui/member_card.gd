@@ -113,7 +113,7 @@ func bind_missing(id: StringName, index: int) -> void:
 static func portrait_texture(profile: MovementProfile) -> Texture2D:
 	if profile == null or profile.sprite_frames == null:
 		return null
-	var frames := profile.sprite_frames
+	var frames := profile.frames_now()
 	for anim in [&"idle_breathing", &"idle_fists", &"idle"]:
 		if frames.has_animation(anim) and frames.get_frame_count(anim) > 0:
 			var tex := frames.get_frame_texture(anim, 0)

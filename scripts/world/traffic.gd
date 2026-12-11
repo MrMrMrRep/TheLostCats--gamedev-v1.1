@@ -85,7 +85,7 @@ func _ready() -> void:
 
 
 ## Where nobody parks: the P spots (the band's van), and in front of the
-## doors and the people you talk to on the map (Geordie, the storage gate),
+## doors and the people you talk to on the map (Geordy, the storage gate),
 ## so they're always in plain sight. World x ranges, widened by a car length.
 func _keep_clear() -> Array[Vector2]:
 	var out: Array[Vector2] = []

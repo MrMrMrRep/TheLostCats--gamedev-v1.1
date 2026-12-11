@@ -126,7 +126,7 @@ def build_level(rec: dict) -> None:
 
 # --- the film ---------------------------------------------------------------------------------
 
-FILM = ["cafe", "top", "cab", "hand", "mirror", "moon", "tear", "skull", "static", "tower"]
+FILM = ["cafe", "top", "cab", "hand", "mirror", "front", "moon", "tear", "rip", "skull", "static"]
 FILM_SIZE = (1280, 720)
 
 

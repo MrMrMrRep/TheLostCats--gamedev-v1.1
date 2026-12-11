@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://hsujlvahca0" path="res://scripts/resources/movement_profile.gd" id="1_pro8b"]
 [ext_resource type="Script" uid="uid://ban1ifxokyctx" path="res://scripts/abilities/geoff_ability.gd" id="1_xuvdh"]
 [ext_resource type="SpriteFrames" uid="uid://ceulwev5jrrqg" path="res://assets/sprites/characters/singer_geoff/singer_geoff_frames.tres" id="9_frames"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/characters/singer_geoff_gig/singer_geoff_gig_frames.tres" id="10_gig"]
 
 [resource]
 script = ExtResource("1_pro8b")
@@ -19,6 +20,8 @@ ability = ExtResource("1_xuvdh")
 barks = Dictionary[StringName, String]({&"switch": "I'm here! …Where is here?", &"charge": "One more chorus—", &"release": "EVERYBODY!", &"hurt": "Ow— my good notes!", &"death": "Wrong door again…", &"heal": "Cheers, touring life.", &"found": "You found me! I found… snacks.", &"idle": "Is this the bus?", &"persuade": "Trust me, I'm with the band."})
 sprite_frames = ExtResource("9_frames")
 sprite_data = "res://assets/sprites/characters/singer_geoff/singer_geoff.json"
+gig_frames = ExtResource("10_gig")
+gig_sprite_data = "res://assets/sprites/characters/singer_geoff_gig/singer_geoff_gig.json"
 run_speed_tiles = 7.5625
 jump_height_tiles = 2.5
 time_to_apex = 0.17

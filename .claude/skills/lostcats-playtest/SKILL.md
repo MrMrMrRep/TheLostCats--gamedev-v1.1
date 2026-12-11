@@ -8,7 +8,7 @@ description: Run the v1 slice playtest and balance pass for The Lost Cats (miles
 Goal of v1 (`docs/v1-plan.md`): the controls feel good for all five, the co-op puzzles are fun, the calm map balances the tense level. Measure it; don't add features.
 
 ## Route
-Title → world map → Geordie (storage) → Café De Kat (`scenes/levels/soundcheck.tscn`, "Soundcheck Gone Wrong": Alley, Hub, Loading bay, Basement, Cellar, Fire escape, Neon roof, Green rooms, Rig, Gallery, Stage) → end screen → back on the map ("Tour day 1 complete"). The title menu's Level selection starts any chapter or soundcheck room directly.
+Title → world map → Geordy (storage) → Café De Kat (`scenes/levels/soundcheck.tscn`, "Soundcheck Gone Wrong": Alley, Hub, Loading bay, Basement, Cellar, Fire escape, Neon roof, Green rooms, Rig, Gallery, Stage) → end screen → back on the map ("Tour day 1 complete"). The title menu's Level selection starts any chapter or soundcheck room directly.
 
 ## Targets
 | What | Target |

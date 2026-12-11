@@ -3,7 +3,7 @@ extends RefCounted
 ## Where the band is in the story, from the Game flags (all static).
 ##
 ## (2026-12-11: the chapters swapped round: the gear first, then Geoff.)
-## Chapter A, the gear: the intro at the storage (`intro_seen`), Geordie gives
+## Chapter A, the gear: the intro at the storage (`intro_seen`), Geordy gives
 ## the gate code (`gate_code`), the keypad's broken so Joep hacks it
 ## (HackPuzzle, `storage_gate_open`), the storage level: the four instruments
 ## up in unit 13, one each, into the van (`loaded_<member>`, `van_loaded`),
@@ -28,6 +28,13 @@ const INSTRUMENTS := {
 	&"nikki": "res://resources/items/guitar_case.tres",
 	&"germ": "res://resources/items/drum_case.tres",
 }
+
+
+## Geoff in his gig clothes (black shirt half open, grey trousers, shades):
+## he got to the venue first and changed in the green room (`geoff_dressed`,
+## set as the soundcheck starts), and keeps them on from the gig into the Static.
+static func dressed_for_gig() -> bool:
+	return Game.get_flag(&"geoff_dressed") or Game.get_flag(&"cafe_finished") or Game.get_flag(&"static_film_seen")
 
 
 ## "A", "B" or "C".
@@ -85,7 +92,7 @@ static func objective() -> String:
 	match chapter():
 		"A":
 			if not Game.get_flag(&"gate_code"):
-				return "Chapter A: talk to Geordie at the storage (far east)"
+				return "Chapter A: talk to Geordy at the storage (far east)"
 			if not Game.get_flag(&"storage_gate_open"):
 				return "Chapter A: Joep hacks the gate's keypad (E at the keypad)"
 			if not Game.get_flag(&"van_loaded"):

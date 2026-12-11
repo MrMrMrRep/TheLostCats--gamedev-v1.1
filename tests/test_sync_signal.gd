@@ -12,7 +12,7 @@ extends SceneTree
 ## Run: godot --headless --path . --script res://tests/test_sync_signal.gd
 ## Game classes stay untyped (see test_level.gd).
 
-const EXPECTED_CHECKS := 124
+const EXPECTED_CHECKS := 128
 const LEVEL := "res://scenes/levels/sync_signal.tscn"
 const FILM := "res://scenes/story/static_transition.tscn"
 const MAP := "res://scenes/world/static_map.tscn"
@@ -75,7 +75,8 @@ func _test_start() -> void:
 	var rooms := ["SplitFrequency", "CarrierLock", "EchoSync", "PhaseGauntlet", "MasterSync"]
 	_check(rooms.all(func(n): return lv.has_node("Rooms/" + n)), "five rooms, in order")
 	_check(lv.showstopper_charges == 1, "Geoff has his Showstopper")
-	_check(lv.has_node("Rooms/SplitFrequency/Geordie") and lv.has_node("Rooms/SplitFrequency/Van"), "Geordie waits with the van")
+	_check(lv.find_child("Geordie", true, false) == null and lv.find_child("Van", true, false) == null,
+		"no Geordy, no van: they stayed behind on the map")
 	var panels: Array = lv.get_tree().get_nodes_in_group(&"hack_panel")
 	_check(panels.size() == 5 and panels.all(func(p): return p.puzzle != null), "a hack panel with its own board in every room")
 	_check(panels.filter(func(p): return p.mandatory).size() == 1 and lv.get_node("Rooms/MasterSync/PowerNodeHack").mandatory,
@@ -369,10 +370,21 @@ func _test_ranking() -> void:
 func _test_film() -> void:
 	_check(ResourceLoader.exists(FILM), "the van-radio film exists")
 	var film = load(FILM).instantiate()
-	_check(film.total_time() <= 100.0 and film.total_time() >= 75.0, "the comic film runs 75-100 s (%.1f)" % film.total_time())
+	_check(film.total_time() <= 85.0 and film.total_time() >= 65.0, "the comic film runs 65-85 s (%.1f)" % film.total_time())
+	_check(not film.BEATS.any(func(b): return b[0] == "tower") and film.BEATS[-1][0] == "title",
+		"no tower page (the map's intro has that now); the title card last")
+	_check(not film.LINES.any(func(l): return l[3].contains("complaint")), "nobody complains in the van: they're scared")
+	_check(film.CUTS.size() >= 8 and film.LIGHTNING.size() >= 8 and ResourceLoader.exists("res://audio/sfx/thunder.wav")
+		and ResourceLoader.exists("res://audio/sfx/static_burst.wav") and ResourceLoader.exists("res://assets/static/film/rip.webp"),
+		"the chaos: hard cuts, lightning and thunder, the radio flat out, the world ripping open")
 	root.add_child(film)
 	await _seconds(1.0)
 	_check(film.beat_name() != "", "it plays its beats (%s)" % film.beat_name())
+	film.t = 32.0
+	var wild: float = film.chaos()
+	film.t = 5.0
+	_check(wild > 0.9 and film.chaos() == 0.0, "calm in the city, wild when the radio turns")
+	film.t = 1.0
 	var arts := {}
 	for page: String in film.PAGES:
 		for p: Array in film.PAGES[page]:
@@ -435,7 +447,7 @@ func _test_arrival(m) -> void:
 	_check(sc.rect.size.x >= 9600.0 and van.global_position.x < 2000.0 and van.global_position.x > 300.0,
 		"the map is twice as long: the van comes in from the west (%d)" % van.global_position.x)
 	_check(m.band.members.all(func(b): return not b.visible) and van.riders.size() == 5 and van.driver != null,
-		"everyone's in the van, Geordie at the wheel")
+		"everyone's in the van, Geordy at the wheel")
 	_check(m.is_busy and m.band.locked, "nobody plays during the film")
 	var x0: float = van.global_position.x
 	await _seconds(0.5)
@@ -447,7 +459,7 @@ func _test_arrival(m) -> void:
 		and ResourceLoader.exists("res://audio/sfx/van_sputter.wav"), "the engine makes weird noises")
 	var door_line: bool = a.LINES.any(func(l): return l[1] == &"geordie" and l[2].contains("door"))
 	_check(door_line and a.LINES.any(func(l): return l[1] == &"geordie" and l[2].contains("stay with the van")),
-		"Geordie sees a big door, and stays with the van")
+		"Geordy sees a big door, and stays with the van")
 	a.skipped = true
 	await _frames(3)
 	var geordie = m.find_child("Geordie", true, false)
@@ -456,7 +468,7 @@ func _test_arrival(m) -> void:
 	_check(m.band.members.all(func(b): return b.visible and absf(b.global_position.x - stop) < 160.0),
 		"everyone's out by the van")
 	_check(geordie.visible and absf(geordie.global_position.x - stop - a.GEORDIE_AT) < 1.0 and geordie.lines.size() == a.FIX_LINES.size(),
-		"Geordie at the bonnet, fixing it")
+		"Geordy at the bonnet, fixing it")
 	_check(not m.is_busy and not m.band.locked and m.band.active.is_active and m.band.camera.target == m.band.active,
 		"then the game starts")
 	_check(game.get_flag(&"static_map_arrived"), "the arrival plays once")

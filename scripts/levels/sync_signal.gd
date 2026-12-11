@@ -2,7 +2,7 @@ class_name SyncSignalLevel
 extends Level
 ## "Static Between Stations": Sync Signal (scenes/levels/sync_signal.tscn,
 ## docs/level-sync-signal.md). The van radio glitched and dropped the band
-## into the Static; Geordie waits with the van. Five rooms, every major gate a
+## into the Static; Geordy waits with the van. Five rooms, every major gate a
 ## simultaneous action (SyncLock, SyncCore): Split Frequency, Carrier Lock,
 ## Echo Sync, Phase Gauntlet, Master Sync. The rules (Level exports): the
 ## room resets on a death, doors take whoever stands together.
@@ -14,7 +14,7 @@ extends Level
 ##   - Master Sync: the Elite Hunter (`elite_hunter`, lurking) comes out
 ##     elite_spawn_delay after the first of the four sync sources goes live
 ##     (`finale_lock`) or the power-node hack opens.
-##   - Geordie on the van radio: nobody touches the controls for
+##   - Geordy on the van radio: nobody touches the controls for
 ##     geordie_idle seconds and he chips in (`radio_lines`, per room).
 ##   - The Master Switch ("master_thrown"): the clearing wave. "static_cleared"
 ##     shuts the lasers and brings up the solid path out, the hunters and
@@ -30,13 +30,13 @@ const RESULT_SUB := "Static Between Stations - Sync Signal"
 @export var finale_lock: NodePath
 @export var finale_panel: NodePath
 @export var master_switch: NodePath
-## Geordie on the radio, by room name: a few lines each.
+## Geordy on the radio, by room name: a few lines each.
 @export var radio_lines := {
-	&"SplitFrequency": ["Geordie: Static's thick here. The gate wants three things at once.", "Geordie: Lever up top, lever on the platform, someone heavy on the plate. Together."],
-	&"CarrierLock": ["Geordie: Three levers, short fuse. Pull one, switch, pull the next.", "Geordie: Germ, that floor sounds hollow."],
-	&"EchoSync": ["Geordie: Those echoes copy whoever's moving. Switch often.", "Geordie: Three on the Core. Keep 'em still for three seconds."],
-	&"PhaseGauntlet": ["Geordie: Two levers, both held, and the lasers blink off for a bit.", "Geordie: Jay, that wall's all bass. Slap it."],
-	&"MasterSync": ["Geordie: Four at once, lads. Plate, cable, stomp and Joep's patch.", "Geordie: Joep, the power node's up the tower. Wall-jump it.", "Geordie: You've got this. I'll keep the engine warm."],
+	&"SplitFrequency": ["Geordy: Static's thick here. The gate wants three things at once.", "Geordy: Lever up top, lever on the platform, someone heavy on the plate. Together."],
+	&"CarrierLock": ["Geordy: Three levers, short fuse. Pull one, switch, pull the next.", "Geordy: Germ, that floor sounds hollow."],
+	&"EchoSync": ["Geordy: Those echoes copy whoever's moving. Switch often.", "Geordy: Three on the Core. Keep 'em still for three seconds."],
+	&"PhaseGauntlet": ["Geordy: Two levers, both held, and the lasers blink off for a bit.", "Geordy: Jay, that wall's all bass. Slap it."],
+	&"MasterSync": ["Geordy: Four at once, lads. Plate, cable, stomp and Joep's patch.", "Geordy: Joep, the power node's up the tower. Wall-jump it.", "Geordy: You've got this. I'll keep the engine warm."],
 }
 
 var echoes: Array[EchoDouble] = []
@@ -152,7 +152,7 @@ func spawn_elite() -> void:
 	e.appear()
 	SignalBurst.spawn(e.get_parent(), e.global_position + Vector2(0, -12), 80.0, StaticPalette.RED, 1.0)
 	Audio.sfx(&"elite_hunter", 0.0)
-	radio("Geordie: Big one on the scope! Keep moving!")
+	radio("Geordy: Big one on the scope! Keep moving!")
 
 
 func _on_flag(f: StringName, v: Variant) -> void:
@@ -181,10 +181,10 @@ func _clear(show: bool) -> void:
 		var g := band.member_by_id(&"geoff")
 		if g:
 			g.bark(&"release", true)
-	radio("Geordie: ...there you are! Clear as a bell. Path's open, come home.")
+	radio("Geordy: ...there you are! Clear as a bell. Path's open, come home.")
 
 
-# --- Geordie on the radio -------------------------------------------------------------
+# --- Geordy on the radio -------------------------------------------------------------
 
 func _make_radio() -> void:
 	var layer := CanvasLayer.new()
@@ -201,7 +201,7 @@ func _make_radio() -> void:
 	layer.add_child(_radio)
 
 
-## A line from Geordie on the radio (bottom-left, a few seconds).
+## A line from Geordy on the radio (bottom-left, a few seconds).
 func radio(text: String) -> void:
 	if _radio == null:
 		return

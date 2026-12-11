@@ -6,9 +6,9 @@ extends SceneTree
 ## drawn by SpriteCook (StaticScenery, preset "map"). One long room (9,600 px,
 ## doubled to the west 2026-12-12): the arrival (StaticArrival) drives the van
 ## in from the west until it breaks down at VAN_X; the band gets out there,
-## Geordie stays at the bonnet; the road east past the eye in the sea, the
+## Geordy stays at the bonnet; the road east past the eye in the sea, the
 ## transmitter tower at the end; its doorway is the way into Sync Signal
-## (Room 1, by the van: Geordie got it going and drove it round).
+## (Room 1, by the van: Geordy got it going and drove it round).
 ## Run: godot --headless --path . --script res://tools/scene_edits/2026_12_11_make_static_map.gd
 ## It overwrites the map: after that, edit it in the editor.
 
@@ -57,7 +57,7 @@ func _initialize() -> void:
 	var van := _obj("res://scripts/props/static/static_van.gd", "Van", Vector2(VAN_X, floor_y), Node2D, {"broken": true, "lights": false})
 	# (z 0: after the scenery, which is the scene's first child; before the band)
 	var arrival := load("res://scripts/story/static_arrival.gd")
-	_obj("res://scripts/story/level_npc.gd", "Geordie", Vector2(VAN_X + arrival.GEORDIE_AT, floor_y), Area2D, {"speaker": "Geordie",
+	_obj("res://scripts/story/level_npc.gd", "Geordie", Vector2(VAN_X + arrival.GEORDIE_AT, floor_y), Area2D, {"speaker": "Geordy",
 		"frames": load("res://assets/sprites/characters/npc_geordie/npc_geordie_frames.tres"), "face_left": true,
 		"lines": PackedStringArray(arrival.FIX_LINES)})
 	var start := Marker2D.new()
