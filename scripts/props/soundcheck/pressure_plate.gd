@@ -67,6 +67,11 @@ func _physics_process(delta: float) -> void:
 			released.emit()
 
 
+## A SyncLock's source (the Static's sync gates): pressed counts as live.
+func is_live() -> bool:
+	return is_pressed
+
+
 func _draw() -> void:
 	var h := 2.0 if is_pressed else 4.0
 	draw_rect(Rect2(-width / 2.0, -h, width, h), Color("d9a441") if min_power >= 4 else Color("9fb4c8"))

@@ -290,6 +290,10 @@ func go_through(door: Door, member: BandMember) -> void:
 			get_tree().paused = false
 		elif door.set_flag == &"geoff_found":   # found him: the whole band goes back out together
 			Game.party.assign(Game.MEMBERS)
+		elif has_method(&"present_result"):     # a level with its own result screen (Sync Signal)
+			get_tree().paused = true
+			await call(&"present_result", door)
+			get_tree().paused = false
 		SceneRouter.go_to(door.target_scene, door.target_spawn)
 		return
 	var target := door.get_node_or_null(door.target_door) as Door

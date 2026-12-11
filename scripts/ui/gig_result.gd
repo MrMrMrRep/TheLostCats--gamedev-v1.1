@@ -2,7 +2,9 @@ class_name GigResult
 extends CanvasLayer
 ## After the soundcheck at Café De Kat: Finished if you only played the gig,
 ## Completed if you also did every side quest (the level's flags: QUESTS).
-## Enter (or the button) goes back to the world map.
+## Enter (or the button) goes back to the world map. Other levels pass their
+## own verdict (present(host, info): title, sub, line, blurb, button; Sync
+## Signal's ranking).
 
 signal finished
 
@@ -10,12 +12,14 @@ signal finished
 const QUESTS: Array[StringName] = [&"quest_driver", &"quest_engineer", &"quest_stagehand", &"vip", &"tour_shirt"]
 
 var flags := {}                               # the level's flags when the band left
+var custom := {}                              # another level's verdict (else the café's)
 
 
-static func present(host: Node) -> void:
+static func present(host: Node, info := {}) -> void:
 	var layer := GigResult.new()
 	var f = host.get("flags")
 	layer.flags = f if f is Dictionary else {}
+	layer.custom = info
 	host.add_child(layer)
 	await layer.finished
 
@@ -47,16 +51,16 @@ func _ready() -> void:
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shade.add_child(frame)
 	ScreenFit.pin(frame, 0.5)
-	var v := verdict(flags)
+	var v: Dictionary = custom if not custom.is_empty() else verdict(flags)
 	var title := _label(v.title, Vector2(0, 78), 28, Color("f2bc58"))
 	title.size.x = 640
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	frame.add_child(title)
-	var sub := _label("Café De Kat", Vector2(0, 118), 16, Color("fff7df"))
+	var sub := _label(custom.get("sub", "Café De Kat"), Vector2(0, 118), 16, Color("fff7df"))
 	sub.size.x = 640
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	frame.add_child(sub)
-	var npcs := _label("Side quests  " + v.npcs, Vector2(0, 156), 14, Color("b0dcc9"))
+	var npcs := _label(custom.get("line", "Side quests  " + String(v.get("npcs", ""))), Vector2(0, 156), 14, Color("b0dcc9"))
 	npcs.size.x = 640
 	npcs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	frame.add_child(npcs)
@@ -69,7 +73,7 @@ func _ready() -> void:
 	menu.size = Vector2(300, 28)
 	menu.font_size = 14
 	frame.add_child(menu)
-	menu.set_options(["Back to the map"])
+	menu.set_options([custom.get("button", "Back to the map")])
 	menu.chosen.connect(func(_i: int) -> void:
 		finished.emit()
 		queue_free())
