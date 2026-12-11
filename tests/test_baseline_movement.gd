@@ -45,7 +45,8 @@ func _run() -> void:
 	_check(absf(height_tiles - profile.jump_height_tiles) < 0.15, "jump height ~%.1f tiles" % profile.jump_height_tiles)
 	# Apex hang (jump held) stretches the top of the arc a little.
 	_check(apex_time >= profile.time_to_apex - 0.02 and apex_time < profile.time_to_apex + 0.08, "time to apex ~%.2f s (+ apex hang)" % profile.time_to_apex)
-	_check(t - apex_time < apex_time, "fall is faster than rise (%.2f s down vs %.2f s up)" % [t - apex_time, apex_time])
+	# Skills v3: Joep's rise is quick (0.22 s), so the fall reaches terminal speed: no slower than the rise.
+	_check(t - apex_time <= apex_time + 0.02, "fall is no slower than the rise (%.2f s down vs %.2f s up)" % [t - apex_time, apex_time])
 	_check(seen.has(&"jump_start") and seen.has(&"jump") and seen.has(&"fall"), "jump_start, jump, fall animations play")
 
 	# --- Run right: time to top speed, run animation, facing.

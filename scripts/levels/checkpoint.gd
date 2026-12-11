@@ -6,6 +6,8 @@ extends Area2D
 
 const POLE := 26.0
 
+@export var rally := false                   ## solo_respawn levels: saves everyone in the room (the Hub)
+
 var is_current := false:
 	set(value):
 		is_current = value
@@ -27,9 +29,9 @@ func _ready() -> void:
 
 
 func _on_body_entered(body: Node2D) -> void:
-	if body is BandMember and body.is_active and not is_current:
+	if body is BandMember and body.is_active:
 		var level := Level.of(self)
-		if level:
+		if level and (not is_current or level.solo_respawn):
 			level.activate_checkpoint(self)
 
 

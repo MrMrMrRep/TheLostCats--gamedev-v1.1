@@ -18,7 +18,7 @@ tools/run_tests.sh test_world    # one test
 - CI runs the same script (`.github/workflows/tests.yml`) on PRs and on `main`, as two jobs side by side (`--quick`, `--slow`), with the import cached; the web deploy starts only when it passes on `main`.
 
 ## Write a test
-Copy the shape of an existing file (e.g. `tests/test_venue_puzzle.gd`):
+Copy the shape of an existing file (e.g. `tests/test_soundcheck.gd`):
 - `extends SceneTree`, `_initialize()` defers `_run()`.
 - Keep game classes **untyped** (naming a class compiles it before the autoloads exist in `--script` mode).
 - Count checks in `_check(cond, label)`, print `  ok   <label>` / `  FAIL <label>`, and compare against `const EXPECTED_CHECKS` at the end, so a crash halfway can't look like a pass.

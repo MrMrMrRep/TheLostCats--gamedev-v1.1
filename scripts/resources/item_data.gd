@@ -1,9 +1,10 @@
 class_name ItemData
 extends Resource
-## One kind of item (beer, keycard, rolling papers...). Members carry up to 3 in
-## their Inventory. Placeholder icons are drawn in code from `shape` + `color`.
+## One kind of item (beer, keycard, rolling papers...). Members carry as many
+## as their profile's slots. Placeholder icons are drawn in code from `shape` +
+## `color`. Food and drink have `heal` (R eats or drinks it).
 
-enum Shape { BOTTLE, CARD, PAPERS, BOX, STICK }
+enum Shape { BOTTLE, CARD, PAPERS, BOX, STICK, FOOD, FUSE, TOKEN }
 
 @export var id: StringName
 @export var display_name := ""
@@ -11,6 +12,7 @@ enum Shape { BOTTLE, CARD, PAPERS, BOX, STICK }
 @export var shape := Shape.BOX
 @export var color := Color.WHITE
 @export var consumable := false
+@export var heal := 0                       ## HP back when eaten or drunk (beer 1, wine 2, pizza 2)
 @export var only_for: StringName            ## member id that can use it ("" = anyone)
 @export var lures: StringName               ## member id that follows whoever carries it
 @export var weapon := false                 ## selected in the inventory: punches use it
@@ -33,5 +35,15 @@ func draw_icon(ci: CanvasItem, c: Vector2) -> void:
 		Shape.STICK:
 			ci.draw_line(c + Vector2(-3, 3), c + Vector2(3, -3), color, 1.5)
 			ci.draw_circle(c + Vector2(3, -3), 1.5, Color(0.25, 0.25, 0.3))
+		Shape.FOOD:
+			ci.draw_circle(c, 3.0, color)
+			ci.draw_circle(c + Vector2(-1, -1), 1.0, color.lightened(0.4))
+		Shape.FUSE:
+			ci.draw_rect(Rect2(c + Vector2(-1.5, -3.5), Vector2(3, 7)), color)
+			ci.draw_rect(Rect2(c + Vector2(-2, -3.5), Vector2(4, 1.5)), Color("c8ccd4"))
+			ci.draw_rect(Rect2(c + Vector2(-2, 2), Vector2(4, 1.5)), Color("c8ccd4"))
+		Shape.TOKEN:
+			ci.draw_circle(c, 3.2, color)
+			ci.draw_circle(c, 1.6, Color("fff7df"))
 		_:
 			ci.draw_rect(Rect2(c + Vector2(-2.5, -2.5), Vector2(5, 5)), color)

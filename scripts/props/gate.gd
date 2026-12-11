@@ -23,6 +23,11 @@ enum Style { GATE, BRIDGE }
 			_shape.set_deferred("disabled", not solid)
 		queue_redraw()
 
+@export var open_flag: StringName           ## opens for good when this level flag is set
+@export var jam_flag: StringName            ## trigger() only opens it a crack until this level flag is set
+@export var hackable := false               ## Joep's hack opens it directly (a hack gate)
+
+var jammed := false
 var _start_solid := true
 var _shape: CollisionShape2D
 
@@ -38,10 +43,55 @@ func _ready() -> void:
 	_start_solid = solid
 	if not Engine.is_editor_hint():
 		add_to_group(&"resettable")
+		if hackable:
+			add_to_group(&"hackable")
+		if open_flag != &"" or jam_flag != &"":
+			_watch_flags.call_deferred()
+
+
+func _watch_flags() -> void:
+	var level := Level.of(self)
+	if level == null:
+		return
+	level.flag_changed.connect(func(f: StringName, v: Variant) -> void:
+		if v and f == open_flag:
+			open()
+		elif v and f == jam_flag and jammed:
+			jammed = false
+			open())
+	if open_flag != &"" and level.flag(open_flag):
+		open()
+
+
+## A hack gate: Joep's hack opens it.
+func hack(_by: BandMember = null) -> bool:
+	if not hackable or not solid:
+		return false
+	trigger()
+	return true
+
+
+func can_hack(_member: BandMember) -> bool:
+	return hackable and solid and not jammed
 
 
 func trigger() -> void:
+	if solid and jam_flag != &"":
+		var level := Level.of(self)
+		if level and not level.flag(jam_flag):
+			jammed = true
+			queue_redraw()
+			FloatText.spawn(get_parent(), global_position + Vector2(0, -size.y - 8), "Jammed!", Color(1.0, 0.8, 0.5))
+			return
 	solid = not solid
+
+
+## A pressure plate holds it open (R8's stage plate).
+func on_plate(pressed: bool) -> void:
+	if pressed:
+		open()
+	else:
+		close()
 
 
 ## A gate opens / a bridge extends (for switches that only ever open).
@@ -55,6 +105,9 @@ func close() -> void:
 
 
 func reset_state() -> void:
+	var level := Level.of(self) if is_inside_tree() else null
+	if level and level.solo_respawn:
+		return
 	solid = _start_solid
 
 

@@ -27,6 +27,9 @@ extends Interactable
 		charm_lock = value
 		queue_redraw()
 
+@export var requires_flags: Array[StringName] = []   ## level flags that must all be set (the roof door: fuse + breaker)
+@export var locked_text := "It won't open."
+
 var _start_locked := false
 
 
@@ -41,7 +44,18 @@ func _ready() -> void:
 			add_to_group(&"persuadable")
 
 
+func flags_ok() -> bool:
+	var level := Level.of(self) if is_inside_tree() else null
+	for f in requires_flags:
+		if level == null or not level.flag(f):
+			return false
+	return true
+
+
 func interact(member: BandMember, level: Node) -> void:
+	if not flags_ok():
+		say(locked_text)
+		return
 	if locked:
 		var key := member.inventory.take(key_id) if key_id != &"" else null
 		if key == null:

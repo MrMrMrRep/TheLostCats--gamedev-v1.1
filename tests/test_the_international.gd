@@ -66,20 +66,9 @@ func _run() -> void:
 	var door = bar.get_node("ToStairs")
 	var key = bar.get_node("HotelKey")
 	_check(door.locked and key.global_position.y <= 120.0, "the HOTEL door is locked; the key is up on the barrel shelf")
-	var nikki = await _use(&"nikki", Vector2(100, 216), 1.0)
-	nikki.stamina.refill()
-	Input.action_press("move_up")
-	await _tap("action_b")
-	Input.action_release("move_up")
-	Input.action_press("move_right")
-	var got := false
-	for i in 240:
-		await physics_frame
-		if nikki.inventory.has(&"hotel_key"):
-			got = true
-			break
-	Input.action_release("move_right")
-	_check(got, "Nikki plays a ramp of notes (her one skill) up to the shelf and takes the key")
+	var nikki = await _use(&"joep", Vector2(264, 216), 1.0)
+	await _double_jump_to(nikki, 372.0)
+	_check(nikki.inventory.has(&"hotel_key"), "Joep double-jumps from the bar up to the shelf and takes the key")
 	await _gather(door.global_position)
 	door.interact(nikki, level)
 	await _idle()
@@ -94,11 +83,11 @@ func _run() -> void:
 	Input.action_release("move_right")
 	_check(joep.global_position.y < 200.0 and joep.global_position.x < luggage.global_position.x,
 		"Joep walks up the stairs to the landing; the luggage stops him (%.0f, %.0f)" % [joep.global_position.x, joep.global_position.y])
-	var germ = await _use(&"germ", Vector2(STEP + 400, 192), 1.0)
+	var germ = await _use(&"germ", Vector2(STEP + 420, 192), 1.0)
 	germ.stamina.refill()
-	await _tap("action_b")
-	await _frames(25)
-	_check(luggage.is_broken, "The Germ's rage punch goes through the luggage")
+	await _tap("action_a")
+	await _frames(20)
+	_check(luggage.is_broken, "The Germ punches through the luggage (J)")
 
 	# --- The corridor: the camera and the fire door, the lift button. ---
 	var corridor = rooms.get_node("Corridor")
@@ -114,27 +103,17 @@ func _run() -> void:
 	level.restart_room()
 	await _idle()
 	joep = await _use(&"joep", Vector2(STEP * 2 + 96, GY), 1.0)
-	await _tap("action_b")
-	await _frames(4)
+	await _tap("action_a")
+	await _frames(75)                       # a hack takes a second
 	jay.global_position = Vector2(STEP * 2 + 250, GY)
 	await _frames(4)
 	_check(not cam.active and not fire.solid, "Joep hacks the camera off through its wall plug: the door stays open")
 	var lever = corridor.get_node("LiftButton")
 	var gate = corridor.get_node("LiftGate")
 	_check(gate.solid and lever.global_position.y <= 192.0, "the lift gate is shut; its button is up on a ledge, 4 tiles up")
-	jay = await _use(&"jay", Vector2(STEP * 2 + 368, GY), 1.0)   # beside the ledge, not under it
-	joep = band.member_by_id(&"joep")
-	joep.global_position = Vector2(STEP * 2 + 386, GY)
-	joep.velocity = Vector2.ZERO
-	await _frames(4)
-	await _tap("action_b")
-	band.switch_to(band.members.find(joep), true)   # in the air, switch to Joep and steer onto the ledge
-	await _frames(14)
-	Input.action_press("move_right")
-	await _frames(26)
-	Input.action_release("move_right")
-	await _frames(30)
-	_check(joep.global_position.y < 200.0 and joep.is_on_floor(), "Jay throws Joep up, and he lands on the ledge (y %.0f)" % joep.global_position.y)
+	joep = await _use(&"joep", Vector2(STEP * 2 + 368, GY), 1.0)   # beside the ledge, not under it
+	await _double_jump_to(joep, STEP * 2 + 444.0)
+	_check(joep.global_position.y < 200.0 and joep.is_on_floor(), "Joep double-jumps up onto the ledge (y %.0f)" % joep.global_position.y)
 	lever.interact(joep, level)
 	await _frames(2)
 	_check(not gate.solid, "the lift button opens the lift gate")
@@ -219,6 +198,25 @@ func _idle() -> void:
 		await physics_frame
 		n += 1
 	await _frames(3)
+
+
+## Jump, jump again near the top, drift right until x, onto a ledge.
+func _double_jump_to(m, x: float) -> void:
+	Input.action_press("jump")
+	await _frames(12)
+	Input.action_release("jump")
+	await _frames(6)
+	Input.action_press("move_right")
+	Input.action_press("jump")
+	for i in 60:
+		await physics_frame
+		if i == 14:
+			Input.action_release("jump")
+		if m.global_position.x >= x:
+			break
+	Input.action_release("jump")
+	Input.action_release("move_right")
+	await _frames(30)
 
 
 func _tap(action: String) -> void:

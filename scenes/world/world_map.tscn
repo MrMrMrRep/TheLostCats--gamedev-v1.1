@@ -858,7 +858,7 @@ collision_layer = 32
 collision_mask = 4
 monitorable = false
 script = ExtResource("20_j1unl")
-target_scene = "res://scenes/levels/venue_puzzle.tscn"
+target_scene = "res://scenes/levels/soundcheck.tscn"
 area_size = Vector2(30, 40)
 draw_door = false
 

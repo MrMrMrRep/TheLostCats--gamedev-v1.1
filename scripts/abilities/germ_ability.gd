@@ -1,140 +1,182 @@
 class_name GermAbility
 extends MemberAbility
-## The Germ (drums).
-## Special (B): the big punch with rage and fire. On the ground he charges
-## forward through everything: rats are knocked out, wooden crates and cracked
-## floors, glass and fragile walls in his way burst, and it ends in a
-## shockwave that stuns rats around him. In the air it's a slam straight down
-## that does the same where he lands (cracked floors!). People stop the
-## charge. Costs stamina.
+## David, "the Germ" (5, Drums): close-range tank with drumsticks and a floor
+## problem. Heavy (Power 5): pushes crates, holds heavy plates, pulls stiff
+## levers.
+## A: sticks. 1.25 tiles ahead, 1 dmg; the 3rd hit of a quick chain does 2.
+## B: Four on the Floor, on release. Stuns everything within 1.5 tiles (1 dmg
+##    + 2 s) and caves in cracked floors (F) under and next to him. Boosted:
+##    radius 3 and thick floors (f) too. Hold B while switching away to arm
+##    him for Four + Slap (6 s): he stomps by himself when Jay slaps near him.
+## Down (on the ground): guard. Every hit does 1 less, frontal bottles and
+##    wrenches bounce off. He keeps guarding when you switch away (parked
+##    guard); moving or jumping drops it.
 
-const DASH_SPEED := 460.0
-const DASH_TIME := 0.24
-const DASH_BOX := Vector2(26, 24)
-const SLAM_SPEED := 520.0
-const SLAM_BOX := Vector2(64, 20)
-const SHOCK_RADIUS := 64.0
-const SHOCK_STUN := 1.5
-const FIRE_TIME := 0.4
-const MASK_HITS := MASK_WORLD | MASK_ENEMY
+const MELEE_SIZE := Vector2(30, 16)
+const MELEE_COOLDOWN := 0.3
+const STOMP_FX := 0.35
 
-var dashing := false
-var slamming := false
+var guarding := false
+var _melee_cd := 0.0
+var _chain := 0
+var _chain_left := 0.0
+var _fx := 0.0
+var _fx_radius := 36.0
+var _stomp_queued := false
 
-var _dash_left := 0.0
-var _fire := 0.0
+
+func setup(m: BandMember) -> void:
+	super(m)
+	can_arm = true
 
 
 func physics_begin(delta: float) -> void:
-	if _fire > 0.0:
-		_fire = maxf(_fire - delta, 0.0)
+	_melee_cd = maxf(_melee_cd - delta, 0.0)
+	_chain_left = maxf(_chain_left - delta, 0.0)
+	if _chain_left <= 0.0:
+		_chain = 0
+	if _fx > 0.0:
+		_fx = maxf(_fx - delta, 0.0)
 		queue_redraw()
+	if member.is_active:
+		if member.in_vertical > 0.0 and member.is_on_floor() and member.in_dir == 0.0 and not member.in_jump_pressed:
+			if not guarding:
+				guarding = true
+				member.bark(&"guard")
+				queue_redraw()
+		elif guarding and (member.in_dir != 0.0 or member.in_jump_pressed or not member.is_on_floor()):
+			guarding = false
+			queue_redraw()
+	if _stomp_queued and member.is_on_floor():
+		_stomp_queued = false
+		four_on_the_floor(true)
 	super(delta)
 
 
-func busy() -> bool:
-	return dashing or slamming
+func attack() -> void:
+	melee()
+
+
+## A: the sticks. Returns what got hit.
+func melee() -> Array:
+	if _melee_cd > 0.0:
+		return []
+	_melee_cd = MELEE_COOLDOWN
+	_chain = _chain + 1 if _chain_left > 0.0 else 1
+	_chain_left = tuning.melee_chain_time
+	var dmg := 2 if _chain >= 3 else 1
+	if _chain >= 3:
+		_chain = 0
+	member.play_action(&"punch")
+	member.bark(&"melee")
+	Audio.sfx(&"punch")
+	var reach := LevelTuning.px(tuning.melee_reach_tiles)
+	var center := member.global_position + Vector2(member.facing * reach / 2.0, -14)
+	var box := Rect2(center - Vector2(reach, MELEE_SIZE.y) / 2.0, Vector2(reach, MELEE_SIZE.y))
+	var hits := []
+	for e in enemies_near(center, reach + 16.0):
+		if box.grow(6.0).has_point(e.global_position + Vector2(0, -6)) and hit_enemy(e, dmg, 0.3, &"melee"):
+			hits.append(e)
+	for b in breakables_near(center, reach / 2.0 + 2.0):
+		if not b.is_floor() and b.break_by(&"melee"):
+			hits.append(b)
+	return hits
+
+
+func special_pressed() -> void:
+	pass                                    # on release (or arm when switching)
+
+
+func special_released(_held: float) -> void:
+	four_on_the_floor()
 
 
 func special() -> void:
-	rage_punch()
+	four_on_the_floor()
 
 
-func rage_punch() -> bool:
-	if busy():
-		return false
-	if not member.stamina.try_spend(config.rage_punch_cost if config else 0.0):
-		member.show_text("Too tired", Color(0.75, 0.8, 1.0))
-		return false
-	_fire = FIRE_TIME
-	Audio.sfx(&"punch", 0.0)
-	if member.is_on_floor():
-		dashing = true
-		_dash_left = DASH_TIME
-		member.play_action(&"special")
-	else:
-		slamming = true
-		member.play_action(&"air_attack")
+## B: Four on the Floor. Returns what it reached (enemies and floors).
+func four_on_the_floor(free := false) -> Array:
+	if not member.is_on_floor():
+		_stomp_queued = true                # comes down with it
+		return []
+	if not free and not pay(config.stomp_cost if config else 0.0):
+		return []
+	var boosted := member.is_boosted()
+	var radius := LevelTuning.px(tuning.stomp_boost_radius_tiles if boosted else tuning.stomp_radius_tiles)
+	var feet := member.global_position
+	member.play_action(&"special")
+	member.bark(&"stomp")
+	Audio.sfx(&"pound")
+	GameFeel.shake(member.get_tree(), 4.0, 0.25)
+	GameFeel.dust(member.get_parent(), feet, 1.6)
+	_fx = STOMP_FX
+	_fx_radius = radius
 	queue_redraw()
-	return true
+	var hits := []
+	for e in enemies_near(feet + Vector2(0, -8), radius + 8.0):
+		if hit_enemy(e, 1, tuning.stomp_stun, &"stomp"):
+			hits.append(e)
+	# Floors under and right next to him (his feet's row, out to the radius).
+	var floor_box := Rect2(feet + Vector2(-radius, -4), Vector2(radius * 2.0, 16))
+	for b in member.get_tree().get_nodes_in_group(&"breakable"):
+		if b.is_broken or not b.is_floor():
+			continue
+		var r := Rect2(b.global_position + Vector2(-b.size.x / 2.0, -b.size.y), b.size)
+		if r.intersects(floor_box) and b.break_by(&"stomp_boost" if boosted else &"stomp"):
+			hits.append(b)
+	for s in member.get_tree().get_nodes_in_group(&"stompable"):
+		if s.is_visible_in_tree() and s.global_position.distance_to(feet) <= radius + 12.0:
+			s.on_stomp(member)
+			hits.append(s)
+	if not free:
+		heavy_special(&"stomp")
+	return hits
 
 
-func custom_physics(delta: float) -> bool:
-	if dashing:
-		_dash_left -= delta
-		member.velocity = Vector2(member.facing * DASH_SPEED, 0.0)
-		var stopped := _smash_ahead()
-		member.move_body(delta)
-		if stopped or _dash_left <= 0.0 or member.is_on_wall():
-			_end_dash()
-		return true
-	if slamming:
-		member.velocity = Vector2(0, SLAM_SPEED)
-		member.move_body(delta)
-		if member.is_on_floor():
-			_slam_impact()
-		return true
-	return false
+## Armed: Jay slapped next to him.
+func auto_fire(_at: Vector2) -> void:
+	four_on_the_floor(true)
+
+
+func reduce_damage(amount: int, _from: Vector2) -> int:
+	if guarding:
+		return amount - 1
+	return amount
+
+
+func locks_horizontal() -> bool:
+	return guarding
+
+
+func on_deactivated() -> void:
+	var keep := guarding
+	super()
+	guarding = keep                         # a parked guard keeps guarding
 
 
 func reset() -> void:
 	super()
-	dashing = false
-	slamming = false
-	_dash_left = 0.0
-	_fire = 0.0
+	guarding = false
+	_chain = 0
+	_fx = 0.0
+	_stomp_queued = false
 	queue_redraw()
 
 
-## Hit what's right in front of the charge. True if a person stops him.
-func _smash_ahead() -> bool:
-	var center: Vector2 = member.global_position + Vector2(member.facing * (DASH_BOX.x / 2.0 + 2.0), -14)
-	for body in query_box(center, DASH_BOX, MASK_HITS):
-		if body is Rat:
-			body.defeat()
-		elif body is Breakable:
-			body.break_by(&"impact")
-		elif body.get_parent() is Bouncer:
-			body.get_parent().say("Oof! Easy, big man.", 1.0)
-			return true
-	return false
-
-
-func _end_dash() -> void:
-	dashing = false
-	member.velocity.x = 0.0
-	_shockwave(member.global_position)
-
-
-func _slam_impact() -> void:
-	slamming = false
-	var feet: Vector2 = member.global_position
-	for body in query_box(feet + Vector2(0, 6), SLAM_BOX, MASK_WORLD):
-		if body is Breakable:
-			body.break_by(&"impact")
-	_shockwave(feet)
-
-
-func _shockwave(at: Vector2) -> void:
-	Audio.sfx(&"pound")
-	GameFeel.shake(member.get_tree(), 5.0, 0.3)
-	GameFeel.dust(member.get_parent(), at, 1.8)
-	for rat in rats_near(at + Vector2(0, -6), SHOCK_RADIUS):
-		if absf(rat.global_position.x - at.x) < 16.0:
-			rat.defeat()
-		else:
-			rat.stun(SHOCK_STUN)
-
-
 func _draw() -> void:
-	if _fire <= 0.0:
-		return
-	var a := _fire / FIRE_TIME
-	var f := member.facing
-	for i in 5:                             # flames around the fist
-		var p := Vector2(f * (10.0 + i * 3.0), -16.0 + sin(i * 2.1 + _fire * 30.0) * 3.0)
-		draw_circle(p, 4.0 - i * 0.5, Color(1.0, 0.55 + i * 0.08, 0.15, 0.8 * a))
+	if guarding:                            # a cymbal held up in front
+		var f := member.facing
+		draw_line(Vector2(f * 9.0, -26), Vector2(f * 11.0, -8), Color("ffb020"), 3.0)
+		draw_line(Vector2(f * 9.0, -26), Vector2(f * 11.0, -8), Color("fff1c0"), 1.0)
+	if _fx > 0.0:
+		var a := _fx / STOMP_FX
+		draw_arc(Vector2(0, 0), _fx_radius * (1.0 - a * 0.7), PI, TAU, 24, Color(1.0, 0.69, 0.13, 0.8 * a), 2.0)
+
+
+func attack_label() -> String:
+	return "HIT"
 
 
 func special_label() -> String:
-	return "RAGE"
+	return "STOMP"

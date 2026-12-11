@@ -1,6 +1,7 @@
 extends Node2D
 ## The title screen: sky, the band lined up, the name, and a small menu
-## (start the tour on the world map, go to the base, quit).
+## (start the tour on the world map, go to the base, the level selection
+## for testing, quit).
 ## The five of them hang about, each on their own: breathing, a drink, a
 ## smoke, picked at random. At INSTRUMENT_AT seconds (the song's drop) they
 ## all pick up their instruments at the same moment and play.
@@ -8,6 +9,41 @@ extends Node2D
 
 const MAP := "res://scenes/world/world_map.tscn"
 const BASE := "res://scenes/levels/base.tscn"
+const STORAGE := "res://scenes/levels/storage.tscn"
+const INTERNATIONAL := "res://scenes/levels/the_international.tscn"
+const SOUNDCHECK := "res://scenes/levels/soundcheck.tscn"
+const PRACTICE := "res://scenes/levels/abilities_test.tscn"
+## The story so far at the start of each chapter (Game flags, cumulative).
+const CHAPTER_FLAGS := {
+	"A": {&"intro_pending": true},
+	"A2": {&"intro_seen": true, &"gate_code": true, &"storage_gate_open": true},
+	"B": {&"loaded_joep": true, &"loaded_jay": true, &"loaded_nikki": true, &"loaded_germ": true,
+		&"van_loaded": true, &"storage_unlocked": true, &"quest_geoff": "searching"},
+	"C": {&"geoff_found": true, &"quest_geoff": "done", &"quest_cafe": "active"},
+}
+const CHAPTER_ORDER := ["A", "A2", "B", "C"]
+## Level selection (for testing): label, scene, spawn node, chapter (story
+## flags up to and including it), level flags to start with.
+const LEVELS := [
+	["Chapter A: the intro (map)", MAP, &"StorageGate", "A", {}],
+	["Chapter A: the storage", STORAGE, &"", "A2", {}],
+	["Chapter B: to the International (map)", MAP, &"StorageGate", "B", {}],
+	["Chapter B: The International", INTERNATIONAL, &"", "B", {}],
+	["Chapter C: to Café De Kat (map)", MAP, &"InternationalDoor", "C", {}],
+	["Soundcheck R0: the alley", SOUNDCHECK, &"", "C", {}],
+	["Soundcheck R1: the hub", SOUNDCHECK, &"C1", "C", {&"alley_cable_off": true}],
+	["Soundcheck R2: the loading bay", SOUNDCHECK, &"C2a", "C", {&"alley_cable_off": true}],
+	["Soundcheck R3: the basement", SOUNDCHECK, &"C3", "C", {&"alley_cable_off": true, &"fuse_installed": true}],
+	["Soundcheck R4: the cellar", SOUNDCHECK, &"C4", "C", {&"alley_cable_off": true, &"fuse_installed": true, &"breaker_on": true}],
+	["Soundcheck R5a: the fire escape", SOUNDCHECK, &"C5", "C", {&"alley_cable_off": true, &"fuse_installed": true, &"breaker_on": true, &"pump_running": true}],
+	["Soundcheck R5b: the neon roof", SOUNDCHECK, &"C5b", "C", {&"alley_cable_off": true, &"fuse_installed": true, &"breaker_on": true, &"pump_running": true}],
+	["Soundcheck R6: the green rooms", SOUNDCHECK, &"C6", "C", {&"alley_cable_off": true, &"fuse_installed": true, &"breaker_on": true, &"pump_running": true, &"sign_fixed": true}],
+	["Soundcheck R7: the rig", SOUNDCHECK, &"C7", "C", {&"alley_cable_off": true, &"fuse_installed": true, &"breaker_on": true, &"pump_running": true, &"sign_fixed": true, &"case_dropped": true, &"singer_found": true, &"corridor_cleared": true}],
+	["Soundcheck R7G: the gallery", SOUNDCHECK, &"C7G", "C", {&"alley_cable_off": true, &"fuse_installed": true, &"breaker_on": true, &"pump_running": true, &"sign_fixed": true, &"case_dropped": true, &"singer_found": true, &"corridor_cleared": true}],
+	["Soundcheck R8: the stage", SOUNDCHECK, &"C8", "C", {&"alley_cable_off": true, &"fuse_installed": true, &"breaker_on": true, &"pump_running": true, &"sign_fixed": true, &"case_dropped": true, &"singer_found": true, &"corridor_cleared": true, &"pin_out": true, &"truss_lowered": true, &"gallery_plate": true}],
+	["The base", BASE, &"BaseEntry", "C", {}],
+	["The practice hall", PRACTICE, &"", "", {}],
+]
 const PROFILES := ["nikki", "joep", "geoff", "germ", "jay"]   # left to right
 const INSTRUMENT_AT := 36.0                 # seconds: everyone starts playing together
 const HOLD := Vector2(3.0, 7.0)             # seconds a looping idle (breathing, a smoke) lasts
@@ -21,6 +57,8 @@ const INK := Color("1d2838")
 const BUILT := "dev"
 
 var _menu: MenuList
+var _levels: MenuList                        # the level selection (hidden till picked)
+var _levels_panel: ColorRect
 var _sprites: Array[AnimatedSprite2D] = []
 var _names: PackedStringArray = []
 var _left: Array[float] = []                # per cat: seconds left in a looping idle (INF: until it ends)
@@ -48,8 +86,9 @@ func _ready() -> void:
 	_menu.font_size = 16
 	ui.add_child(_menu)
 	ScreenFit.pin(_menu, 0.5)
-	_menu.set_options(["Start the tour", "Go to the base", "Quit"])
+	_menu.set_options(["Start the tour", "Go to the base", "Level selection", "Quit"])
 	_menu.chosen.connect(_on_chosen)
+	_build_levels(ui)
 	queue_redraw()
 
 
@@ -249,7 +288,7 @@ func _built_stamp() -> Label:
 func _on_chosen(i: int) -> void:
 	match i:
 		0:
-			Game.active_member = 0          # Joep leads (picking is off for now)
+			Game.active_member = Game.MEMBERS.find(&"joep")   # Joep leads (picking is off for now)
 			if not Game.get_flag(&"intro_seen"):
 				# The story starts: the band meets up at the storage (WorldIntro).
 				Game.party.assign(Game.MEMBERS)
@@ -258,4 +297,84 @@ func _on_chosen(i: int) -> void:
 			else:
 				SceneRouter.go_to(MAP, &"", "Loading the tour")
 		1: SceneRouter.go_to(BASE, &"BaseEntry", "Loading the base")
+		2: show_levels(true)
 		_: get_tree().quit()
+
+
+## The level selection: a dark panel over the band with every level (and each
+## room of the soundcheck), then Back.
+func _build_levels(ui: CanvasLayer) -> void:
+	_levels_panel = ColorRect.new()
+	_levels_panel.color = Color(INK, 0.97)
+	_levels_panel.position = Vector2(120, 24)
+	_levels_panel.size = Vector2(400, 314)
+	_levels_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_levels_panel.visible = false
+	ui.add_child(_levels_panel)
+	ScreenFit.pin(_levels_panel, 0.5)
+	var head := Label.new()
+	head.text = "Level selection (testing)"
+	head.position = Vector2(0, 4)
+	head.size = Vector2(400, 16)
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	head.add_theme_font_size_override("font_size", 10)
+	head.add_theme_color_override("font_color", NAME_COLOR)
+	_levels_panel.add_child(head)
+	_levels = MenuList.new()
+	_levels.position = Vector2(0, 22)
+	_levels.size = Vector2(400, 300)
+	_levels.spacing = 15.0
+	_levels.font_size = 9
+	_levels_panel.add_child(_levels)
+	var names: Array = []
+	for l: Array in LEVELS:
+		names.append(l[0])
+	names.append("Back")
+	_levels.set_options(names)
+	_levels.chosen.connect(_on_level_chosen)
+
+
+func show_levels(on: bool) -> void:
+	_levels_panel.visible = on
+	_menu.visible = not on
+	if on:
+		_levels.select(0)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _levels_panel and _levels_panel.visible and event.is_action_pressed("ui_cancel"):
+		show_levels(false)
+		get_viewport().set_input_as_handled()
+
+
+func _on_level_chosen(i: int) -> void:
+	if i >= LEVELS.size():
+		show_levels(false)
+		return
+	start_level(i)
+
+
+## Start level `i` of LEVELS with the story as it would be by then.
+func start_level(i: int) -> void:
+	var l: Array = LEVELS[i]
+	Game.clear_flags()
+	var story := story_flags(l[3])
+	for f: StringName in story:
+		Game.set_flag(f, story[f])
+	Game.party.assign(Game.MEMBERS)
+	Game.active_member = Game.MEMBERS.find(&"joep")
+	Game.level_flags = (l[4] as Dictionary).duplicate()
+	SceneRouter.go_to(l[1], l[2], "Loading: " + String(l[0]))
+
+
+## The Game flags at the start of `chapter` (CHAPTER_ORDER; "" = none).
+static func story_flags(chapter: String) -> Dictionary:
+	var out := {}
+	if chapter == "":
+		return out
+	for c: String in CHAPTER_ORDER:
+		if c != "A" or chapter == "A":      # past the intro: no intro_pending
+			out.merge(CHAPTER_FLAGS[c], true)
+		if c == chapter:
+			break
+	return out

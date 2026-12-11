@@ -1,104 +1,122 @@
-# Skills and abilities (v2, 2026-10-28)
+# Skills and abilities (v3, 2026-12-11)
 
-The one place for what each band member can do in a level. Replaces the M6 set
-(Joep's climb, Nikki's double jump and hover, The Germ's shield). Code:
-`scripts/abilities/` (one `MemberAbility` per member) and
-`scripts/characters/band_member.gd` (the moves everyone shares). Numbers:
+The one place for what each band member can do in a level. Source: the band's
+CHARACTERSKILLS doc (2026-12-11). Replaces v2 (one special per member: hack,
+lift and throw, rage punch, the bridge, persuade). Code: `scripts/abilities/`
+(one `MemberAbility` per member) and `scripts/characters/band_member.gd` (the
+moves everyone shares, and Joep's movement extras). Numbers:
 `resources/config/stamina_config.tres` and `resources/profiles/<member>.tres`.
 Test level: `scenes/levels/abilities_test.tscn` (a station per member, see the
-end). Tests: `tests/test_abilities.gd` (69 checks).
+end). Tests: `tests/test_abilities.gd` (52 checks).
 
 ## Controls
 
 | Action | Keyboard | Gamepad | Touch |
 |---|---|---|---|
 | Walk | arrows / WASD | stick, d-pad | stick |
-| Run | hold Shift | L3 | push the stick all the way |
-| Crouch | hold down | down | stick down |
-| Jump | Space / C | A | JUMP |
-| Punch (swings a weapon if one is selected) | J / X | X | PUNCH |
-| Special skill (each member has one) | K / Z | Y | the member's own: HACK, LIFT, RAGE, BRIDGE, TALK |
-| Play the instrument (just the animation; L again puts it away) | L | RT | PLAY |
-| Door, talk, hack panel; with nothing near: use the selected item | E | B | E (on the map named for what's in reach: TALK, ENTER, OPEN, DRIVE, RIDE) |
-| Use item (a beer is drunk) | R | (B with nothing near) | hold the character box: the inventory, USE |
-| Next item / give / drop | T / F / V | R3 / LT / — | the inventory: tap a slot, GIVE / DROP |
-| Next member | Tab / Q, 1-5 | — | tap the character box (in a level: tap a member's card) |
-| Zoom in / out (55% to 145%) | + / - | — | the pause menu: Zoom in / Zoom out |
+| Jump (Joep: again in the air) | Space / C | A | JUMP |
+| Crouch / crawl (Joep), guard (the Germ) | hold down | down | stick down |
+| Climb a rope | up / down on it | up / down | stick |
+| A: attack (each member's own) | J / X | X | the member's own: TALK, POKE, SLAP, HACK, HIT |
+| B: special (each member's own) | K / Z | Y | SHOW, BRIDGE, SLAP, BOOST, STOMP |
+| Play the instrument (just the animation; L again puts it away) | L | RT | INST |
+| Door, talk, panel; with nothing near: use the selected item | E | B | E |
+| Use item (a beer is drunk, a weapon is swung) | R | (B with nothing near) | hold the character box: the inventory, USE |
+| Next item / give / drop | T / F / V | R3 / LT / — | the inventory |
+| Next member | Tab / Q, 1-5 | — | tap a member's card |
+| Zoom in / out | + / - | — | the pause menu |
 
-The phone pad only shows the buttons that do something there (`TouchPad.set_context`):
-in a level JUMP, PUNCH, the two skills, E, GATHER and pause; on the world map JUMP, E
-and pause; in the van PARK (at a P sign) and RADIO; on the bikes OFF.
-
-On the world map only walking (Shift sprints) and jumping work: the skills are
+There's no run button in levels any more: each member has one speed. On the
+world map Shift still sprints (`BandMapConfig.sprint_factor`); the skills are
 for the levels (`BandMember.map_mode`).
+
+## The band
+
+| Key | Member | Role | Power / HP / slots | Weight (stamina x) | Speed (tiles/s) | Jump (tiles) |
+|---|---|---|---|---|---|---|
+| 1 | **Geoff** (vocals) | persuade, the rare Showstopper, always lost | 2 / 2 / 2 | light (0.80) | 7.6 | 2.5 |
+| 2 | **Nikki** (guitar) | long-range poke and the Riff bridge; loud | 3 / 3 / 3 | medium (1.00) | 6.9 | 3.15 |
+| 3 | **Jay** (bass) | mid-range slap, walls, plates | 4 / 4 / 4 | heavy (1.20) | 5.9 | 2.2 |
+| 4 | **Sexy Joep** (keys) | agile support: double jump, wall jump, crawl, hack, boost | 2 / 2 / 2 | light (0.75) | 7.9 | 3.2 (+ double: ~5.8) |
+| 5 | **the Germ** (drums) | short-range tank, guard, floors | 5 / 5 / 5 | heavy (1.25) | 6.2 | 2.5 |
+
+Joep leads at the start. **Power** is what a member can push (crates up to
+their Power), hold down (heavy plates: Power 4+) and how hard they hit.
+**Slots** is the inventory size. Skills cost stamina times the weight.
 
 ## Everyone
 
-| Move | What it does | Numbers |
-|---|---|---|
-| Walk | the member's own speed (profile `run_speed_tiles`) | Joep 7.5, Nikki 8.5, others 5.5 tiles/s |
-| Run | hold Shift: 1.35x faster, longer jumps | 12 stamina/s on the ground; not while exhausted |
-| Crouch | hold down on the ground: half height (14 px), 0.45x speed. Fits under 1-tile gaps; stays down while something is overhead | |
-| Wall-slide | push into a wall while falling: slide at 40 px/s | no wall jump |
-| Punch | knocks rats back (stunned). Breaks nothing | 22 px reach, 0.35 s |
-| Punch with a weapon | the selected item has `weapon` (the mic stand): longer reach, knocks rats out | mic stand 40 px |
-| Standing still | they breathe (idle); now and then (every 12-30 s) a sip or a smoke for a few seconds (`BandMember.SNACK_EVERY`, `SNACK_LENGTH`); after a minute the instrument comes out and they play until they move (`BandMember.FIDGET_TIME`). On the world map the band lines up instead, Nikki, Joep, the Germ, Geoff, Jay from left to right, and they all start playing together (`BandMapConfig.jam_after`, `jam_order`) | 60 s |
-| Beer | R drinks it: +1 HP for anyone. Joep: quick for 5 s. Nikki: heals members within 2 tiles too | |
-
-Every member has **one** special skill (K). The instrument skills (shockwave,
-slap bass, Drumbeat Master, the grapple, the bubble gun) are gone for now; L
-only gets the instrument out and plays it (it may come back later). Skills
-cost stamina ("Too tired"); Nikki's bridge needs a moment between uses ("Not
-yet..."). Everyone has a stamina pool; Geoff's is smaller (60).
+| Move | What it does |
+|---|---|
+| Walk, jump | Celeste-style: coyote time, jump buffer, variable jump height, corner correction |
+| Ropes | up / down on a rope climbs it; jump off it |
+| Water | x0.5 speed, jumps x0.8 height |
+| Wind | pushes by force / weight: the light ones fly further |
+| Weapon | R with a weapon selected (the mic stand) swings it |
+| Beer | R drinks it: +1 HP |
+| Parked | a member you switch away from stays where they are: on a plate, in an enemy's way, guarding, holding a bridge, armed |
 
 ## Per member
 
-| Member | The skill (K) |
-|---|---|
-| **Joep** (keys) | **Hack** the nearest electrical thing within 40 px: hack panels, electronic door locks (`Door.hack_lock`), security cameras, amps. A **wall plug** wired to a device reaches it through the wall (cameras up high: hack the plug outside their view). (E on a hack panel works too.) |
-| **Jay** (bass) | **Lift and throw**: next to a flight case he lifts it over his head (0.7x speed, 20 stamina/s, dropped when he runs out or gets hit); K again throws it ~4 tiles. Next to a member: throws them ~4.3 tiles up. Pushes cases by walking into them |
-| **The Germ** (drums) | **Rage punch** (30): charges ~4.5 tiles on fire, straight through rats (knocked out), wooden crates, glass and fragile walls; ends in a shockwave that stuns rats around him. People stop the charge. In the air: a **slam** straight down (cracked floors) |
-| **Nikki** (guitar) | **Temporary bridge** (50): a bridge of notes straight ahead (7 tiles), or with up held a **ramp** rising 5 tiles. One-way platforms the whole band can use; they fade after 8 s (`NoteBridge`) |
-| **Geoff** (vocals) | **Persuade** (15): talks the nearest person within 80 px out of the way (bouncers, sound guy, security, bartenders, early-bird fans, managers) and opens staff-only doors (`Door.charm_lock`). Not rats ("Can't charm a rat"), not machines. E up close works too. **While Geoff is selected everything is 30% cheaper** (`Game.price()`) |
+| Member | A (J) | B (K) | Extras |
+|---|---|---|---|
+| **Geoff** | **Persuade** the nearest person within 3.3 tiles: bouncers, staff, managers; staff-only doors (`Door.charm_lock`). Not rats, not machines, not enemies on the attack | **Showstopper**: hold to charge ("One more chorus—", 0.6 s), release: "EVERYBODY!" Everything within 12 tiles stops: security and roadies become fans, crowds stampede to the bar (`CrowdBlocker`), animals freeze. 1-2 per level: the Level keeps the charges (one fills over 90 s with Geoff around, 45 s boosted) | Everything is cheaper while he's selected (`Game.price()`) |
+| **Nikki** | **Poke**: a bolt of feedback, 10 tiles, aimed with the arrows (8 ways); 1 dmg + a flinch. Hits ropes and pins (`pokeable`) | **Riff bridge**: 6 tiles of notes from the front foot (up / down: rises / falls 1 tile), 5 s. Switch away while it's up and he holds the note: it stays until he's selected and moves, pulsing noise every 1.5 s. One at a time; not cast from a bridge ("Need solid ground") | Loud: casts and pokes wake enemies within 8 tiles (`NoisePulse`, walls block it) |
+| **Jay** | **Slap**: a wave 3 tiles ahead, 1 dmg + 1.5 s stun; breaks fragile walls, knocks down what hangs on chains (`slappable`) | The same slap on release; hold B and switch away to **arm** him (6 s) | Heavy: holds heavy plates, pushes crates |
+| **Sexy Joep** | **Hack**: hold still at a panel, lock, camera or amp (1.7 tiles) for a 1 s channel ("Patching..."); moving or a hit cancels it | **Boost** the nearest bandmate within 3 tiles: 8 s of stronger skills (bridge 9 tiles / 8 s, slap 5 tiles + thick walls, stomp radius 3 + thick floors, Showstopper charges twice as fast) | **Double jump**, **wall slide + wall jump**, **crouch-crawl** through 1-tile vents (only he can). **Head-bop**: landing on a small enemy does 1 dmg and refunds the double jump |
+| **the Germ** | **Sticks**: 1.25 tiles ahead, 1 dmg; the 3rd hit of a quick chain does 2 | **Four on the Floor** on release: stuns everything within 1.5 tiles (1 dmg + 2 s) and caves in cracked floors. Hold B and switch away to **arm** him (6 s) | **Guard**: hold down on the ground: hits do 1 less, thrown things bounce off the front. Stays up when you switch away |
+
+### Four + Slap (the combo)
+
+Arm one heavy (hold B, switch away), then fire the other's special next to
+them: the armed one goes off by itself in the same frame. Radius 4, 2 dmg +
+3 s stun, breaks every wall and floor (thick ones too). Sets the level flag
+`combo_done`.
 
 ## Gating matrix (for level design)
 
 | Obstacle | Who | How |
 |---|---|---|
-| 1-tile-high gap | everyone | crouch |
-| Wooden crates, cracked floor | The Germ | rage punch / slam |
-| Glass, fragile wall | The Germ | rage punch |
-| Hack panel, electronic lock, camera, amp | Joep | hack (K); out of reach: its wall plug |
-| Security camera (shuts its gate when it sees you) | Joep | hack its wall plug from outside its view |
-| Ledge 2 tiles | Jay (2.3), Joep/Nikki (3.3) jump; others need a step | Jay lifts/pushes a flight case there |
-| Ledge 4 tiles | nobody alone | Jay throws someone; Nikki's ramp (5 tiles) |
-| Pit wider than a running jump | Nikki | her bridge takes everyone |
-| Gate with a lever up high | Jay | throws someone up to the lever |
-| Bouncer, sound guy, manager | Geoff | charm |
-| Security, fans | Geoff | charm |
-| Staff-only door | Geoff | charm |
-| Spikes on the way | Jay / Nikki | a flight case over them, or a note bridge |
+| 1-tile vent / hatch | Joep | crawl |
+| Ledge 3-5 tiles, a shaft | Joep | double jump; wall jumps up a shaft (not wet walls) |
+| Ledge 3 tiles | Joep, Nikki | jump |
+| Pit wider than a jump | Nikki | Riff bridge (6, boosted 9); held while someone else crosses |
+| Glass, fragile wall | Jay | slap (wood: any hit) |
+| Thick wall | Jay boosted, or Four + Slap | |
+| Cracked floor | the Germ | stomp |
+| Thick floor | the Germ boosted, or Four + Slap | |
+| Chain / rope holding something | Jay (slap the chain) / Nikki (poke a rope or pin) | |
+| Hack panel, electronic lock, camera, amp | Joep | hack (A) |
+| Heavy plate, stiff lever, heavy crate | Jay / the Germ | park on it / push |
+| Bouncer, sound guy, manager, staff door | Geoff | persuade |
+| A crowd, a wave of security | Geoff | Showstopper |
+| Thrown bottles | the Germ | guard in front of the others |
+| Sleeping enemies | everyone | keep Nikki quiet near them |
 
-## Level props (`scripts/props/`, `scripts/enemies/`)
+## Level props (`scripts/props/`, `scripts/props/soundcheck/`, `scripts/enemies/`)
 
-`SwitchPanel` (lever / hack panel), `Door` (`locked` + `key_id`, `hack_lock`,
-`charm_lock`), `Gate` (`open()` / `close()` / `trigger()`), `MovingPlatform` (`travel`, `period`), `SecurityCamera` (`view`,
-`facing`, `targets` it shuts), `Amp`, `WallPlug` (`target`),
-`Breakable` (glass / fragile wall / wood / cracked floor), `FlightCase`,
-`Hazard` (spikes / electric), `Rat`, `Bouncer` (any person: `role`, `refusal`,
-`agreement`, `distractible`), `Vendor` (`item`, `base_price`), `CoinPickup`,
-`ItemPickup`, `SleepingMember` (a member waiting somewhere: `wake_item`,
-`take_item`, `idle_line`).
+`SwitchPanel`, `Door` (`locked` + `key_id`, `hack_lock`, `charm_lock`,
+`requires_flags`), `Gate` (`open()` / `close()` / `on_plate()`), `Breakable`
+(glass, fragile wall, wood, cracked floor, thick wall, thick floor),
+`FlightCase`, `Hazard`, `Rat`, `Bouncer`, `Vendor`, `CoinPickup`,
+`ItemPickup`, `SleepingMember`. The Soundcheck set: `Enemy` (twelve kinds on
+one state machine: sleep / patrol / alert / chase / stunned, noise wakes
+them), `HazardArea` (spikes, live water, water, KO; can be disabled or drained
+by a level flag), `PressurePlate`, `Lift`, `RopeClimb`, `OneWayLedge`,
+`CrumbleBlock`, `HangingRamp` + `RampAnchor`, `PokeTarget`, `CrowdBlocker`,
+`FuseBox`, `Hatch`, `TimedPlatform`, `WindZone`, `WetWall`, `SteamVent`,
+`Spotlight`, `ShadowZone`, `CueMark` + `EncoreGate`, `QuestNpc`,
+`QuestAmp`, `QuestCase`.
 
 ## The test level
 
-`scenes/levels/abilities_test.tscn` (behind the studio door and the storage
-gate on the map) is generated by
-`tools/scene_edits/2026_10_28_make_abilities_test.gd`, then edited by hand. One
-hall, west to east: BASICS (crouch beam, mic stand, rat pen) → JOEP (wall plug
-to the panel that kills the electric floor, a camera with its own wall plug,
-an amp) → JAY (glass wall for The Germ, flight case, 2-tile ledge with spikes, a
-throw shelf) → THE GERM (crates, cracked slab, rats, a lever gate, a
-moving platform over a pit) → NIKKI (8-tile pit, 5-tile wall) →
-GEOFF (bouncer, security, sound guy, tip jar, bar, staff door to
-the green room) → exit to the map.
+`scenes/levels/abilities_test.tscn` (the practice hall; also in the title
+menu's Level selection) is generated by
+`tools/scene_edits/2026_12_11_make_practice_hall.gd`. One hall, west to
+east: BASICS (pillars, the mic stand, a rat pen) → JOEP (hack panel to a gate,
+a 5-tile shelf for the double jump, a low beam to crawl under) → JAY (glass,
+a fragile wall, a flight case, a 3-tile ledge) → THE GERM (crates, rats, a
+cracked slab with a beer under it, a thick wall for Four + Slap) → NIKKI (a
+spiked pit to bridge, a rope to poke that opens a gate) → GEOFF (a rat,
+bouncer, security, sound guy, a crowd for the Showstopper, tip jar, bar,
+staff door to the green room) → exit.

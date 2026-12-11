@@ -7,10 +7,10 @@ extends SceneTree
 
 const EXPECTED_CHECKS := 23
 const GY := 288.0
-const JOEP := 0
-const JAY := 1
-const GERM := 3
-const GEOFF := 4
+const GEOFF := 0                    # the band in key order 1-5: Geoff, Nikki, Jay, Joep, the Germ
+const JAY := 2
+const JOEP := 3
+const GERM := 4
 const ACTIONS := ["move_left", "move_right", "jump", "interact", "use_item", "give", "drop_item", "item_next"]
 
 var failures := 0
@@ -62,18 +62,18 @@ func _test_pickup_give_drop() -> void:
 	await _frames(2)
 	await _tap("give")
 	_check(joep.beers == 0 and jay.beers == 1, "F hands the beer to Jay standing next to Joep")
-	# Full hands: 3 slots.
+	# Full hands: Jay has 4 slots (slots = Power).
 	jay.inventory.clear()
-	for i in 3:
+	for i in 4:
 		jay.add_item(BEER)
-	_check(not jay.add_item(BEER) and jay.beers == 3, "3 slots: a 4th item doesn't fit")
+	_check(not jay.add_item(BEER) and jay.beers == 4, "4 slots: a 5th item doesn't fit")
 	# Drop, and don't instantly pick it back up.
 	jay = await _use(JAY, Vector2(300, GY))
 	await _tap("drop_item")
 	await _frames(10)
-	_check(jay.beers == 2, "V drops the beer (and Jay doesn't grab it straight back)")
+	_check(jay.beers == 3, "V drops the beer (and Jay doesn't grab it straight back)")
 	await _frames(70)
-	_check(jay.beers == 3, "after a moment Jay can pick it up again")
+	_check(jay.beers == 4, "after a moment Jay can pick it up again")
 	jay.inventory.clear()
 
 
@@ -87,7 +87,7 @@ func _test_use_and_slots() -> void:
 	germ.add_item(BEER)
 	var sel: int = germ.inventory.selected
 	await _tap("item_next")
-	_check(germ.inventory.selected == (sel + 1) % 3, "T selects the next slot")
+	_check(germ.inventory.selected == (sel + 1) % 5, "T selects the next slot (the Germ: 5)")
 	_check(germ.inventory.current_index() == 0, "an empty selected slot falls back to the first item")
 	germ.inventory.clear()
 
@@ -99,13 +99,13 @@ func _test_follower_avoids_hazard() -> void:
 	_place(geoff, Vector2(180, GY))
 	joep.add_item(load("res://resources/items/rolling_papers.tres"))
 	await _frames(120)
-	_check(band.following.get(geoff) == joep and geoff.global_position.x > 268.0 and geoff.health.hp == 1,
+	_check(band.following.get(geoff) == joep and geoff.global_position.x > 268.0 and geoff.health.hp == geoff.health.max_hp,
 		"a following Geoff hops the 1-tile spikes unhurt (x %.0f)" % geoff.global_position.x)
 	# Electric floor (3 tiles, x 1704..1776): too wide for him, so he waits.
 	_place(joep, Vector2(1830, GY))
 	_place(geoff, Vector2(1640, GY))
 	await _frames(120)
-	_check(geoff.global_position.x < 1700.0 and geoff.health.hp == 1 and not geoff.is_dead,
+	_check(geoff.global_position.x < 1700.0 and geoff.health.hp == geoff.health.max_hp and not geoff.is_dead,
 		"... but waits in front of the 3-tile electric floor (x %.0f)" % geoff.global_position.x)
 	joep.inventory.clear()
 	await _frames(2)

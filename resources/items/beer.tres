@@ -6,7 +6,8 @@
 script = ExtResource("1")
 id = &"beer"
 display_name = "Beer"
-description = "Heals 1 HP. Drink with B (or use with R)."
+description = "Heals 1 HP. Drink it with R."
 shape = 0
 color = Color(0.54, 0.29, 0.1, 1)
 consumable = true
+heal = 1

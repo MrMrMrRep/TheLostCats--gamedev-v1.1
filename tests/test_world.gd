@@ -508,12 +508,12 @@ func _test_day_night() -> void:
 func _test_switch_and_party() -> void:
 	map = await _reload_map()
 	var joep = map.leader
-	Input.action_press("select_2")
+	Input.action_press("select_3")                 # keys 1-5: Geoff, Nikki, Jay, Joep, the Germ
 	await _frames(2)
-	Input.action_release("select_2")
+	Input.action_release("select_3")
 	await _frames(2)
 	_check(map.leader.profile.id == &"jay" and map.followers.has(joep) and map.followers.size() == 4,
-		"2 on the map: Jay leads, Joep falls in behind (%s)" % map.leader.profile.id)
+		"3 on the map: Jay leads, Joep falls in behind (%s)" % map.leader.profile.id)
 	Input.action_press("move_right")
 	await _frames(90)
 	Input.action_release("move_right")
@@ -524,9 +524,9 @@ func _test_switch_and_party() -> void:
 	var shown: Array = map.band.members.filter(func(m): return m.visible)
 	_check(shown.size() == 2 and map.party.size() == 2 and map.followers.size() == 1,
 		"only the party chosen at the base is on the map (%d)" % shown.size())
-	Input.action_press("select_4")                 # The Germ stayed at the base: no switch
+	Input.action_press("select_5")                 # The Germ stayed at the base: no switch
 	await _frames(2)
-	Input.action_release("select_4")
+	Input.action_release("select_5")
 	await _frames(2)
 	_check(map.party.has(map.leader), "you can only switch to members in the party")
 	game.party.assign(game.MEMBERS)
@@ -969,7 +969,7 @@ func _test_venue_door() -> void:
 	router.transition_started.connect(func(p): target[0] = p, CONNECT_ONE_SHOT)
 	await _place_leader(door.global_position.x)
 	await _tap("interact")
-	_check(target[0] == "res://scenes/levels/venue_puzzle.tscn", "the venue door leads into the puzzle level")
+	_check(target[0] == "res://scenes/levels/soundcheck.tscn", "the venue door leads into the soundcheck")
 
 
 # --- Helpers ---------------------------------------------------------------

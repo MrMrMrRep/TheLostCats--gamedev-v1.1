@@ -76,13 +76,18 @@ func _test_member_keys() -> void:
 		_check(is_equal_approx(m.get(k[1]), k[2]), "%s -> %s %.0f" % [OS.get_keycode_string(k[0]), k[1], k[2]])
 		_key(k[0], false)
 		await _frames(2)
-	for k in [[KEY_SPACE, "in_jump_held"], [KEY_J, "in_a_held"], [KEY_X, "in_a_held"], [KEY_K, "in_b_held"], [KEY_Z, "in_b_held"], [KEY_SHIFT, "in_run_held"]]:
+	for k in [[KEY_SPACE, "in_jump_held"], [KEY_J, "in_a_held"], [KEY_X, "in_a_held"], [KEY_K, "in_b_held"], [KEY_Z, "in_b_held"]]:
 		_key(k[0], true)
 		await physics_frame
 		await physics_frame
 		_check(m.get(k[1]), "%s -> %s" % [OS.get_keycode_string(k[0]), k[1]])
 		_key(k[0], false)
 		await _frames(6)
+	_key(KEY_SHIFT, true)                       # skills v3: one speed per member, no run in levels
+	await _frames(2)
+	_check(not m.in_run_held, "Shift doesn't run in a level (one speed per member)")
+	_key(KEY_SHIFT, false)
+	await _frames(2)
 	# L just gets the instrument out (no skill on it any more).
 	m.stamina.refill()
 	await _press(KEY_L)
