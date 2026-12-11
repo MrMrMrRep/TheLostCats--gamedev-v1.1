@@ -53,8 +53,8 @@ const LINES := [
 	[46.2, &"nikki", "Back where? We've been driving for hours. It's the same road all the way."],
 	[49.6, &"geoff", "We could wait for a tow truck."],
 	[52.0, &"joep", "Out here? Somebody built this road though. It has to go somewhere."],
-	[55.6, &"geordie", "Lads. Way down the road. Is that a... door? A big one."],
-	[59.2, &"jay", "A door. In a tower. In the middle of nowhere. Sure."],
+	[55.6, &"geordie", "Lads. Coming in, I saw something way down the road. A door. A big one."],
+	[59.2, &"jay", "A door. In the middle of nowhere. Sure."],
 	[62.0, &"geordie", "I'll stay with the van, see if I can get her going. You lot go and have a look."],
 	[65.4, &"geordie", "Maybe there's an answer out there. To what this place is."],
 	[68.4, &"geoff", "Five lost cats and one big door. What could go wrong."],
@@ -264,7 +264,7 @@ func _shot() -> void:
 	elif _t < 55.0:
 		_eye_goal = _home + 16.0
 		_zoom_goal = ZOOM_TALK
-	elif _t < 61.5:                         # "a door? A big one": out wide, down the road
+	elif _t < 61.5:                         # "a door, a big one": out wide, looking down the road
 		_eye_goal = _home + 230.0
 		_zoom_goal = ZOOM_WIDE
 	else:
@@ -384,8 +384,11 @@ func _update_bubbles() -> void:
 		b.position += at
 
 
+## The film's zoom whatever the player's zoom (pause menu) is: the same
+## shots at 80% or 120%. (Back to the map's own 1x at the end.)
 func _set_zoom(z: float) -> void:
-	level.band.camera.set_scene_zoom(Vector2(z, z))
+	var player := maxf(Game.view_zoom_shown, 0.1) if playing else 1.0
+	level.band.camera.set_scene_zoom(Vector2(z, z) / player)
 
 
 ## Straight to the end (a skip lands here): the van dead at home, everyone out
@@ -411,7 +414,7 @@ func _finish() -> void:
 	cam.deadzone = _cam.get("deadzone", cam.deadzone)
 	cam.look_ahead = _cam.get("look", cam.look_ahead)
 	cam.position_smoothing_speed = _cam.get("speed", 8.0)
-	_set_zoom(ZOOM_WIDE)
+	_set_zoom(ZOOM_WIDE)                    # (playing is off: the map's 1x, times the player's zoom)
 	level.band.locked = false
 	level.band.active.set_active(true)
 	cam.follow(level.band.active, true)

@@ -17,7 +17,8 @@ const MAP_FLOOR := 216.0
 const MAP_WATER := 290.0
 const MAP_HORIZON := 172.0
 const MAP_TOWER_DOOR := Vector2(62, 222)    # the doorway in tower.png (px)
-const MAP_FAR_TOWER_X := 460.0              # the far tower: x on screen at the map's west end (in front of the moon)
+const MAP_VIEW := Vector2(640, 360)         # the map's 1x view: its layers are laid out for it (StaticScenery.base_view)
+const MAP_OVERSCAN := 60.0                  # px of sky and sea past the map's top and bottom: the 80% zoom's view (450 high)
 
 const RED := Color("ef3a1c")
 const TEAL := Color("7fe0cf")
@@ -49,6 +50,8 @@ static func _map(size: Vector2) -> Array:
 	var w := size.x
 	var out := [
 		{"tex": M + "sky.png", "f": Vector2(0.02, 0), "at": Vector2(0, _my(288)), "rep": 896.0},
+		# over the sky's top (a zoomed-out view): more of its starry top rows
+		{"tex": M + "sky.png", "src": Rect2(0, 0, 896, 120), "f": Vector2(0.02, 0), "at": Vector2(0, _my(0)), "rep": 896.0},
 		{"tex": M + "moon.png", "f": Vector2(0.03, 0), "s": 0.75, "at": Vector2(360, _my(214))},
 		{"tex": M + "hang_b.png", "f": Vector2(0.06, 0), "s": 0.7, "at": Vector2(40, _my(120)), "rep": 1500.0,
 			"bob": Vector2(3, 9.0), "mod": Color(0.75, 0.8, 0.85)},
@@ -57,19 +60,13 @@ static func _map(size: Vector2) -> Array:
 		# the void sea up to the road: still, a lighter line at the horizon
 		{"grad": [Color("2a4b49"), Color("1f3132")], "h": 40.0, "at": Vector2(0, _my(MAP_ROAD_TOP + 10)), "f": Vector2(1, 0)},
 		{"grad": [Color("466a6b"), Color("2a4b49")], "h": 2.0, "at": Vector2(0, _my(MAP_HORIZON - 6)), "f": Vector2(1, 0)},
-		{"tex": M + "hang_a.png", "f": Vector2(0.15, 0), "s": 0.65, "at": Vector2(700, _my(118)), "rep": 1700.0, "bob": Vector2(4, 7.0)},
+		{"tex": M + "hang_a.png", "f": Vector2(0.15, 0), "s": 0.72, "at": Vector2(700, _my(118)), "rep": 1700.0, "bob": Vector2(4, 7.0)},
 		{"tex": M + "eye_open.png", "tex2": M + "eye_shut.png", "f": Vector2(0.2, 0), "s": 0.8, "at": Vector2(1150, _my(MAP_HORIZON + 26)),
 			"rep": 2300.0, "blink": Vector2(7.0, 0.35)},
 		{"tex": M + "peaks2_b.png", "f": Vector2(0.26, 0), "s": 0.8, "at": Vector2(-60, _my(MAP_ROAD_TOP + 4)), "rep": 1900.0},
 		{"tex": M + "peaks_a.png", "f": Vector2(0.3, 0), "at": Vector2(560, _my(MAP_ROAD_TOP + 2)), "rep": 1500.0},
 		{"tex": M + "peaks2_a.png", "f": Vector2(0.34, 0), "s": 0.85, "at": Vector2(1250, _my(MAP_ROAD_TOP + 6)), "rep": 2100.0},
 		{"tex": M + "peaks_b.png", "f": Vector2(0.38, 0), "s": 0.8, "at": Vector2(1900, _my(MAP_ROAD_TOP + 4)), "rep": 2500.0},
-		# the tower far off in the sea, its door lit: what Geordie sees from the van;
-		# in front of the peaks so it reads, it hardly moves as you walk and fades
-		# once the real one is near
-		{"tex": M + "tower.png", "f": Vector2(0.04, 0), "s": 0.5, "at": Vector2(MAP_FAR_TOWER_X, _my(MAP_HORIZON + 18)),
-			"mod": Color(0.62, 0.78, 0.8, 0.95), "fade": Vector2(w - 2000.0, w - 1300.0),
-			"lights": [[Vector2(52, 2), RED, 1.6], [Vector2(62, 205), TEAL, 3.0]], "glow": [[Vector2(62, 205), TEAL, 16.0]]},
 		{"tex": M + "dishes_b.png", "f": Vector2(0.55, 0), "s": 0.8, "at": Vector2(380, _my(MAP_ROAD_TOP + 6)), "rep": 1600.0},
 		{"tex": M + "pylon.png", "f": Vector2(0.6, 0), "s": 0.8, "at": Vector2(140, _my(MAP_ROAD_TOP + 4)), "rep": 900.0,
 			"lights": [[Vector2(46, 2), RED, 2.2]]},

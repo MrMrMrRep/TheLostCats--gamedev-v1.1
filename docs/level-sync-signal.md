@@ -41,8 +41,8 @@ differs from the doc.
    wheel, and they talk (where are we, the green moon, the eye in the water,
    the dead radio, the clock stuck at 02:14). Halfway (28.5 s) the engine
    coughs, clunks, groans and dies in black smoke; it stops at x 2,000. They
-   get out and talk: what now? Geordie spots a big door far down the road
-   (the far tower, in front of the green moon, its door glowing), stays with
+   get out and talk: what now? Geordie saw a big door way down the road
+   coming in (the camera pulls out wide, looking east), stays with
    the van to fix it, and sends the band to have a look. Then the game starts
    (Joep). Geordie stays at the bonnet (`FIX_LINES`, a clank now and then);
    the van keeps smoking. East of it: floating coral rocks, the eye in the
@@ -50,6 +50,12 @@ differs from the doc.
    tower at the east end. Its door (`TowerDoor`, sets `static_map_walked`)
    leads into Sync Signal. Sounds: `van_engine` (loop), `van_sputter`,
    `van_clunk`, `van_groan`, `van_die`, `steam_hiss` (`tools/make_static_audio.py`).
+   **Zoom**: the map is one fixed picture (`StaticScenery.base_view`: the
+   parallax follows the view's middle; the camera holds y 180,
+   `Level.camera_fixed_y`). The pause menu's zoom crops it (120%) or widens it
+   (80%: more starry sky over it, more sea and foreground rocks under it,
+   `overscan`); 50% and 65% stay at 80% here (`Level.camera_min_zoom`). The
+   arrival's shots ignore the player's zoom.
 4. Sync Signal: five rooms, all five members, no solo respawn, doors move
    the whole band, one Showstopper charge.
 5. Out of the exit (after the Master Switch): the result card

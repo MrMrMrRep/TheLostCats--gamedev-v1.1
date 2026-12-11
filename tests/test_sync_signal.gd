@@ -12,7 +12,7 @@ extends SceneTree
 ## Run: godot --headless --path . --script res://tests/test_sync_signal.gd
 ## Game classes stay untyped (see test_level.gd).
 
-const EXPECTED_CHECKS := 121
+const EXPECTED_CHECKS := 124
 const LEVEL := "res://scenes/levels/sync_signal.tscn"
 const FILM := "res://scenes/story/static_transition.tscn"
 const MAP := "res://scenes/world/static_map.tscn"
@@ -472,9 +472,30 @@ func _test_arrived_map() -> void:
 	_check(not m.get_node("Arrival").playing and not m.is_busy and van.broken and m.band.members.all(func(b): return b.visible),
 		"after the arrival: no film again, the van broken down")
 	var sc = m.find_child("Scenery", true, false)
-	_check(sc.layers().any(func(l): return l.has("fade") and l.has("glow")), "the far tower's door glows down the road")
+	_check(sc.layers().filter(func(l): return l.get("tex", "").ends_with("tower.png")).size() == 1,
+		"one tower: the one at the end of the road")
+	var cam = m.band.camera
+	_check(sc.base_view == Vector2(640, 360) and cam.fixed_y == 180.0 and m.rooms()[0].bounds.size.y >= 360 + 2 * int(sc.overscan.y)
+		and sc.overscan.y >= 45.0, "zoom crops one fixed picture: the view's middle holds, sky and sea past the edges")
+	_check(cam.min_zoom == 0.8, "no wider than 80% here")
 	m.queue_free()
 	await _frames(2)
+	# the arrival's shots are the same at the player's 80%, 100% and 120%
+	var zooms := []
+	for z in [0.8, 1.2]:
+		game.set_flag(&"static_map_arrived", false)
+		game.view_zoom = z
+		game.view_zoom_shown = z
+		var mz = load(MAP).instantiate()
+		root.add_child(mz)
+		await _frames(5)
+		zooms.append(mz.band.camera.zoom.x)
+		mz.queue_free()
+		await _frames(2)
+	game.view_zoom = 1.0
+	game.view_zoom_shown = 1.0
+	game.set_flag(&"static_map_arrived", true)
+	_check(absf(zooms[0] - zooms[1]) < 0.01, "the arrival frames the same at any zoom (%.2f, %.2f)" % zooms)
 
 
 ## The title screen's level selection: chapter D, the film and each room.
