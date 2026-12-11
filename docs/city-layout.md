@@ -405,15 +405,16 @@ way the fronts are:
   ground floor (80 art px): no see-through at street level. The render's own flanking
   walls are cut off, because the row's houses stand there.
 - **Placement**: a `KitLandmark` with `piece = &"gap_steeg"`, standing where
-  one block meets the next. The row before it ends at its left edge and the
-  row after it starts at its right edge (`CityBlock.kit_span`), so both
-  neighbours are whole houses. There are two now, both on the canal:
-  `Buildings/CanalBelt/Steeg1` (x 10706) and `Steeg2` (x 13242). Scene edit:
+  one block ends, and the next block moved to the steeg's right edge. The row
+  before it ends at its left edge and the row after it starts at its right
+  edge (`CityBlock.kit_span`), so both neighbours are whole houses. There are two now, both on the canal:
+  `Buildings/CanalBelt/Steeg1` (x 10706, `Block50_1` moved to 10758) and
+  `Steeg2` (x 13242, `Block90_1` moved to 13294). Scene edit:
   `tools/scene_edits/2026_12_11_steegjes.py`. To add another, put a
-  KitLandmark with that piece at a block boundary.
-  (`kit_span` fix: a landmark at the very x where
-  a block starts belongs to that block's start. The block after it used to
-  take it as its own start too and overlap.) Blocks with a door
+  KitLandmark with that piece where a block starts, and move that block 52
+  world px on, to the steeg's right edge. Don't leave the block at the
+  steeg's x: the block after it would then take the steeg as its own start
+  too and draw over it. Blocks with a door
   (Studio, Venue) and their `WorldDoor`s should stay clear.
 - **Night**: the set-back house's windows light up (NightGlow, the windows
   found by the slicer) and so does the lantern's glass (`GAP_LAMPS`).

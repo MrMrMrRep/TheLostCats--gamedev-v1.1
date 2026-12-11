@@ -278,9 +278,7 @@ func kit_span() -> Vector2:
 	var after := -INF                       # the east edge of an opening or landmark between the previous row and this one
 	var anchors := _anchors(root)
 	for sp: Vector2 in anchors:
-		# Only one that starts after the previous block's position: one at that
-		# very spot (a steeg where a row starts) belongs to that row, not to this one.
-		if sp.x > prev and sp.y > prev and sp.x <= x0 + 0.5:
+		if sp.y > prev and sp.x <= x0 + 0.5:
 			after = maxf(after, sp.y)
 	if after > -INF:
 		start = after                       # begin right at that edge (west of the block, or past it when the block sits inside the opening)

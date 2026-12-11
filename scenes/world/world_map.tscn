@@ -387,7 +387,7 @@ piece = &"gap_steeg"
 
 [node name="Block50_1" type="Node2D" parent="Buildings/CanalBelt" unique_id=584747898]
 texture_repeat = 2
-position = Vector2(10706, 288)
+position = Vector2(10758, 288)
 script = ExtResource("6_1co5k")
 houses = 2
 seed_value = 51
@@ -443,7 +443,7 @@ piece = &"gap_steeg"
 
 [node name="Block90_1" type="Node2D" parent="Buildings/CanalBelt" unique_id=1451035710]
 texture_repeat = 2
-position = Vector2(13242, 288)
+position = Vector2(13294, 288)
 script = ExtResource("6_1co5k")
 houses = 3
 seed_value = 91

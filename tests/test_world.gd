@@ -6,7 +6,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 130
+const EXPECTED_CHECKS := 131
 const GY := 288.0
 const WALK_SPEED := 180.0                   # Joep, px/s
 const ACTIONS := ["move_left", "move_right", "jump", "interact"]
@@ -137,6 +137,16 @@ func _test_canal_kit() -> void:
 		order_ok = order_ok and z >= wz and node.get_index() > water.get_index()
 	_check(order_ok and absf(map.get_node("Water/Canal").street_gap - 24.0) < 0.1,
 		"the canal mirrors the van, the traffic and the quay trees, near things first (water z %d)" % wz)
+	# Boats sailing by are nearer to us than the moored houseboats: drawn over
+	# them, in lanes further out, the near lanes bigger than the far ones.
+	var canal = map.get_node("CanalLife")
+	var ccfg = load("res://scripts/resources/canal_config.gd").current()
+	var things: Array = canal.visible_things(0.0)
+	var sorted_ok: bool = range(1, things.size()).all(func(i): return things[i][0] >= things[i - 1][0])
+	_check(canal.get_index() > map.get_node("Houseboats").get_index() and canal.z_index >= map.get_node("Houseboats").z_index
+		and canal.lane_y(1.0, ccfg) > canal.lane_y(0.0, ccfg) and canal.lane_y(0.0, ccfg) > canal.WATER_Y + ccfg.houseboat_drop
+		and ccfg.scale_at(ccfg.lane_depth.y) > ccfg.scale_at(ccfg.lane_depth.x) and sorted_ok,
+		"canal boats sail in front of the houseboats, near lanes drawn bigger and last (%d in view)" % things.size())
 	# The outer districts' doors stay where they were, on their buildings' own doors.
 	var station = map.get_node("Buildings/Industry/ServiceStation")
 	var store = map.get_node("Buildings/Storage/BandStorage")

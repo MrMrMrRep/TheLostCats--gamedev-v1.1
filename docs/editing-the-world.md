@@ -69,7 +69,7 @@ Useful settings in the Inspector:
 | Kit row (CityBlock with `kit` on, 6400–18706) | `district` (hotels, park, oldtown, wallen, canal, flats, industry: which houses), `seed_value` (another mix). It fills from where it stands to the next row or landmark by itself, the houses shoulder to shoulder |
 | Kit opening (SideOpening, under Bridges) | Not used since 2026-12-10: the rows have no openings (the script stays for the record). `kind` (canal, street, steeg), `district` (its view), `seed_value` |
 | Parked cars (Zone `parked_cars`) | Never on a P spot, in front of a map door or an NPC (`Traffic._keep_clear()`); the storage's zone has none, so only the band's van stands there |
-| Kit landmark (KitLandmark) | `piece` (lm_theatre, lm_mall, lm_band_storage…, or `gap_steeg`: a steeg seen straight on, put at a block boundary; see city-layout §18), `sign_text` on its board, `repeat`, `on_pavement` (off by the motorway) |
+| Kit landmark (KitLandmark) | `piece` (lm_theatre, lm_mall, lm_band_storage…, or `gap_steeg`: a steeg seen straight on, where a block starts, with that block moved to its right edge; see city-layout §18), `sign_text` on its board, `repeat`, `on_pavement` (off by the motorway) |
 | Big buildings (WorldBuilding) | `kind` (mall, church, hotel, flats, airport…), `sign_text`, `seed_value` |
 | Bridge | `width`, `kind` (bridge or side street), `landmark` (the Pontsteiger view) |
 | Canopy (tree clump) | `width`, `seed_value` |
@@ -228,6 +228,15 @@ in the one-lane centre cars only go east (westbound ones turn off before it).
 behind the van 1, the van 2, traffic in front of it 3, and what stands in
 front of the road 4 (QuayTrees, FrontGround, Canopies, Foreground). Put
 anything new that stands in front of the road under one of those four.
+
+### canal_config.tres: boats and birds on the canal
+`houseboat_size`, `boat_size`, `bird_size` (1 = about real height next to
+the band: a houseboat roof reaches the street, a tour boat is ~160 px long,
+lengths are kept short so they don't block the view), `houseboat_drop` (how
+far out from the quay wall the moored boats float), `lane_depth` (world px
+below the waterline of the farthest and nearest sailing lane) and
+`depth_scale` (size in those lanes: nearer is bigger). Boats that sail by
+draw over the houseboats, the far lanes first.
 
 ### people_config.tres: walkers
 `busy_scale` (more or fewer people everywhere), walking speeds, share of
