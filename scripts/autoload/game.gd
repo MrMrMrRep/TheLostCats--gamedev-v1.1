@@ -20,6 +20,7 @@ var base_level := 1                         # the base (storage) upgrades: 1 = o
 var view_zoom := 1.0                        # the player's zoom on top of the camera's own (VIEW_ZOOMS): where it's going
 var view_zoom_shown := 1.0                  # ...and where the glide is now (what the cameras use)
 var _zoom_tween: Tween
+var radio_channel := 0                      # the van radio's dial: 0-3 the stations, 4 off (VanRadio)
 var time_of_day := -1.0                     # clock hour 0..24 on the world map (-1: not started, uses DayConfig.start_hour)
 var _flags: Dictionary = {}
 ## Level selection (title menu, for testing): level flags the next level starts

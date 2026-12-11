@@ -201,6 +201,20 @@ with the tapers where their number changes (x 5600-6000, 7702-7822,
 16436-16556, 18706-19100). Traffic, the van and the road's markings all
 follow it.
 
+### radio_config.tres: the van radio
+| Value | Now | Meaning |
+|---|---|---|
+| volume_db | -7 | In the van |
+| outside_db, muffle_hz | -5, 1400 | Out of the van: this much quieter, and muffled (low-pass) |
+| near_px / hear_px | 40 / 300 | Out of the van: as loud as it gets within near_px of the van, silent (and stopped) past hear_px |
+| duck_music | 0.75 | The map's music turns down this much while you're next to the playing van |
+| static_seconds | 0.35 | The crackle between two stations |
+| fetch_ahead | 12 s | When the next 60 s piece is fetched |
+| fallback_url | the Pages build's `stations/` | Where exported builds (not the web one, not the editor) get the pieces |
+
+The stations themselves: `tools/make_radio_stations.py` (dial order, names,
+which broadcasts) makes `audio/stations/` and `resources/radio/stations.json`.
+
 ### map_camera_config.tres: the world map camera
 | Value | Now | Meaning |
 |---|---|---|
