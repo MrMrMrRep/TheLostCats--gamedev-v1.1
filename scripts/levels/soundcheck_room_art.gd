@@ -6,7 +6,7 @@ extends Node2D
 ## the roof, black drapes backstage. `size` px; origin = top-left.
 ##
 ## Performance (2026-12-11): the repeating walls (brick, stone blocks, drape
-## stripes) are one tiled texture each (`_pattern()`, made once and shared),
+## stripes) are one tiled texture each (PatternTexture, made once and shared),
 ## not thousands of 1 px rects; the wall is drawn once. Only the weather
 ## layer (rain, twinkling stars: `_Weather`, a child) redraws every frame,
 ## and only while it is on screen.
@@ -32,7 +32,6 @@ const STARS := 40
 var _t := 0.0
 var _weather: Node2D
 
-static var _patterns := {}                  # key -> ImageTexture, shared by every room
 
 
 func _ready() -> void:
@@ -77,8 +76,9 @@ func _draw() -> void:
 		Mood.ROOF:
 			draw_rect(r, Color("1e2433"))
 		Mood.BACKSTAGE:
-			draw_texture_rect(_pattern("drape", 18, 1, func(x: int, _y: int) -> Color:
-				return Color("232c42") if x < 2 else Color("2a2830")), r, true)
+			draw_rect(r, Color("2a2830"))
+			draw_texture_rect(PatternTexture.make("drape", 18, 1, func(img: Image) -> void:
+				PatternTexture.fill(img, Rect2i(0, 0, 2, 1), Color("232c42"))), r, true)
 		Mood.RIG:
 			draw_rect(r, Color("1e2433"))
 			var x := 0.0
@@ -98,10 +98,11 @@ func _draw() -> void:
 ## Running bond, 16 x 6 px bricks with 1 px mortar (every other row shifted
 ## half a brick), from y0 to y1.
 func _bricks(face: Color, mortar: Color, y0: float, y1: float) -> void:
-	var tex := _pattern("bricks%s%s" % [face.to_html(), mortar.to_html()], 16, 12, func(x: int, y: int) -> Color:
-		var row := y / 6
-		var vertical := x == (8 if row == 0 else 0)
-		return mortar if y % 6 == 5 or vertical else face)
+	var tex := PatternTexture.make("bricks%s%s" % [face.to_html(), mortar.to_html()], 16, 12, func(img: Image) -> void:
+		PatternTexture.fill(img, Rect2i(0, 0, 16, 12), face)
+		for row in 2:
+			PatternTexture.fill(img, Rect2i(0, row * 6 + 5, 16, 1), mortar)
+			PatternTexture.fill(img, Rect2i(8 if row == 0 else 0, row * 6, 1, 6), mortar))
 	draw_texture_rect(tex, Rect2(0, y0, size.x, y1 - y0), true)
 
 
@@ -109,23 +110,11 @@ func _bricks(face: Color, mortar: Color, y0: float, y1: float) -> void:
 ## (the face is a plain rect: the joints alone are the texture).
 func _blocks(face: Color, line: Color, w: int, h: int) -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), face)
-	var tex := _pattern("blocks%s%dx%d" % [line.to_html(), w, h], w, h * 2, func(x: int, y: int) -> Color:
-		var vertical := x == ((w / 2) if y >= h else 0)
-		return line if y % h == 0 or vertical else Color.TRANSPARENT)
+	var tex := PatternTexture.make("blocks%s%dx%d" % [line.to_html(), w, h], w, h * 2, func(img: Image) -> void:
+		for row in 2:
+			PatternTexture.fill(img, Rect2i(0, row * h, w, 1), line)
+			PatternTexture.fill(img, Rect2i((w / 2) if row == 1 else 0, row * h, 1, h), line))
 	draw_texture_rect(tex, Rect2(Vector2.ZERO, size), true)
-
-
-## A w x h tile painted by `pixel(x, y)`, made once per key.
-static func _pattern(key: String, w: int, h: int, pixel: Callable) -> Texture2D:
-	if _patterns.has(key):
-		return _patterns[key]
-	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	for y in h:
-		for x in w:
-			img.set_pixel(x, y, pixel.call(x, y))
-	var tex := ImageTexture.create_from_image(img)
-	_patterns[key] = tex
-	return tex
 
 
 func _draw_weather() -> void:
