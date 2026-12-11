@@ -36,6 +36,8 @@ const DEATH_ANIM_SPEED := 2.0               # 12-frame death anim in 0.5 s
 const GIVE_RANGE := 24.0                    # 1 tile
 const KEY_RANGE := 32.0                     # how close a locked door must be to use a key
 const BEER := preload("res://resources/items/beer.tres")
+const FREQ_GUN := preload("res://resources/items/freq_gun.tres")
+const GUN_HOLDER := &"gun_holder"           # Game flag: id of the member carrying the frequency gun ("" nobody)
 const CROUCH_MULT := 0.45                   # crawling speed vs walking
 const CLIMB_SPEED := 90.0                   # px/s up and down a rope (3.75 tiles/s)
 const WATER_SPEED := 0.5                    # in water: speed x0.5...
@@ -89,6 +91,7 @@ var map_mode := false                       # world map: walk and jump only (no 
 var crouching := false
 var running := false
 var wall_sliding := false
+var gun_hand: GunHand                       # the gun they carry (holstered or drawn), null without one
 var shield_left := 0.0                      # hits bounce off while > 0 (a respawn's grace)
 var boosted_left := 0.0                     # Joep's boost: stronger skills while > 0
 var armed_left := 0.0                       # Jay / the Germ armed for Four + Slap while > 0
@@ -168,9 +171,11 @@ func _ready() -> void:
 	if profile:
 		inventory.resize(profile.slots)
 	add_child(inventory)
+	inventory.changed.connect(_on_inventory_changed)
 	sprite.animation_finished.connect(_on_animation_finished)
 	_placeholder_frames = sprite.sprite_frames
 	_apply_profile()
+	_restore_gun()
 	Game.flag_changed.connect(_on_game_flag)
 	var shadow := SoftShadow.new()          # a soft shadow on the ground, behind the sprite
 	shadow.name = "Shadow"
@@ -305,6 +310,7 @@ func _physics_process(delta: float) -> void:
 		_drop_timer -= delta
 		set_collision_mask_value(2, _drop_timer <= 0.0)
 	_handle_items()
+	_handle_gun()
 
 	if on_floor:
 		air_jumps_left = profile.air_jumps
@@ -576,6 +582,8 @@ func respawn(pos: Vector2, hp: int, grace := 0.0) -> void:
 	stamina.refill()
 	if ability:
 		ability.reset()
+	if gun_hand:
+		gun_hand.set_drawn(false, true)
 	anim_override = &""
 	sprite.process_mode = Node.PROCESS_MODE_INHERIT
 	sprite.speed_scale = 1.0
@@ -597,6 +605,12 @@ func use_current_item() -> void:
 		return
 	if item.heal > 0:
 		eat_at(i)
+		return
+	if item.gun:
+		if map_mode or gun_hand == null:
+			show_text("Not here")
+		else:
+			gun_hand.toggle()
 		return
 	match item.id:
 		&"boost_token":
@@ -655,12 +669,61 @@ func show_text(text: String, color := Color.WHITE) -> void:
 func _handle_items() -> void:
 	if in_next_pressed:
 		inventory.select_next()
+		if gun_hand and gun_hand.drawn and not _gun_selected():
+			gun_hand.set_drawn(false)
 	if in_use_pressed:
 		use_current_item()
 	if in_give_pressed:
 		give_current_item()
 	if in_drop_pressed:
 		drop_current_item()
+
+
+## The gun drawn: the attack button fires it (held: it keeps firing), aimed
+## with the arrows; the member's own attack waits until it's holstered.
+func _handle_gun() -> void:
+	if gun_hand == null or not gun_hand.drawn:
+		return
+	gun_hand.update_aim()
+	if (in_a_pressed or in_a_held) and not _dead and not (ability and ability.busy()):
+		gun_hand.fire()
+	in_a_pressed = false
+	in_a_held = false
+
+
+func _gun_selected() -> bool:
+	var i := inventory.current_index()
+	return i >= 0 and inventory.slots[i].gun
+
+
+## The inventory changed: a gun in it gets a GunHand (the holster), losing it
+## takes it away; the Game remembers who carries it, from level to level.
+func _on_inventory_changed() -> void:
+	var gun: ItemData = null
+	for it in inventory.items():
+		if it.gun:
+			gun = it
+			break
+	if gun and gun_hand == null:
+		gun_hand = GunHand.new()
+		gun_hand.member = self
+		gun_hand.item = gun
+		add_child(gun_hand)
+	elif gun == null and gun_hand:
+		gun_hand.queue_free()
+		gun_hand = null
+	if profile == null:
+		return
+	if gun:
+		Game.set_flag(GUN_HOLDER, profile.id)
+	elif Game.get_flag(GUN_HOLDER, &"") == profile.id:
+		Game.set_flag(GUN_HOLDER, &"")
+
+
+## A new scene: whoever carried the frequency gun still has it.
+func _restore_gun() -> void:
+	if profile and Game.get_flag(GUN_HOLDER, &"") == profile.id and not inventory.has(FREQ_GUN.id):
+		inventory.add(FREQ_GUN)
 
 
 func _locked_door_for(key: StringName) -> Door:

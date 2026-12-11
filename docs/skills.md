@@ -7,7 +7,8 @@ lift and throw, rage punch, the bridge, persuade). Code: `scripts/abilities/`
 moves everyone shares, and Joep's movement extras). Numbers:
 `resources/config/stamina_config.tres` and `resources/profiles/<member>.tres`.
 Test level: `scenes/levels/abilities_test.tscn` (a station per member, see the
-end). Tests: `tests/test_abilities.gd` (52 checks).
+end). Tests: `tests/test_abilities.gd` (52 checks), the frequency gun
+`tests/test_freq_gun.gd` (16).
 
 ## Controls
 
@@ -21,7 +22,8 @@ end). Tests: `tests/test_abilities.gd` (52 checks).
 | B: special (each member's own) | K / Z | Y | SHOW, BRIDGE, SLAP, BOOST, STOMP |
 | Play the instrument (just the animation; L again puts it away) | L | RT | INST |
 | Door, talk, panel; with nothing near: use the selected item | E | B | E |
-| Use item (a beer is drunk, a weapon is swung) | R | (B with nothing near) | hold the character box: the inventory, USE |
+| Use item (a beer is drunk, a weapon is swung, the frequency gun drawn / holstered) | R | (B with nothing near) | hold the character box: the inventory, USE |
+| Fire the frequency gun (drawn; hold: keeps firing; the arrows aim 8 ways) | J / X | X | the member's A button |
 | Next item / give / drop | T / F / V | R3 / LT / — | the inventory |
 | Next member | Tab / Q, 1-5 | — | tap a member's card |
 | Zoom in / out | + / - | — | the pause menu |
@@ -53,6 +55,7 @@ their Power), hold down (heavy plates: Power 4+) and how hard they hit.
 | Water | x0.5 speed, jumps x0.8 height |
 | Wind | pushes by force / weight: the light ones fly further |
 | Weapon | R with a weapon selected (the mic stand) swings it |
+| Frequency gun | Walk over it: into the holster (on the hip). R with it selected draws it (in the fist) or holsters it. Drawn, A fires instead of the member's own attack (held: every 0.22 s): a teal bolt, 12 tiles, 1 dmg + 0.8 s stun, aimed with the arrows: ahead, up, down, left, right, the four diagonals (nothing held: ahead). It cuts ropes and pins and breaks what a poke breaks; walls stop it. Selecting another item, a respawn or losing it holsters it. Whoever carries it keeps it from scene to scene (Game flag `gun_holder`). For now it lies in the road by the broken-down van on the Static map |
 | Beer | R drinks it: +1 HP |
 | Parked | a member you switch away from stays where they are: on a plate, in an enemy's way, guarding, holding a bridge, armed |
 
@@ -99,7 +102,7 @@ them: the armed one goes off by itself in the same frame. Radius 4, 2 dmg +
 `requires_flags`), `Gate` (`open()` / `close()` / `on_plate()`), `Breakable`
 (glass, fragile wall, wood, cracked floor, thick wall, thick floor),
 `FlightCase`, `Hazard`, `Rat`, `Bouncer`, `Vendor`, `CoinPickup`,
-`ItemPickup`, `SleepingMember`. The Soundcheck set: `Enemy` (twelve kinds on
+`ItemPickup` (also the frequency gun: `ItemData.gun`, `GunHand`, `FreqShot`, `FreqZap`), `SleepingMember`. The Soundcheck set: `Enemy` (twelve kinds on
 one state machine: sleep / patrol / alert / chase / stunned, noise wakes
 them), `HazardArea` (spikes, live water, water, KO; can be disabled or drained
 by a level flag), `PressurePlate`, `Lift`, `RopeClimb`, `OneWayLedge`,

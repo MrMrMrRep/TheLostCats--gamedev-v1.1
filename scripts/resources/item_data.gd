@@ -17,10 +17,28 @@ enum Shape { BOTTLE, CARD, PAPERS, BOX, STICK, FOOD, FUSE, TOKEN }
 @export var lures: StringName               ## member id that follows whoever carries it
 @export var weapon := false                 ## selected in the inventory: punches use it
 @export var weapon_reach := 36.0            ## px in front of the member a weapon hit reaches
+@export var icon: Texture2D                 ## drawn art instead of the shape (also on the floor, at the band's density)
+
+@export_group("Gun")
+## A gun (the frequency gun): carried in the holster; R draws / holsters it,
+## drawn, the attack button fires it in 8 directions (FreqShot).
+@export var gun := false
+@export var shot_damage := 1
+@export var shot_stun := 0.8                ## s an enemy it hits is stunned
+@export var shot_speed := 420.0             ## px/s
+@export var shot_range_tiles := 12.0
+@export var shot_cooldown := 0.22           ## s between two shots (hold the button: it keeps firing)
+@export var grip := Vector2(6, 12)          ## icon px the hand holds
+@export var muzzle := Vector2(31, 7)        ## icon px the shot leaves from
 
 
 ## Draw the icon centred on `c`, about 8 px tall.
 func draw_icon(ci: CanvasItem, c: Vector2) -> void:
+	if icon:
+		var sz := icon.get_size()
+		var k := minf(10.0 / sz.x, 8.0 / sz.y)
+		ci.draw_texture_rect(icon, Rect2(c - sz * k / 2.0, sz * k), false)
+		return
 	match shape:
 		Shape.BOTTLE:
 			ci.draw_rect(Rect2(c + Vector2(-1.5, -3), Vector2(3, 6)), color)

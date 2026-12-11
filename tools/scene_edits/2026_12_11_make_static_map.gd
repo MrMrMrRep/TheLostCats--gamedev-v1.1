@@ -60,6 +60,9 @@ func _initialize() -> void:
 	_obj("res://scripts/story/level_npc.gd", "Geordie", Vector2(VAN_X + arrival.GEORDIE_AT, floor_y), Area2D, {"speaker": "Geordy",
 		"frames": load("res://assets/sprites/characters/npc_geordie/npc_geordie_frames.tres"), "face_left": true,
 		"lines": PackedStringArray(arrival.FIX_LINES)})
+	# the frequency gun, in the road just ahead of the van (for now: "we'll find it somewhere")
+	_obj("res://scripts/props/item_pickup.gd", "FreqGun", Vector2(VAN_X + 150.0, floor_y), Area2D,
+		{"item": load("res://resources/items/freq_gun.tres")})
 	var start := Marker2D.new()
 	start.position = Vector2(VAN_X + 80.0, floor_y)
 	_add(room, start, "Start")

@@ -7,7 +7,8 @@ samples, no AI.
                                   off station (loops)
   audio/sfx/*.wav                 the Signal Rewire minigame, the props and
                                   the film's cues (see EFFECTS below); van_*
-                                  and steam_hiss: the Static map's arrival
+                                  and steam_hiss: the Static map's arrival;
+                                  freq_*, gun_*: the frequency gun
 Re-run to rebuild: python3 tools/make_static_audio.py
 """
 import math, os, random, sys
@@ -142,6 +143,7 @@ def effects():
     noise(b, 0, 0.3, 0.5, 0.1, 0.3); out["title_hit"] = b
     out.update(van_effects())
     out.update(film_storm())
+    out.update(freq_gun())
     return out
 
 
@@ -263,6 +265,47 @@ def film_storm():
         for j in range(160):
             b[at + j] += rng.uniform(-1, 1) * 0.12 * math.exp(-j / 30)
     out["rain_loop"] = b
+    return out
+
+
+def freq_gun():
+    """The frequency gun (FreqGun): the shot, the hit, drawing and holstering.
+    Made last, so the other sounds don't change."""
+    rng = random.Random(91)
+    out = {}
+    # the shot: a bright wobbling "tzeew" falling fast, with crackle on top
+    b = sfx(0.26)
+    ph = 0.0
+    for i in range(len(b)):
+        t = i / RATE
+        f = 1500 * math.exp(-t / 0.07) + 220 + 60 * math.sin(2 * math.pi * 55 * t)
+        ph += f / RATE
+        env = min(1.0, t / 0.003) * math.exp(-t / 0.08)
+        b[i] += (1.0 if (ph % 1.0) < 0.5 else -1.0) * 0.32 * env
+        if rng.random() < 0.08:
+            b[i] += rng.uniform(-1, 1) * 0.5 * env
+    add(b, 0, 0.18, 880, "sine", 0.18, 0.002, 0.05, slide=-2.0, vib=0.08)
+    out["freq_shot"] = b
+    # the hit: a sharp electric snap and a buzzing tail
+    b = sfx(0.32)
+    for i in range(len(b)):
+        t = i / RATE
+        buzz = 1.0 if math.sin(2 * math.pi * 120 * t) > 0 else -1.0
+        b[i] += rng.uniform(-1, 1) * 0.8 * math.exp(-t / 0.025)
+        b[i] += buzz * 0.18 * math.exp(-t / 0.09) * (0.5 + 0.5 * (rng.random() < 0.6))
+    add(b, 0, 0.12, 2200, "sine", 0.15, 0.001, 0.03, slide=-3.0)
+    out["freq_zap"] = b
+    # drawing it: a click and the coil humming up
+    b = sfx(0.34)
+    noise(b, 0, 0.03, 0.5, 0.01, 0.2)
+    add(b, int(0.03 * RATE), 0.3, 140, "saw", 0.16, 0.06, 0.2, slide=2.4, vib=0.03)
+    add(b, int(0.03 * RATE), 0.3, 280, "sine", 0.1, 0.06, 0.2, slide=2.4)
+    out["gun_draw"] = b
+    # holstering: the hum winding down, then a click
+    b = sfx(0.3)
+    add(b, 0, 0.22, 360, "saw", 0.12, 0.005, 0.1, slide=-2.5)
+    noise(b, int(0.22 * RATE), 0.04, 0.5, 0.012, 0.2)
+    out["gun_holster"] = b
     return out
 
 
