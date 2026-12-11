@@ -4,11 +4,13 @@ extends SceneTree
 ## awake, Geoff asleep in the green rooms with a MISSING card), the pump, Geoff
 ## found when the green-room gate opens, the Café De Kat door leads here, and
 ## every soundcheck entry of the level selection starts in its own room with
-## the level flags it needs.
+## the level flags it needs; and the performance guards (the rooms are
+## looked up from a cache, the level keeps its 60 physics ticks a second, the
+## back walls are a few tiled textures and don't rebuild every frame).
 ## Run: godot --headless --path . --script res://tests/test_soundcheck.gd
 ## Game classes stay untyped (see test_level.gd).
 
-const EXPECTED_CHECKS := 32
+const EXPECTED_CHECKS := 38
 const SOUNDCHECK := "res://scenes/levels/soundcheck.tscn"
 const TITLE := "res://scripts/ui/title_screen.gd"
 ## LEVELS spawn -> the room it should start in.
@@ -31,6 +33,7 @@ func _run() -> void:
 	game = root.get_node("Game")
 	router = root.get_node("SceneRouter")
 	await _test_start()
+	await _test_performance()
 	_test_title_menu()
 	await _test_level_selection()
 
@@ -109,6 +112,37 @@ func _test_level_selection() -> void:
 		await _frames(2)
 	_check(n == 11, "11 soundcheck starts (R0-R8) in the level selection (%d)" % n)
 	_check(game.level_flags.is_empty(), "the level flags are used up")
+
+
+## 2026-12-11: every enemy asked Level.room_at() for every member each
+## physics tick, and room_at() searched the whole level tree (~1100 nodes):
+## frames of 200+ ms, and physics fell further behind every frame. The
+## alley's and the roof's back walls rebuilt ~5000 one-pixel rects a frame.
+func _test_performance() -> void:
+	var lv = await _load(&"", {})
+	var rooms: Array = lv.rooms()
+	_check(rooms.size() == 11 and lv.rooms() == rooms, "the level's rooms are collected once (11)")
+	_check(lv.room_at(lv.get_node("Rooms/Basement/C3").global_position).name == "Basement"
+		and lv.room_at(Vector2(-5000, -5000)) == null, "room_at() finds a point's room, or none")
+	await _frames(30)                       # past the load hitch
+	var t0 := Time.get_ticks_usec()
+	var ticks0 := Engine.get_physics_frames()
+	for i in 90:
+		await process_frame
+	var secs := (Time.get_ticks_usec() - t0) / 1e6
+	var frame_ms := secs * 1000.0 / 90.0
+	var tps := (Engine.get_physics_frames() - ticks0) / secs
+	_check(frame_ms < 40.0, "the alley runs smoothly: %.1f ms a frame (was 200+)" % frame_ms)
+	_check(tps > 50.0 and tps < 75.0, "physics keeps up: %.0f ticks a second" % tps)
+	var arts: Array = lv.find_children("*", "SoundcheckRoomArt", true, false)
+	var layered := arts.size() == 11
+	for a in arts:
+		layered = layered and a.get_child_count(true) == 1 and a.get_child(0, true).name == "_Weather"
+	_check(layered, "the back walls draw once; only their weather layer redraws")
+	_check(lv.get_node("Backdrops/AlleyArt")._t > 0.5 and lv.get_node("Backdrops/NeonRoofArt")._t == 0.0,
+		"the rain falls where the camera is, and rests off screen")
+	lv.queue_free()
+	await _frames(2)
 
 
 func _load(spawn: StringName, flags: Dictionary):
