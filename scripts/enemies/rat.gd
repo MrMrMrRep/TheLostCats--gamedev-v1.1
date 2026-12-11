@@ -84,6 +84,22 @@ func set_time_state(state: Array) -> void:
 	queue_redraw()
 
 
+## Skills v3: any hit (poke, slap, stomp, sticks, a head-bop) is too much for a rat.
+func take_hit(dmg: int, from: Vector2, stun_time := 0.0, _kind: StringName = &"") -> bool:
+	if not alive:
+		return false
+	if dmg > 0:
+		defeat()
+	else:
+		knockback(Vector2(signf(global_position.x - from.x) * 120.0, -80.0))
+		stun(stun_time)
+	return true
+
+
+func is_small() -> bool:
+	return true
+
+
 func stun(seconds: float) -> void:
 	stunned_left = maxf(stunned_left, seconds)
 

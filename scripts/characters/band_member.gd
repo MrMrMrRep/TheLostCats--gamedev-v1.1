@@ -1,20 +1,26 @@
 class_name BandMember
 extends CharacterBody2D
 ## One band member: Celeste-style platformer controller plus health, stamina,
-## a 3-slot Inventory and a MemberAbility (from the profile). All feel numbers come from the
-## MovementProfile: walk accel/decel, derived gravity, fall multiplier, apex hang,
-## coyote time, jump buffer, variable jump cut, corner and ledge correction,
-## fast fall and drop-through on one-way platforms (down + jump).
-## Moves everyone has: walk, run (hold Shift: faster, costs stamina), crouch
-## (hold down on the ground: half height, slow, fits under 1-tile gaps) and
-## wall-slide (push into a wall while falling: slow slide). Punch, the one
-## special skill (K) and playing the instrument (L) live in the MemberAbility, which hooks
-## in at fixed points: air jump, gravity, horizontal lock, full movement
-## takeover, after-move and damage blocking. Only the active member reads player
-## input; the Band steers inactive members through `ai_dir` / ai_jump() (gather,
-## following the rolling papers). Items: R (or E with nothing near) uses the
-## selected item (a beer is drunk), F gives it to a member within 1 tile, V
-## drops it, T selects the next slot. On the world map (`map_mode`) only
+## an Inventory (profile.slots) and a MemberAbility (from the profile). All feel
+## numbers come from the MovementProfile: walk accel/decel, derived gravity,
+## fall multiplier, apex hang, coyote time, jump buffer, variable jump cut,
+## corner and ledge correction, fast fall and drop-through on one-way
+## platforms (down + jump). Skills v3 (docs/skills.md): one speed per member
+## (no run button in levels), ropes for everyone (up / down on a rope), and
+## the profile's extras: crouch-crawl through 1-tile vents, wall slide + wall
+## jump and the double jump are Joep's (can_crawl, can_wall_jump, air_jumps).
+## Wet walls (WetWall) can't be slid on. Water slows (x0.5) and weighs the jump
+## down (x0.8 height); wind pushes by force / weight.
+## The skills (A: J, B: K) live in the MemberAbility, which hooks in at fixed
+## points: air jump, gravity, horizontal lock, full movement takeover,
+## after-move and damage blocking. Joep's boost (`boosted_left`) and the
+## heavies' arming for Four + Slap (`armed_left`) are on the member, so any
+## ability can read them. Only the active member reads player input; the Band
+## steers inactive members through `ai_dir` / ai_jump() (gather, following
+## the rolling papers). Inactive members still stand where they were parked:
+## on plates, in an enemy's way. Items: R (or E with nothing near) uses the
+## selected item (food and drink heal), F gives it to a member within 1 tile,
+## V drops it, T selects the next slot. On the world map (`map_mode`) only
 ## walking and jumping work.
 
 signal jumped
@@ -30,8 +36,12 @@ const DEATH_ANIM_SPEED := 2.0               # 12-frame death anim in 0.5 s
 const GIVE_RANGE := 24.0                    # 1 tile
 const KEY_RANGE := 32.0                     # how close a locked door must be to use a key
 const BEER := preload("res://resources/items/beer.tres")
-const RUN_MULT := 1.35                      # running speed vs walking
 const CROUCH_MULT := 0.45                   # crawling speed vs walking
+const CLIMB_SPEED := 90.0                   # px/s up and down a rope (3.75 tiles/s)
+const WATER_SPEED := 0.5                    # in water: speed x0.5...
+const WATER_JUMP := 0.8                     # ...and jump height x0.8
+const BOOST_COLOR := Color(0.78, 0.49, 1.0) # Joep's purple
+const BARK_GAP := 2.5                       # seconds between two barks of one member
 const STAND_HEIGHT := 28.0
 const CROUCH_HEIGHT := 14.0
 const WALL_SLIDE_SPEED := 40.0              # px/s max fall while sliding down a wall
@@ -79,7 +89,16 @@ var map_mode := false                       # world map: walk and jump only (no 
 var crouching := false
 var running := false
 var wall_sliding := false
-var shield_left := 0.0                      # Jay's bass bubble: hits bounce off while > 0
+var shield_left := 0.0                      # hits bounce off while > 0 (a respawn's grace)
+var boosted_left := 0.0                     # Joep's boost: stronger skills while > 0
+var armed_left := 0.0                       # Jay / the Germ armed for Four + Slap while > 0
+var climbing := false                       # on a rope
+var ropes := 0                              # RopeClimb areas overlapping
+var water := 0                              # water areas overlapping (HazardArea WATER / LIVE)
+var wet_walls := 0                          # WetWall areas overlapping: no wall slide
+var push := Vector2.ZERO                    # wind this frame (px/s), cleared after the move
+var air_jumps_left := 0
+var _bark_left := 0.0
 var fidget_after := FIDGET_TIME             # idle this long before the instrument comes out (INF: never by itself)
 var sprite_data: JTCSpriteData              # boxes and spawn events of a band sheet, else null
 var ability: MemberAbility
@@ -145,6 +164,8 @@ func _ready() -> void:
 	add_to_group(&"band_member")
 	inventory = Inventory.new()
 	inventory.name = "Inventory"
+	if profile:
+		inventory.resize(profile.slots)
 	add_child(inventory)
 	sprite.animation_finished.connect(_on_animation_finished)
 	_placeholder_frames = sprite.sprite_frames
@@ -183,6 +204,9 @@ func _apply_profile() -> void:
 	_play(&"idle")
 	stamina.settings = stamina_config.for_member(profile.id) if stamina_config else null
 	health.set_max_hp(profile.max_hp)
+	if inventory:
+		inventory.resize(profile.slots)
+	air_jumps_left = profile.air_jumps
 	name_tag.text = profile.display_name
 	_update_name_tag()
 	if ability:
@@ -196,8 +220,11 @@ func _apply_profile() -> void:
 
 
 func set_active(value: bool) -> void:
+	var was := is_active
 	is_active = value
 	ai_dir = 0.0
+	if is_active and not was and not map_mode and is_inside_tree() and Level.of(self) != null:
+		bark(&"switch")
 	if not is_active:
 		_buffer = 0.0
 		_jump_held = false
@@ -216,18 +243,28 @@ func _update_name_tag() -> void:
 func _process(delta: float) -> void:
 	# Blink while invulnerable.
 	sprite.visible = not health.is_invulnerable or int(Time.get_ticks_msec() / 1000.0 * FLASH_RATE) % 2 == 0
-	if shield_left > 0.0:
-		shield_left = maxf(shield_left - delta, 0.0)
+	_bark_left = maxf(_bark_left - delta, 0.0)
+	var had := shield_left > 0.0 or boosted_left > 0.0 or armed_left > 0.0
+	shield_left = maxf(shield_left - delta, 0.0)
+	boosted_left = maxf(boosted_left - delta, 0.0)
+	armed_left = maxf(armed_left - delta, 0.0)
+	if had or shield_left > 0.0:
 		queue_redraw()
 
 
-## Jay's bass bubble around the member while it lasts.
+## Joep's purple boost aura, the armed ring (Four + Slap) in the member's colour.
 func _draw() -> void:
-	if shield_left <= 0.0:
-		return
-	var a := clampf(shield_left / 0.5, 0.0, 1.0)
-	draw_arc(Vector2(0, -15), 19.0, 0.0, TAU, 24, Color(0.6, 0.85, 1.0, 0.75 * a), 1.5)
-	draw_circle(Vector2(0, -15), 18.0, Color(0.6, 0.85, 1.0, 0.12 * a))
+	if boosted_left > 0.0:
+		var a := clampf(boosted_left / 0.6, 0.0, 1.0) * (0.75 + 0.25 * sin(Time.get_ticks_msec() / 90.0))
+		draw_arc(Vector2(0, -15), 18.0, 0.0, TAU, 24, Color(BOOST_COLOR, 0.7 * a), 1.5)
+		draw_circle(Vector2(0, -15), 17.0, Color(BOOST_COLOR, 0.14 * a))
+	if armed_left > 0.0 and profile:
+		var a2 := clampf(armed_left / 0.6, 0.0, 1.0)
+		var r := 9.0 + 2.0 * sin(Time.get_ticks_msec() / 120.0)
+		draw_arc(Vector2(0, 0), r, PI, TAU, 12, Color(profile.tint, 0.8 * a2), 1.5)
+	if shield_left > 0.0:
+		var a3 := clampf(shield_left / 0.5, 0.0, 1.0)
+		draw_arc(Vector2(0, -15), 19.0, 0.0, TAU, 24, Color(0.6, 0.85, 1.0, 0.75 * a3), 1.5)
 
 
 func _physics_process(delta: float) -> void:
@@ -242,11 +279,16 @@ func _physics_process(delta: float) -> void:
 		set_collision_mask_value(2, _drop_timer <= 0.0)
 	_handle_items()
 
+	if on_floor:
+		air_jumps_left = profile.air_jumps
 	if ability:
 		ability.physics_begin(delta)
-		if ability.custom_physics(delta):   # climb, ground pound, shield...
+		if ability.custom_physics(delta):   # hack channel, stomp slam...
 			_finish_frame()
 			return
+	if _climb(delta):
+		_finish_frame()
+		return
 
 	_update_crouch(on_floor)
 
@@ -258,7 +300,7 @@ func _physics_process(delta: float) -> void:
 			if in_vertical > 0.0 and on_floor and _standing_on_one_way():
 				_drop_through()
 			else:
-				jump_with(_jump_velocity)
+				jump_with(_jump_velocity * (sqrt(WATER_JUMP) if water > 0 else 1.0))
 			_buffer = 0.0
 			_coyote = 0.0
 			on_floor = false
@@ -271,16 +313,13 @@ func _physics_process(delta: float) -> void:
 			velocity.y *= profile.jump_cut
 		_jump_held = false
 
-	# Horizontal: reach top speed in accel_time, stop in decel_time. Shift runs
-	# (stamina on the ground), crouching crawls.
-	running = in_run_held and in_dir != 0.0 and not crouching and stamina.enabled and not stamina.is_exhausted
-	if running and on_floor and stamina_config:
-		stamina.spend(stamina_config.run_per_sec * delta)
+	# Horizontal: reach top speed in accel_time, stop in decel_time. One speed
+	# per member (no run button); crouching crawls, water slows.
 	var top := profile.run_speed() * speed_scale * (ability.speed_mult() if ability else 1.0)
-	if running:
-		top *= RUN_MULT
-	elif crouching:
+	if crouching:
 		top *= CROUCH_MULT
+	if water > 0:
+		top *= WATER_SPEED
 	var control := 1.0 if on_floor else profile.air_control
 	if _hurt_lock > 0.0 or (ability and ability.locks_horizontal()):
 		pass                                # keep knockback / wall-jump speed
@@ -295,11 +334,15 @@ func _physics_process(delta: float) -> void:
 	if not on_floor:
 		_apply_gravity(delta * 0.5)
 	_air_speed = velocity.y
+	var wind := push.x
+	velocity.x += wind
 	move_body(delta)
+	velocity.x -= wind
+	push = Vector2.ZERO
 	if not is_on_floor():
 		_apply_gravity(delta * 0.5)
-	wall_sliding = not map_mode and not is_on_floor() and velocity.y > 0.0 and in_dir != 0.0 \
-		and test_move(global_transform, Vector2(in_dir * WALL_CHECK, 0))
+	wall_sliding = not map_mode and profile.can_wall_jump and wet_walls <= 0 and not is_on_floor() \
+		and velocity.y > 0.0 and in_dir != 0.0 and test_move(global_transform, Vector2(in_dir * WALL_CHECK, 0))
 	if ability:
 		ability.physics_end(delta)
 	_finish_frame()
@@ -335,8 +378,11 @@ func hurt(amount: int, from: Vector2) -> bool:
 		return false
 	if shield_left > 0.0:
 		return false
-	if ability and ability.blocks_damage(from):
-		return false
+	if ability:
+		amount = ability.reduce_damage(amount, from)
+		if amount <= 0:
+			show_text("Blocked", Color(1.0, 0.85, 0.5))
+			return false
 	if not health.damage(amount):
 		return false
 	var away := signf(global_position.x - from.x)
@@ -345,11 +391,47 @@ func hurt(amount: int, from: Vector2) -> bool:
 	velocity = Vector2(away * KNOCKBACK.x, KNOCKBACK.y)
 	_hurt_lock = HURT_LOCK_TIME
 	_jump_held = false
+	climbing = false
 	if ability:
 		ability.on_hurt()
 	if health.hp > 0:
 		_play_once(&"hurt")
+		bark(&"hurt")
 	return true
+
+
+## Pushed `tiles` away from `from` (a bouncer's shove, a roadie on a beam):
+## light members fly further (profile.weight_mult()).
+func shove(from: Vector2, tiles: float) -> void:
+	var away := signf(global_position.x - from.x)
+	if away == 0.0:
+		away = -facing
+	var dist := tiles * TILE / profile.weight_mult()
+	velocity = Vector2(away * dist / 0.3, -160.0)
+	_hurt_lock = 0.3
+	climbing = false
+
+
+## Joep's boost (or a boost token): stronger skills for `seconds`.
+func boost(seconds: float) -> void:
+	boosted_left = maxf(boosted_left, seconds)
+	queue_redraw()
+	if ability:
+		ability.on_boosted()
+
+
+func is_boosted() -> bool:
+	return boosted_left > 0.0
+
+
+## Say the profile's line for `cue` (switch, hurt, heal, ...), not too often.
+func bark(cue: StringName, force := false) -> void:
+	if profile == null or not profile.barks.has(cue):
+		return
+	if _bark_left > 0.0 and not force:
+		return
+	_bark_left = BARK_GAP
+	show_text(profile.barks[cue], profile.tint.lightened(0.45))
 
 
 ## Jump on behalf of the Band's AI (followers hopping a step or gap).
@@ -407,9 +489,19 @@ func drink_beer() -> bool:
 	var i := inventory.index_of(&"beer")
 	if i < 0 or _dead:
 		return false
+	return eat_at(i)
+
+
+## Eat or drink the item in slot `i` (beer, wine, pizza...): heals its `heal`.
+func eat_at(i: int) -> bool:
+	var item := inventory.slots[i]
+	if item == null or item.heal <= 0 or _dead:
+		return false
 	inventory.remove_at(i)
-	health.heal(1)
-	if ability:
+	health.heal(item.heal)
+	play_action(&"use")
+	bark(&"heal", true)
+	if ability and item.id == &"beer":
 		ability.on_beer()
 	return true
 
@@ -447,6 +539,11 @@ func respawn(pos: Vector2, hp: int, grace := 0.0) -> void:
 	running = false
 	wall_sliding = false
 	shield_left = 0.0
+	boosted_left = 0.0
+	armed_left = 0.0
+	climbing = false
+	push = Vector2.ZERO
+	air_jumps_left = profile.air_jumps if profile else 0
 	queue_redraw()
 	health.restore(hp, grace)
 	stamina.refill()
@@ -471,9 +568,14 @@ func use_current_item() -> void:
 	if item.only_for != &"" and item.only_for != profile.id:
 		show_text("Not mine")
 		return
+	if item.heal > 0:
+		eat_at(i)
+		return
 	match item.id:
-		&"beer":
-			drink_beer()
+		&"boost_token":
+			inventory.remove_at(i)
+			boost(LevelTuning.get_default().boost_duration)
+			show_text("Boosted!", BOOST_COLOR)
 		_:
 			var door := _locked_door_for(item.id)
 			if door:
@@ -558,7 +660,7 @@ func _read_input(delta: float) -> void:
 		in_b_pressed = skills and Input.is_action_just_pressed("action_b")
 		in_b_held = skills and Input.is_action_pressed("action_b")
 		in_instrument_pressed = skills and Input.is_action_just_pressed("instrument")
-		in_run_held = skills and Input.is_action_pressed("sprint")
+		in_run_held = false                 # one speed per member (skills v3)
 		in_use_pressed = Input.is_action_just_pressed("use_item")
 		in_give_pressed = Input.is_action_just_pressed("give")
 		in_drop_pressed = Input.is_action_just_pressed("drop_item")
@@ -593,7 +695,8 @@ func _finish_frame() -> void:
 
 ## Hold down on the ground to crouch; stay down while something low is overhead.
 func _update_crouch(on_floor: bool) -> void:
-	var want := not map_mode and on_floor and in_vertical > 0.5 and (ability == null or not ability.busy())
+	var want := not map_mode and profile.can_crawl and on_floor and in_vertical > 0.5 \
+		and (ability == null or not ability.busy())
 	if want != crouching:
 		if want or _can_stand():
 			_set_crouch(want)
@@ -608,6 +711,34 @@ func _set_crouch(on: bool) -> void:
 
 func _can_stand() -> bool:
 	return not test_move(global_transform, Vector2(0, -(STAND_HEIGHT - CROUCH_HEIGHT)))
+
+
+## On a rope: up / down climbs (anyone), jump lets go, walking off the rope's
+## ends steps off. Returns true while climbing (movement handled).
+func _climb(delta: float) -> bool:
+	if ropes <= 0 or map_mode:
+		climbing = false
+		return false
+	if not climbing:
+		if absf(in_vertical) > 0.5 and not (is_on_floor() and in_vertical > 0.0):
+			climbing = true
+			velocity = Vector2.ZERO
+		else:
+			return false
+	if in_jump_pressed:
+		climbing = false
+		_buffer = 0.0
+		jump_with(_jump_velocity * 0.7)
+		return false
+	velocity = Vector2(in_dir * 30.0, in_vertical * CLIMB_SPEED)
+	if in_dir != 0.0:
+		facing = signf(in_dir)
+	move_body(delta)
+	if is_on_floor() and in_vertical > 0.0:
+		climbing = false
+	_anim_lock = false
+	anim_override = &"" if in_vertical == 0.0 else anim_override
+	return true
 
 
 func _drop_through() -> void:
@@ -675,7 +806,9 @@ func _update_animation() -> void:
 		_fidget = &""
 
 	var pose := anim_override
-	if pose == &"" and wall_sliding:
+	if pose == &"" and climbing:
+		pose = &"wall_slide"
+	elif pose == &"" and wall_sliding:
 		pose = &"wall_slide"
 	elif pose == &"" and crouching:
 		pose = &"crouch"

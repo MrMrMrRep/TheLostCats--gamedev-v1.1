@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"pizza"
+display_name = "Pizza"
+description = "Heals 2 HP."
+shape = 5
+color = Color(0.95, 0.66, 0.29, 1)
+consumable = true
+heal = 2

@@ -1,18 +1,33 @@
 class_name Inventory
 extends Node
-## A band member's 3 item slots plus the selected slot. Actions on "the current
-## item" use the selected slot, or the first filled one when it's empty.
+## A band member's item slots (as many as their profile's `slots`: Geoff and
+## Joep 2, Nikki 3, Jay 4, the Germ 5) plus the selected slot. Actions on "the
+## current item" use the selected slot, or the first filled one when it's
+## empty.
 
 signal changed
 
-const SIZE := 3
+const DEFAULT_SIZE := 3
 
+var size := DEFAULT_SIZE
 var slots: Array[ItemData] = [null, null, null]
 var selected := 0
 
 
+## Change the number of slots (a profile change, the stage hand's extra
+## slot). Items in slots that go away are lost, so it only ever grows in play.
+func resize(n: int) -> void:
+	n = maxi(n, 1)
+	if n == size and slots.size() == n:
+		return
+	size = n
+	slots.resize(n)
+	selected = mini(selected, n - 1)
+	changed.emit()
+
+
 func add(item: ItemData) -> bool:
-	for i in SIZE:
+	for i in size:
 		if slots[i] == null:
 			slots[i] = item
 			changed.emit()
@@ -33,7 +48,7 @@ func count(id: StringName) -> int:
 
 
 func index_of(id: StringName) -> int:
-	for i in SIZE:
+	for i in size:
 		if slots[i] and slots[i].id == id:
 			return i
 	return -1
@@ -64,18 +79,19 @@ func items() -> Array[ItemData]:
 func current_index() -> int:
 	if slots[selected]:
 		return selected
-	for i in SIZE:
+	for i in size:
 		if slots[i]:
 			return i
 	return -1
 
 
 func select_next() -> void:
-	selected = (selected + 1) % SIZE
+	selected = (selected + 1) % size
 	changed.emit()
 
 
 func clear() -> void:
-	slots = [null, null, null]
+	slots.clear()
+	slots.resize(size)
 	selected = 0
 	changed.emit()

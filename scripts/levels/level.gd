@@ -10,6 +10,8 @@ extends Node2D
 signal room_changed(room: Room)
 signal member_died(member: BandMember, cause: StringName)
 signal respawned
+signal flag_changed(flag: StringName, value: Variant)
+signal showstopper_changed(charges: int, fill: float)
 
 const TILE := 24.0
 const DEATH_ANIM_TIME := 0.5
@@ -23,11 +25,23 @@ const RESPAWN_GRACE := 1.0                  # i-frames after a respawn
 @export var party_only := true              ## only the party chosen at the base comes in (off: the base itself)
 @export var hide_missing := false           ## leave out who's lost in the story (Game.missing: Geoff at the base)
 @export var music: StringName = &""         ## the level's music (empty: tense in levels, calm at the base)
+@export_group("Skills v3 rules")
+@export var solo_respawn := false           ## only the dead member respawns (their checkpoint, full HP); the world doesn't reset
+@export var doors_move_active_only := false ## a door takes just the active member (Lost Vikings style)
+@export var showstopper_start := 1          ## Geoff's Showstopper charges at the start
+@export var showstopper_max := 2            ## ...and the most he can have (one more fills over time)
+@export var checkpoint_radius_tiles := 6.0  ## solo_respawn: a flag saves everyone this close
+@export var shows_missing := false          ## the HUD shows a MISSING card for who isn't here (Geoff)
 
 var current_room: Room                      # the active member's room
 var is_busy := false                        # dying or going through a door
 
+var showstopper_charges := 1
+var showstopper_fill := 0.0                 # 0..1 towards the next charge
+var flags := {}                             # this level's own flags (fuse_installed, breaker_on...)
+
 var _member_room := {}                      # BandMember -> Room
+var _member_checkpoint := {}                # solo_respawn: BandMember -> Vector2
 var _checkpoints := {}                      # Room -> {position, hp: {BandMember: int}, node}
 var _highlighted: Interactable
 
@@ -72,6 +86,53 @@ func _ready() -> void:
 	_enter_room(room)
 	band.place_at(spawn.global_position)
 	_set_checkpoint(room, spawn.global_position, null)
+	showstopper_charges = showstopper_start
+	for m in band.members:
+		_member_checkpoint[m] = m.global_position
+
+
+# --- Level flags and the Showstopper -------------------------------------------
+
+func set_flag(flag: StringName, value: Variant = true) -> void:
+	if flags.get(flag) == value:
+		return
+	flags[flag] = value
+	flag_changed.emit(flag, value)
+
+
+func flag(name: StringName) -> bool:
+	return bool(flags.get(name, false))
+
+
+## Geoff lets one go: false if there's no charge.
+func use_showstopper() -> bool:
+	if showstopper_charges <= 0:
+		return false
+	showstopper_charges -= 1
+	showstopper_changed.emit(showstopper_charges, showstopper_fill)
+	return true
+
+
+func _process(delta: float) -> void:
+	if showstopper_charges >= showstopper_max or showstopper_start <= 0 and not flag(&"singer_found"):
+		return
+	var geoff := band.member_by_id(&"geoff")
+	if geoff == null or band.asleep.has(geoff) or geoff.is_dead:
+		return
+	var t := LevelTuning.get_default()
+	showstopper_fill += delta / (t.showstopper_boost_recharge if geoff.is_boosted() else t.showstopper_recharge)
+	if showstopper_fill >= 1.0:
+		showstopper_fill = 0.0
+		showstopper_charges += 1
+		showstopper_changed.emit(showstopper_charges, showstopper_fill)
+
+
+## The room a point is in (by bounds), or null.
+func room_at(pos: Vector2) -> Room:
+	for r in find_children("*", "Room", true, false):
+		if (r as Room).has_point(pos):
+			return r
+	return null
 
 
 func _physics_process(_delta: float) -> void:
@@ -117,11 +178,26 @@ func kill(member: BandMember, cause: StringName = &"hazard") -> void:
 	member.play_death()
 	await get_tree().create_timer(DEATH_ANIM_TIME, true).timeout
 	await SceneRouter.fade_out()
-	_respawn(room_of_member(member))
+	if solo_respawn:
+		_respawn_one(member)
+	else:
+		_respawn(room_of_member(member))
 	get_tree().paused = false
 	await SceneRouter.fade_in()
 	is_busy = false
 	respawned.emit()
+
+
+## solo_respawn: just `member`, at their own checkpoint, full HP.
+func _respawn_one(member: BandMember) -> void:
+	var pos: Vector2 = _member_checkpoint.get(member, member.global_position)
+	var room := room_at(pos)
+	if room:
+		_member_room[member] = room
+	member.respawn(pos, member.health.max_hp, RESPAWN_GRACE)
+	member.bark(&"death", true)
+	_enter_room(room_of_member(band.active))
+	band.camera.snap()
 
 
 ## Pause menu: put the active member's room back to how it was and everyone
@@ -132,7 +208,10 @@ func restart_room() -> void:
 	is_busy = true
 	get_tree().paused = true
 	await SceneRouter.fade_out()
-	_respawn(room_of_member(band.active))
+	if solo_respawn:
+		_respawn_one(band.active)
+	else:
+		_respawn(room_of_member(band.active))
 	get_tree().paused = false
 	await SceneRouter.fade_in()
 	is_busy = false
@@ -150,6 +229,11 @@ func _respawn(room: Room) -> void:
 
 func activate_checkpoint(checkpoint: Checkpoint) -> void:
 	_set_checkpoint(_room_of(checkpoint), checkpoint.global_position, checkpoint)
+	if solo_respawn:                        # the active member and everyone within 6 tiles
+		for m in band.members:
+			if m == band.active or (room_of_member(m) == room_of_member(band.active) and (checkpoint.rally \
+					or m.global_position.distance_to(checkpoint.global_position) <= checkpoint_radius_tiles * TILE)):
+				_member_checkpoint[m] = checkpoint.global_position
 
 
 func _set_checkpoint(room: Room, pos: Vector2, node: Checkpoint) -> void:
@@ -170,6 +254,9 @@ func _set_checkpoint(room: Room, pos: Vector2, node: Checkpoint) -> void:
 ## stand together around `member`, otherwise only `member` (plus a lured member
 ## following them who is close enough, e.g. Geoff after the rolling papers).
 func door_group(member: BandMember) -> Array[BandMember]:
+	if doors_move_active_only:
+		var only: Array[BandMember] = [member]
+		return only
 	var room_mates: Array[BandMember] = []
 	for m in members_in(room_of_member(member)):
 		if m == member or not band.asleep.has(m):   # someone asleep or waiting (Geoff) stays behind
@@ -214,6 +301,7 @@ func go_through(door: Door, member: BandMember) -> void:
 	await SceneRouter.fade_out()
 	for m in group:
 		_member_room[m] = room
+		_member_checkpoint[m] = target.global_position
 	band.place_group(group, target.global_position, [], 0.0)
 	_set_checkpoint(room, target.global_position, null)   # entering a room = checkpoint
 	_enter_room(room_of_member(band.active))

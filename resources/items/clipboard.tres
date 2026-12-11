@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"clipboard"
+display_name = "Guest list"
+description = "The promoter's clipboard. She's in the hub."
+shape = 1
+color = Color(0.9, 0.88, 0.8, 1)

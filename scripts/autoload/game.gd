@@ -8,12 +8,12 @@ signal coins_changed(amount: int)
 signal view_zoom_changed(zoom: float)     # the player picked a new zoom (the menu label)
 signal view_zoom_moved(zoom: float)       # every step of the eased zoom on the way there
 
-const MEMBERS: Array[StringName] = [&"joep", &"jay", &"nikki", &"germ", &"geoff"]
+const MEMBERS: Array[StringName] = [&"geoff", &"nikki", &"jay", &"joep", &"germ"]   # hotkeys 1-5
 const CHARM_DISCOUNT := 0.7                 # Geoff selected: everything costs 30% less
 const VIEW_ZOOMS: Array[float] = [0.5, 0.65, 0.8, 1.0, 1.2, 1.4, 1.6]   # the pause menu's zoom (+ / -): 50% .. 160%
 const VIEW_ZOOM_TIME := 0.9                 # seconds one + / - step glides (eased in and out, no jump)
 
-var active_member: int = 0
+var active_member: int = 3                 # Joep leads (MEMBERS index)
 var coins: int = 0
 var party: Array[StringName] = MEMBERS.duplicate()   # who goes out on the world map (chosen at the base)
 var base_level := 1                         # the base (storage) upgrades: 1 = one room with a couch

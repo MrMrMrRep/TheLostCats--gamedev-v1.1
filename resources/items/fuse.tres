@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"fuse"
+display_name = "Main fuse"
+description = "The venue's main fuse. Into the fuse box in the backstage hub."
+shape = 6
+color = Color(0.86, 0.7, 0.3, 1)

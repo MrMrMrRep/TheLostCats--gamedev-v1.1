@@ -1,16 +1,29 @@
 class_name MovementProfile
 extends Resource
-## Movement feel for one band member, tuned by outcome (tiles, seconds).
-## Gravity and jump speed are derived from jump height and time to apex.
-## Stat -> tiles mapping lives in docs/gdd-review.md (section 3.1).
+## One band member: stats (docs/skills.md, from CHARACTERSKILLS.md) and the
+## movement feel, tuned by outcome (tiles, seconds). Gravity and jump speed
+## are derived from jump height and time to apex. The jump numbers are set so
+## the gaps in the level docs hold (docs/skills.md "Movement"): Joep and Nikki
+## clear 3-tile steps and 4-tile gaps, Geoff and The Germ 2 high / 3 across,
+## Jay 2 / 2. Joep's double jump makes 5 high / 7 across.
 
 const TILE := 24.0
 
+enum Weight { LIGHT, MEDIUM, HEAVY }
+
 @export var id: StringName
 @export var display_name := ""
-@export var tint := Color.WHITE
-@export var max_hp := 3                     ## Geoff has 1
+@export var nickname := ""                  ## the band's name for them (Sexy Joep, the Germ); "" = none
+@export var role := ""                      ## Singer, Guitar, Bass, Keys, Drums
+@export var tint := Color.WHITE             ## signature colour (HUD, cue marks, aura)
+@export var max_hp := 3
+@export var power := 3                      ## heavy plates, heavy levers and crates need 4
+@export var slots := 3                      ## inventory slots
+@export var weight := Weight.MEDIUM         ## wind pushes light members harder
+@export var stamina_mult := 1.0             ## weight multiplier: stamina costs x this, wind / shoves / this
 @export var ability: Script                 ## MemberAbility subclass (scripts/abilities/)
+## What they say (BandMember.bark()): switch, ability, hurt, death, heal, ...
+@export var barks: Dictionary[StringName, String] = {}
 
 @export_group("Sprite")
 @export var sprite_frames: SpriteFrames     ## band sheet from the asset repo (tools/sync_sprites.sh); empty = placeholder
@@ -34,8 +47,15 @@ const TILE := 24.0
 @export_range(0.0, 1.0) var apex_hang_mult := 0.5  ## gravity multiplier near the apex (jump held)
 @export var apex_threshold := 60.0          ## |vertical speed| in px/s that counts as "near apex"
 
+@export_group("Extras")
+@export var can_crawl := false              ## crouch and crawl through 1-tile vents (Joep)
+@export var can_wall_jump := false          ## wall slide and wall jump (Joep)
+@export var air_jumps := 0                  ## extra jumps in the air (Joep: 1)
+@export var air_jump_tiles := 2.6           ## height of an air jump
+@export var wall_jump_tiles := 2.5          ## height of a wall kick
+
 @export_group("Forgiveness")
-@export var coyote_time := 0.1              ## jump still works this long after leaving a ledge
+@export var coyote_time := 0.06             ## jump still works this long after leaving a ledge
 @export var jump_buffer := 0.12             ## jump pressed this long before landing still fires
 @export var ceiling_correction_px := 4      ## slide past ceiling corners clipped by up to N px
 @export var ledge_correction_px := 3        ## pop onto ledges missed by up to N px
@@ -50,5 +70,25 @@ func jump_velocity() -> float:
 	return -2.0 * jump_height_tiles * TILE / time_to_apex
 
 
+## Launch speed for a jump of `tiles` with this member's gravity.
+func jump_velocity_for(tiles: float) -> float:
+	return -sqrt(2.0 * gravity() * tiles * TILE)
+
+
 func run_speed() -> float:
 	return run_speed_tiles * TILE
+
+
+## "Sexy Joep", "the Germ", or just the name.
+func called() -> String:
+	return nickname if nickname != "" else display_name
+
+
+func is_heavy() -> bool:
+	return weight == Weight.HEAVY
+
+
+## The weight multiplier (the same number as the stamina one): wind and
+## shoves push by force / weight_mult(), so light members fly further.
+func weight_mult() -> float:
+	return maxf(stamina_mult, 0.1)

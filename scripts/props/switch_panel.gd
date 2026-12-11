@@ -2,9 +2,18 @@
 class_name SwitchPanel
 extends Interactable
 ## Lever or hack panel that triggers its targets (Gate.trigger(),
-## Hazard.trigger()...). A hack panel only works for members who can hack:
-## Joep's special (K) or E, a wall plug wired to it, or his shockwave. A lever
-## works for anyone. One use until the room resets.
+## Hazard.trigger(), Lift.trigger()...). A hack panel only works for Joep:
+## his hack (A: a 1 s channel), E, or a wall plug wired to it. A lever works
+## for anyone with Power >= `required_power` ("Too stiff!" otherwise: the
+## breaker needs Jay or the Germ). Extras for the Soundcheck:
+##   sets_flag       a level flag when used
+##   requires_flag   won't work until that level flag is set (`fail_message`)
+##   timed           > 0: the targets flip back after that many seconds and
+##                   the panel can be used again (R3's live wire, 6 s)
+##   wakes           Enemy nodes that turn up when the hack starts (R3's rats)
+##   freeze          > 0: freezes Lift targets for that long instead
+##   reusable        can be used again (the winch: hack, poke, hack)
+## One use until the room resets, otherwise.
 
 enum Kind { LEVER, HACK_PANEL }
 
@@ -13,6 +22,14 @@ enum Kind { LEVER, HACK_PANEL }
 		kind = value
 		queue_redraw()
 @export var targets: Array[NodePath] = []
+@export var required_power := 0
+@export var sets_flag: StringName
+@export var requires_flag: StringName
+@export var fail_message := ""
+@export var timed := 0.0
+@export var wakes: Array[NodePath] = []
+@export var freeze := 0.0
+@export var reusable := false
 
 var used := false:
 	set(value):
@@ -29,13 +46,40 @@ func _ready() -> void:
 			add_to_group(&"hackable")
 
 
-## Joep's hack (special, wall plug or shockwave). Levers aren't electric.
+## Joep's hack (the end of his channel, a wall plug). Levers aren't electric.
 func hack(_by: BandMember = null) -> bool:
 	if kind != Kind.HACK_PANEL or used:
+		return false
+	if not _flag_ok():
+		say(fail_text(), 1.6)
 		return false
 	activate()
 	say("Hacked!", 1.0)
 	return true
+
+
+func can_hack(_member: BandMember) -> bool:
+	return kind == Kind.HACK_PANEL and not used
+
+
+func fail_text() -> String:
+	return fail_message if fail_message != "" else "Nothing happens."
+
+
+## The channel started: whatever was waiting in the pipes comes out.
+func hack_started(_by: BandMember) -> void:
+	for p in wakes:
+		var e := get_node_or_null(p)
+		if e and e.has_method(&"appear"):
+			e.appear()
+	wakes.clear()
+
+
+func _flag_ok() -> bool:
+	if requires_flag == &"":
+		return true
+	var level := Level.of(self) if is_inside_tree() else null
+	return level != null and level.flag(requires_flag)
 
 
 func can_interact(_member: BandMember) -> bool:
@@ -43,25 +87,61 @@ func can_interact(_member: BandMember) -> bool:
 
 
 func interact(member: BandMember, _level: Node) -> void:
-	if kind == Kind.HACK_PANEL and not (member.ability and member.ability.can_hack):
-		say("Needs a hacker... Joep?")
+	if kind == Kind.HACK_PANEL:
+		if not (member.ability and member.ability.can_hack):
+			say("Needs a hacker... Joep?")
+			return
+		if member.ability.has_method(&"start_hack"):
+			member.ability.start_hack(self)  # the 1 s channel
+			return
+		hack(member)
+		return
+	if member.profile.power < required_power:
+		say("Too stiff!", 1.2)
+		member.show_text("Too stiff!", MemberAbility.HINT)
+		return
+	if not _flag_ok():
+		say(fail_text(), 1.6)
 		return
 	activate()
-	say("Hacked!" if kind == Kind.HACK_PANEL else "*clunk*", 1.0)
+	say("*clunk*", 1.0)
 
 
 func activate() -> void:
 	if used:
 		return
-	used = true
+	used = not reusable
+	queue_redraw()
 	Audio.sfx(&"hack" if kind == Kind.HACK_PANEL else &"lever")
+	var level := Level.of(self) if is_inside_tree() else null
+	if level and sets_flag != &"":
+		level.set_flag(sets_flag)
+	for path in targets:
+		var t := get_node_or_null(path)
+		if t == null:
+			continue
+		if freeze > 0.0 and t.has_method(&"freeze"):
+			t.freeze(freeze)
+		elif t.has_method("trigger"):
+			t.trigger()
+	if timed > 0.0:
+		get_tree().create_timer(timed, false).timeout.connect(_time_up)
+
+
+## A timed panel: the targets flip back, and it can be used again.
+func _time_up() -> void:
 	for path in targets:
 		var t := get_node_or_null(path)
 		if t and t.has_method("trigger"):
 			t.trigger()
+	used = false
+	say("*bzzt*", 0.8)
 
 
 func reset_state() -> void:
+	var level := Level.of(self) if is_inside_tree() else null
+	if level and level.solo_respawn:
+		return
 	used = false
 
 

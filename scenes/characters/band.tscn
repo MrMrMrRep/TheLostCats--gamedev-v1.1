@@ -16,20 +16,12 @@ script = ExtResource("1_g6q8d")
 
 [node name="Members" type="Node2D" parent="." unique_id=629711457]
 
-[node name="Joep" type="CharacterBody2D" parent="Members" unique_id=1552008963 instance=ExtResource("2_7fyam")]
+[node name="Geoff" type="CharacterBody2D" parent="Members" unique_id=156035964 instance=ExtResource("2_7fyam")]
 collision_layer = 4
 collision_mask = 3
 floor_snap_length = 4.0
 script = ExtResource("3_gu6po")
-profile = ExtResource("4_7ov8a")
-stamina_config = ExtResource("5_lfl3r")
-
-[node name="Jay" type="CharacterBody2D" parent="Members" unique_id=1515451924 instance=ExtResource("2_7fyam")]
-collision_layer = 4
-collision_mask = 3
-floor_snap_length = 4.0
-script = ExtResource("3_gu6po")
-profile = ExtResource("6_ao73o")
+profile = ExtResource("9_a5422")
 stamina_config = ExtResource("5_lfl3r")
 
 [node name="Nikki" type="CharacterBody2D" parent="Members" unique_id=169405397 instance=ExtResource("2_7fyam")]
@@ -40,20 +32,28 @@ script = ExtResource("3_gu6po")
 profile = ExtResource("7_dfagn")
 stamina_config = ExtResource("5_lfl3r")
 
+[node name="Jay" type="CharacterBody2D" parent="Members" unique_id=1515451924 instance=ExtResource("2_7fyam")]
+collision_layer = 4
+collision_mask = 3
+floor_snap_length = 4.0
+script = ExtResource("3_gu6po")
+profile = ExtResource("6_ao73o")
+stamina_config = ExtResource("5_lfl3r")
+
+[node name="Joep" type="CharacterBody2D" parent="Members" unique_id=1552008963 instance=ExtResource("2_7fyam")]
+collision_layer = 4
+collision_mask = 3
+floor_snap_length = 4.0
+script = ExtResource("3_gu6po")
+profile = ExtResource("4_7ov8a")
+stamina_config = ExtResource("5_lfl3r")
+
 [node name="TheGerm" type="CharacterBody2D" parent="Members" unique_id=1867954480 instance=ExtResource("2_7fyam")]
 collision_layer = 4
 collision_mask = 3
 floor_snap_length = 4.0
 script = ExtResource("3_gu6po")
 profile = ExtResource("8_ewrpy")
-stamina_config = ExtResource("5_lfl3r")
-
-[node name="Geoff" type="CharacterBody2D" parent="Members" unique_id=156035964 instance=ExtResource("2_7fyam")]
-collision_layer = 4
-collision_mask = 3
-floor_snap_length = 4.0
-script = ExtResource("3_gu6po")
-profile = ExtResource("9_a5422")
 stamina_config = ExtResource("5_lfl3r")
 
 [node name="Camera" type="Camera2D" parent="." unique_id=324110296]

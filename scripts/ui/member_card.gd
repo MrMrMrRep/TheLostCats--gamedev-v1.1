@@ -2,9 +2,10 @@ class_name MemberCard
 extends Control
 ## HUD card for one band member: portrait (head and shoulders from the
 ## member's own idle frame; the old placeholder if they have no sheet yet),
-## key number, HP pips, stamina bar
-## (only while below max), 3 item slots (selected slot outlined on the active
-## member's card) and name.
+## key number, HP pips (2-5, the profile's HP), stamina bar
+## (only while below max), the item slots (2-5, the profile's slots; the
+## selected slot outlined on the active member's card) and name, with a
+## purple edge while boosted and the member's colour while armed.
 ## The active member's card is highlighted, the others are dimmed.
 ## Tap it (finger or mouse): `tapped`; hold it HOLD seconds: `held` (the HUD
 ## switches members on a tap and opens the inventory on a hold).
@@ -17,16 +18,20 @@ const HOLD := 0.45
 const SIZE := Vector2(52, 32)
 const SHEET := preload("res://public/assets/amwoods/character/char_blue.png")
 const PORTRAIT_REGION := Rect2(18, 24, 22, 32)   # idle frame 0 body (assets.json body_bounds)
-const ITEM_SLOTS := 3
+const ITEM_SLOTS := 5                       # the most any member carries (the Germ)
 const ACTIVE_COLOR := Color("ffd36b")
 const HP_COLOR := Color("e05a4f")
-const SLOT := 6.0
+const BOOST_COLOR := Color("c77dff")
+const SLOT := 5.0
 const SLOT_X := 20.0
-const SLOT_Y := 14.0
+const SLOT_Y := 15.0
+const PIP_STEP := 5.0
 
 var member: BandMember
+var missing_id: StringName = &""            # a MISSING card (no member)
 var active := false
 var _press := -1.0                          # seconds held, -1: not pressed
+var _was_lit := false
 
 
 func _init() -> void:
@@ -45,6 +50,9 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if member and (member.is_boosted() or member.armed_left > 0.0 or _was_lit):
+		_was_lit = member.is_boosted() or member.armed_left > 0.0
+		queue_redraw()
 	if _press < 0.0:
 		return
 	_press += delta
@@ -72,7 +80,7 @@ func bind(m: BandMember, index: int) -> void:
 		portrait.position = Vector2(2, 2)
 		portrait.modulate = m.profile.tint
 	add_child(portrait)
-	add_child(_label(str(index + 1), Vector2(42, 0), Vector2(8, 8)))
+	add_child(_label(str(index + 1), Vector2(46, 0), Vector2(6, 8)))
 	var name_label := _label(m.profile.display_name, Vector2(0, 22), Vector2(SIZE.x, 10))
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(name_label)
@@ -83,6 +91,21 @@ func bind(m: BandMember, index: int) -> void:
 	bar.bind(m.stamina)
 	m.health.health_changed.connect(func(_hp: int, _max: int) -> void: queue_redraw())
 	m.inventory.changed.connect(queue_redraw)
+	queue_redraw()
+
+
+## A member who isn't in the band yet (Geoff wandered off): dim, "MISSING".
+func bind_missing(id: StringName, index: int) -> void:
+	missing_id = id
+	add_child(_label(str(index + 1), Vector2(46, 0), Vector2(6, 8)))
+	var l := _label("MISSING", Vector2(0, 8), Vector2(SIZE.x, 10))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_color_override("font_color", Color("ff5c8a"))
+	add_child(l)
+	var name_label := _label(String(id).capitalize(), Vector2(0, 22), Vector2(SIZE.x, 10))
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(name_label)
+	modulate = Color(1, 1, 1, 0.45)
 	queue_redraw()
 
 
@@ -108,6 +131,8 @@ static func portrait_texture(profile: MovementProfile) -> Texture2D:
 
 func set_active(value: bool) -> void:
 	active = value
+	if missing_id != &"":
+		return
 	modulate = Color.WHITE if active else Color(1, 1, 1, 0.6)
 	queue_redraw()
 
@@ -117,10 +142,14 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, SIZE), ACTIVE_COLOR if active else Color(1, 1, 1, 0.25), false, 1.0)
 	if member == null:
 		return
+	if member.is_boosted():
+		draw_rect(Rect2(Vector2(1, 1), SIZE - Vector2(2, 2)), BOOST_COLOR, false, 1.0)
+	if member.armed_left > 0.0:
+		draw_rect(Rect2(Vector2(0, SIZE.y - 2), Vector2(SIZE.x * member.armed_left / LevelTuning.get_default().arm_duration, 2)), member.profile.tint)
 	for i in member.health.max_hp:
 		var filled := i < member.health.hp
-		draw_rect(Rect2(20 + i * 6, 3, 4, 4), HP_COLOR if filled else Color(1, 1, 1, 0.15))
-	for i in ITEM_SLOTS:
+		draw_rect(Rect2(20 + i * PIP_STEP, 3, 3, 4), HP_COLOR if filled else Color(1, 1, 1, 0.15))
+	for i in mini(member.inventory.size, ITEM_SLOTS):
 		var r := Rect2(SLOT_X + i * (SLOT + 1), SLOT_Y, SLOT, SLOT)
 		draw_rect(r, Color(0, 0, 0, 0.35))
 		var item := member.inventory.slots[i]

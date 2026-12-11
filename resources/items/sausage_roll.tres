@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"sausage_roll"
+display_name = "Sausage roll"
+description = "Heals 1 HP."
+shape = 5
+color = Color(0.84, 0.6, 0.35, 1)
+consumable = true
+heal = 1

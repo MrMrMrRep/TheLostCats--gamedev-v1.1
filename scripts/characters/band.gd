@@ -17,6 +17,7 @@ const SAFE_DROP := 100.0                    # px: walk down drops up to ~4 tiles
 const REACH_MARGIN := 0.85                  # use 85% of the jump reach, to be safe
 
 @export var start_index := 0
+@export var start_id: StringName = &"joep"   ## who's selected at the start (if there; else start_index)
 @export var spawn_spacing := 18.0           ## members start in a row from the Band's position
 
 var members: Array[BandMember] = []
@@ -40,7 +41,11 @@ func _ready() -> void:
 		if child is BandMember:
 			child.position = Vector2(members.size() * spawn_spacing, 0)
 			members.append(child)
-	switch_to(start_index, true)
+	var first := start_index
+	for i in members.size():
+		if members[i].profile and members[i].profile.id == start_id:
+			first = i
+	switch_to(first, true)
 	_touch_buttons.call_deferred()
 
 
@@ -51,9 +56,11 @@ func _physics_process(_delta: float) -> void:
 		switch_to(active_index + 1)
 	elif Input.is_action_just_pressed("switch_prev"):
 		switch_to(active_index - 1)
-	for i in members.size():
-		if Input.is_action_just_pressed("select_%d" % (i + 1)):
-			switch_to(i)
+	for k in Game.MEMBERS.size():           # 1-5 always mean the same member (Geoff ... the Germ)
+		if Input.is_action_just_pressed("select_%d" % (k + 1)):
+			var m := member_by_id(Game.MEMBERS[k])
+			if m:
+				switch_to(members.find(m))
 	var held := Input.is_action_pressed("gather")
 	if held and not _gather_held:
 		start_gather()
@@ -90,6 +97,7 @@ func _touch_buttons() -> void:
 		return
 	var labels: Dictionary = pad.LEVEL.duplicate()
 	if active.ability:
+		labels[&"action_a"] = active.ability.attack_label()
 		labels[&"action_b"] = active.ability.special_label()
 		labels[&"instrument"] = active.ability.instrument_label()
 	pad.set_context(labels)
@@ -106,7 +114,12 @@ func keep_only(ids: Array) -> void:
 		m.queue_free()
 	active_index = -1
 	active = null
-	switch_to(members.find(keep_active) if keep_active else 0, true)
+	var first := members.find(keep_active) if keep_active else 0
+	if keep_active == null:
+		for i in members.size():
+			if members[i].profile and members[i].profile.id == start_id:
+				first = i
+	switch_to(first, true)
 
 
 ## Put everyone in a row centred on `pos` (level start), standing still.

@@ -1,127 +1,119 @@
 class_name JayAbility
 extends MemberAbility
-## Jay (bass). Walks into flight cases to push them.
-## Special (B): lift and throw heavy things. Next to a flight case: lift it
-## over his head (slower walk, drains stamina; drops it when he runs out), B
-## again throws it. Next to a band member: throws them up (~4 tiles).
+## Jay (3, Bass): mid-range slap, walls, weight. Heavy (Power 4): pushes
+## crates and holds heavy plates by standing on them.
+## A: slap. A wave of low end 3 tiles ahead: 1 dmg + 1.5 s stun, breaks walls
+##    (B), knocks down what hangs on chains (group `slappable`). Boosted: 5
+##    tiles, 2.5 s, and thick walls (T) too.
+## B: the same slap on release, or hold B while switching away to arm him for
+##    Four + Slap (6 s): he slaps by himself when the Germ stomps near him.
 
-const PUSH_SPEED := 70.0
-const CARRY_MULT := 0.7
-const CARRY_OFFSET := Vector2(0, -30)       # the case's bottom, over his head
-const LIFT_RANGE := 8.0                     # px gap to a case he can grab
-const THROW_RANGE := 22.0
-const THROW_HEIGHT_TILES := 4.3
-const CASE_THROW := Vector2(220, -160)
+const WAVE_HEIGHT := 20.0
+const COOLDOWN := 0.5
 
-var carrying: FlightCase
-var pushing := false
+var _cd := 0.0
+var _wave := 0.0
+var _wave_len := 0.0
+
+
+func setup(m: BandMember) -> void:
+	super(m)
+	can_arm = true
 
 
 func physics_begin(delta: float) -> void:
-	if carrying:
-		member.stamina.spend(config.lift_per_sec * delta if config else 0.0)
-		if member.stamina.is_exhausted:
-			drop()
+	_cd = maxf(_cd - delta, 0.0)
+	if _wave > 0.0:
+		_wave = maxf(_wave - delta, 0.0)
+		queue_redraw()
 	super(delta)
 
 
+func attack() -> void:
+	slap()
+
+
+func special_pressed() -> void:
+	pass                                    # on release (or arm when switching)
+
+
+func special_released(_held: float) -> void:
+	slap()
+
+
 func special() -> void:
-	if carrying:
-		throw_case()
-		return
-	var others := nearby_members(THROW_RANGE)
-	if not others.is_empty() and member.is_on_floor() and others[0].is_on_floor():
-		throw_member(others[0])
-		return
-	var case := _case_in_front()
-	if case and member.is_on_floor():
-		lift(case)
-		return
-	member.show_text("Nothing heavy here", Color(0.75, 0.8, 1.0))
+	slap()
 
 
-func lift(case: FlightCase) -> void:
-	if member.stamina.is_exhausted:
-		member.show_text("Too tired", Color(0.75, 0.8, 1.0))
-		return
-	carrying = case
-	case.lift()
+## The slap. Returns what it hit (enemies, walls, chains).
+func slap(free := false) -> Array:
+	if _cd > 0.0 and not free:
+		return []
+	if not free and not pay(config.slap_cost if config else 0.0):
+		return []
+	_cd = COOLDOWN
+	var boosted := member.is_boosted()
+	var reach := LevelTuning.px(tuning.slap_boost_range_tiles if boosted else tuning.slap_range_tiles)
+	var stun := tuning.slap_boost_stun if boosted else tuning.slap_stun
 	member.play_action(&"special")
-	_place_case()
+	member.bark(&"slap")
+	Audio.sfx(&"punch", 0.0)
+	_wave = 0.25
+	_wave_len = reach
+	queue_redraw()
+	var f := member.facing
+	var box := Rect2(member.global_position + Vector2(0 if f > 0 else -reach, -14 - WAVE_HEIGHT / 2.0), Vector2(reach, WAVE_HEIGHT))
+	var hits := []
+	for e in enemies_near(member.global_position, reach + 24.0):
+		if box.grow(4.0).has_point(e.global_position + Vector2(0, -6)) and hit_enemy(e, 1, stun, &"slap"):
+			hits.append(e)
+	var broke := false
+	for b in member.get_tree().get_nodes_in_group(&"breakable"):
+		if b.is_broken or b.is_floor():
+			continue
+		var r := Rect2(b.global_position + Vector2(-b.size.x / 2.0, -b.size.y), b.size)
+		if r.intersects(box) and b.break_by(&"slap_boost" if boosted else &"slap"):
+			hits.append(b)
+			broke = true
+	for s in member.get_tree().get_nodes_in_group(&"slappable"):
+		if s.is_visible_in_tree() and box.grow(6.0).has_point(s.global_position):
+			s.on_slap(member)
+			hits.append(s)
+	for c in member.get_tree().get_nodes_in_group(&"flight_case"):
+		if box.grow(4.0).has_point(c.global_position + Vector2(0, -12)):
+			c.blast(Vector2(f * 180.0, -80.0))
+	if broke:
+		member.bark(&"wall_break", true)
+	if not free:
+		heavy_special(&"slap")
+	return hits
 
 
-func throw_case() -> void:
-	var case := carrying
-	carrying = null
-	member.play_action(&"throw")
-	case.throw(Vector2(member.facing * CASE_THROW.x, CASE_THROW.y))
-
-
-## Put it down in front of him (out of stamina, or hurt).
-func drop() -> void:
-	if carrying == null:
-		return
-	var case := carrying
-	carrying = null
-	case.global_position = member.global_position + Vector2(member.facing * 20.0, -6)
-	case.throw(Vector2.ZERO)
-
-
-func throw_member(other: BandMember) -> void:
-	var height: float = THROW_HEIGHT_TILES * TILE_PX
-	other.velocity = Vector2(member.facing * 50.0, -sqrt(2.0 * other.gravity_value() * height))
-	member.play_action(&"throw")
-
-
-func speed_mult() -> float:
-	if carrying:
-		return CARRY_MULT
-	if pushing:
-		return PUSH_SPEED / member.profile.run_speed()
-	return 1.0
-
-
-func physics_end(_delta: float) -> void:
-	pushing = false
-	if carrying:
-		_place_case()
-		member.anim_override = &""
-		return
-	if not member.is_on_floor() or member.in_dir == 0.0:
-		return
-	for i in member.get_slide_collision_count():
-		var hit := member.get_slide_collision(i)
-		var case: FlightCase = hit.get_collider() as FlightCase
-		if case and signf(-hit.get_normal().x) == member.in_dir:
-			case.push(member.in_dir * PUSH_SPEED)
-			pushing = true
-
-
-func on_hurt() -> void:
-	drop()
+## Armed: the Germ stomped next to him.
+func auto_fire(_at: Vector2) -> void:
+	slap(true)
 
 
 func reset() -> void:
 	super()
-	if carrying and is_instance_valid(carrying):
-		carrying.reset_state()
-	carrying = null
-	pushing = false
+	_cd = 0.0
+	_wave = 0.0
 
 
-func on_deactivated() -> void:
-	drop()                                  # don't leave a case floating over an idle Jay
-	super()
+func _draw() -> void:
+	if _wave <= 0.0:
+		return
+	var a := _wave / 0.25
+	var f := member.facing
+	var len := _wave_len * (1.0 - a * 0.6)
+	for i in 3:
+		var x := f * (8.0 + len * (i + 1) / 3.0)
+		draw_arc(Vector2(x, -14), 6.0 + i * 2.0, -PI / 2.0 if f > 0 else PI / 2.0, PI / 2.0 if f > 0 else 1.5 * PI, 8, Color(0.24, 0.86, 0.59, 0.8 * a), 2.0)
 
 
-func _place_case() -> void:
-	carrying.global_position = member.global_position + CARRY_OFFSET
-
-
-func _case_in_front() -> FlightCase:
-	var hit := member.move_and_collide(Vector2(member.facing * LIFT_RANGE, 0), true)
-	return hit.get_collider() as FlightCase if hit else null
+func attack_label() -> String:
+	return "SLAP"
 
 
 func special_label() -> String:
-	return "LIFT"
+	return "SLAP"
