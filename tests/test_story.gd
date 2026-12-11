@@ -255,9 +255,9 @@ func _test_storage() -> void:
 	await _frames(2)
 	_check(lift.locked, "the lift is dead")
 	var joep = await _use(&"joep", lift.global_position + Vector2(-24, 0), 1.0)
-	await _tap("action_b")
-	await _frames(3)
-	_check(not lift.locked, "Joep hacks the lift (K)")
+	await _tap("action_a")
+	await _frames(75)                       # a hack takes a second
+	_check(not lift.locked, "Joep hacks the lift (J, a second's channel)")
 	await _gather(lift.global_position)
 	lift.interact(band.active, level)
 	await _idle()
@@ -271,11 +271,11 @@ func _test_storage() -> void:
 
 	# The pallets: The Germ.
 	var pallets = floor2.get_node("Pallets")
-	var germ = await _use(&"germ", pallets.global_position + Vector2(-40, 0), 1.0)
+	var germ = await _use(&"germ", pallets.global_position + Vector2(-26, 0), 1.0)
 	germ.stamina.refill()
-	await _tap("action_b")
-	await _frames(30)
-	_check(pallets.is_broken and germ.global_position.x < STEP + 21 * T, "The Germ's rage punch through the pallets (and he stops before the hole)")
+	await _tap("action_a")
+	await _frames(20)
+	_check(pallets.is_broken and germ.global_position.x < STEP + 21 * T, "The Germ punches through the pallets (J)")
 
 	# The broken floor: Nikki's bridge.
 	var nikki = await _use(&"nikki", Vector2(STEP + 21 * T - 11, GY), 1.0)
@@ -284,11 +284,11 @@ func _test_storage() -> void:
 	_check(get_nodes_in_group(&"note_bridge").size() == 1, "Nikki plays a bridge over the broken floor (K)")
 	var walker = await _use(&"germ", Vector2(STEP + 20 * T, GY), 1.0)
 	Input.action_press("move_right")       # to the end of the notes, and a hop
-	await _walk_until(walker, func(): return walker.global_position.x > STEP + 28 * T - 24)
+	await _walk_until(walker, func(): return walker.global_position.x > STEP + 26 * T - 24)
 	await _hold("jump", 10)
-	await _walk_until(walker, func(): return walker.global_position.x > STEP + 30 * T and walker.is_on_floor())
+	await _walk_until(walker, func(): return walker.global_position.x > STEP + 28 * T and walker.is_on_floor())
 	Input.action_release("move_right")
-	_check(walker.global_position.x > STEP + 29 * T and walker.is_on_floor() and not walker.is_dead,
+	_check(walker.global_position.x > STEP + 27 * T and walker.is_on_floor() and not walker.is_dead,
 		"The Germ walks across it (x %.0f)" % walker.global_position.x)
 	for id in [&"joep", &"jay", &"nikki"]:  # the others follow him over
 		var m = band.member_by_id(id)
@@ -296,27 +296,11 @@ func _test_storage() -> void:
 		m.velocity = Vector2.ZERO
 	await _frames(40)
 
-	# Beth's hatch: Jay throws Joep up.
+	# Beth's hatch, 4 tiles up: Joep's double jump.
 	var hatch = floor2.get_node("ToBeth")
-	for id in [&"nikki", &"germ"]:          # out of Jay's way
-		band.member_by_id(id).global_position = Vector2(STEP + 30 * T + [&"nikki", &"germ"].find(id) * 14, GY)
-	jay = await _use(&"jay", Vector2(STEP + 33 * T - 40, GY), 1.0)
-	joep = band.member_by_id(&"joep")
-	joep.global_position = Vector2(STEP + 33 * T - 22, GY)
-	joep.velocity = Vector2.ZERO
-	await _frames(4)
-	jay.stamina.refill()
-	for i in 3:                             # (a one-frame tap can fall between physics steps)
-		await _tap("action_b")
-		if joep.velocity.y < -50.0:
-			break
-	band.switch_to(band.members.find(joep), true)
-	await _frames(14)
-	Input.action_press("move_right")
-	await _frames(26)
-	Input.action_release("move_right")
-	await _frames(30)
-	_check(joep.global_position.y < 200.0 and joep.is_on_floor(), "Jay throws Joep up to the hatch ledge (y %.0f)" % joep.global_position.y)
+	joep = await _use(&"joep", Vector2(STEP + 32 * T, GY), 1.0)
+	await _double_jump_to(joep, STEP + 34.5 * T)
+	_check(joep.global_position.y < 200.0 and joep.is_on_floor(), "Joep double-jumps up to the hatch ledge (y %.0f)" % joep.global_position.y)
 	joep.global_position.x = hatch.global_position.x
 	await _frames(3)
 	hatch.interact(joep, level)
@@ -551,6 +535,25 @@ func _tap(action: String) -> void:
 	await physics_frame
 	Input.action_release(action)
 	await physics_frame
+
+
+## Jump, jump again near the top, drift right until x, onto a ledge.
+func _double_jump_to(m, x: float) -> void:
+	Input.action_press("jump")
+	await _frames(12)
+	Input.action_release("jump")
+	await _frames(6)
+	Input.action_press("move_right")
+	Input.action_press("jump")
+	for i in 60:
+		await physics_frame
+		if i == 14:
+			Input.action_release("jump")
+		if m.global_position.x >= x:
+			break
+	Input.action_release("jump")
+	Input.action_release("move_right")
+	await _frames(30)
 
 
 func _hold(action: String, n: int) -> void:

@@ -155,7 +155,7 @@ func _hub() -> void:
 	_ledge(34, 35, 7)
 	_lift("FreightLift", 15, 16, 2, LM.PING_PONG, [Vector2.ZERO, Vector2(0, -6 * T), Vector2(0, -12 * T)], {"pause": 1.5, "label": "LIFT"})
 	_marker("BusStop", 5, 16)
-	_sign(12, 12, "THE HUB", "Three floors and a freight lift.\nThe roof door wants a fuse and the breaker on.")
+	_sign(1, 6, "THE HUB", "Three floors and a freight lift.\nThe roof door wants a fuse and the breaker on.")
 	_door("FromR0", 2, 16, "../../Alley/ToR1")
 	_door("ToR2", 8, 16, "../../LoadingBay/FromHub")
 	_sign(8, 13, "LOADING BAY", "")
@@ -499,7 +499,7 @@ func _stage() -> void:
 	_solid(0, 12, 22, 13)
 	_door("FromHub", 2, 12, "../../Hub/StageDoor")
 	_checkpoint("C8", 6, 12)
-	_sign(9, 7, "THE STAGE", "Over the pit on the truss, then everyone\non their own mark for the encore.")
+	_sign(16, 6, "THE STAGE", "Over the pit on the truss, then everyone\non their own mark for the encore.")
 	_obj(P_SC + "rope_climb.gd", "VipRope", _p(4, 5) + Vector2(12, 8), Area2D, {"length": 7.0 * T - 8.0, "requires_flag": &"vip", "locked_text": "VIP only"})
 	_ledge(3, 26, 5, Look.STEEL)
 	_item("Wine", "wine", 20, 5)
@@ -516,7 +516,7 @@ func _stage() -> void:
 	_case(6, 47, 6)
 	style = S.STAGE
 	_solid(53, 10, 78, 13)
-	_sign(48, 12, "", "Bridge the gap (Nikki): 2 tiles left to jump.")
+	_sign(30, 2, "", "Bridge the gap (Nikki): 2 tiles left to jump.")
 	var marks: Array[NodePath] = []
 	var ids := [&"geoff", &"nikki", &"jay", &"joep", &"germ"]
 	for i in ids.size():

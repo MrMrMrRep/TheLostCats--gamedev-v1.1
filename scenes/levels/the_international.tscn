@@ -99,8 +99,8 @@ position = Vector2(226, 150)
 script = ExtResource("10_8xbn3")
 title = "CAFE INTERNATIONAL"
 hint = "Geoff lost his flip-flop upstairs. The
-HOTEL key's on the barrel shelf. Nikki:
-onto the bar, then notes up (up + K)."
+HOTEL key's on the barrel shelf. Joep:
+onto the bar, then a double jump."
 
 [node name="Geoff" type="Node2D" parent="Rooms/Bar" unique_id=2017455191]
 position = Vector2(338, 288)
@@ -183,7 +183,7 @@ position = Vector2(1260, 150)
 script = ExtResource("10_8xbn3")
 title = "THE STAIRS"
 hint = "Luggage piled up to the beam:
-The Germ's rage punch (K)."
+The Germ punches through (J)."
 
 [node name="Rat" type="CharacterBody2D" parent="Rooms/Stairs" unique_id=1161310843]
 position = Vector2(1320, 288)
@@ -248,8 +248,8 @@ position = Vector2(2460, 150)
 script = ExtResource("10_8xbn3")
 title = "FIRST FLOOR"
 hint = "Seen by the camera? The fire door
-slams. Joep: hack its wall plug (K).
-Lift button: Jay throws a mate up (K)."
+slams. Joep: hack its wall plug (J).
+Lift button: Joep double-jumps up."
 
 [node name="Camera" type="Node2D" parent="Rooms/Corridor" unique_id=1582356904]
 position = Vector2(2564, 38)
