@@ -1,13 +1,14 @@
 @tool
 class_name VanDock
 extends Area2D
-## The band van backed into the storage yard (chapter B). Walk up to its back
+## The band van backed into the storage yard (chapter A). Walk up to its back
 ## doors carrying your instrument and it goes in (flag `loaded_<member>`).
-## With all five in, Geordie (a LevelNpc whose `dock` is this) sends everyone
-## to the van, all together, and off they go: Story.finish_loading(), and the
-## world map starts with the band in the van (flag `board_van`).
-## After chapter B the yard is the band's garage-to-be: the van and Geordie
-## are out on the road, and `garage_sign` shows up instead.
+## With all four in (Story.INSTRUMENTS; Geoff has his mic with him), Geordie
+## (a LevelNpc whose `dock` is this) sends everyone to the van, all together:
+## Story.finish_loading(), and the world map starts with the band on the street
+## beside the van (flag `by_the_van`), to get in (Story.boarded_van).
+## After that the yard is the band's garage-to-be: the van and Geordie are
+## out on the road, and `garage_sign` shows up instead.
 
 const VAN_SHEET := preload("res://public/assets/vehicles/band_van.png")
 const VAN_FRAME := Vector2(112, 56)
@@ -59,7 +60,7 @@ func _physics_process(_delta: float) -> void:
 			Game.set_flag(StringName("loaded_" + String(body.profile.id)), true)
 			Audio.sfx(&"pound")
 			var n := Story.loaded_count()
-			body.show_text("In the van! (%d/5)" % n)
+			body.show_text("In the van! (%d/%d)" % [n, Story.INSTRUMENTS.size()])
 			queue_redraw()
 
 
@@ -72,7 +73,7 @@ func talk(member: BandMember, level: Node, npc: Interactable) -> bool:
 		if n == 0:
 			npc.say("Instruments are up in unit 13. One each, into the back here.", 3.0)
 		else:
-			npc.say("%d down, %d to go! One each, lads." % [n, 5 - n], 2.6)
+			npc.say("%d down, %d to go! One each, lads." % [n, Story.INSTRUMENTS.size() - n], 2.6)
 		return true
 	var group: Array = level.door_group(member)
 	if group.size() < level.band.members.size():
@@ -83,15 +84,14 @@ func talk(member: BandMember, level: Node, npc: Interactable) -> bool:
 	Audio.sfx(&"door")
 	level.is_busy = true
 	Story.finish_loading()
-	Game.set_flag(&"board_van")
-	Game.party.assign(Game.MEMBERS)
+	Game.set_flag(&"by_the_van")
 	_drive_off()
 	return true
 
 
 func _drive_off() -> void:
 	await get_tree().create_timer(1.4).timeout
-	SceneRouter.go_to(MAP, &"StorageGate", "Chapter C: the first gig")
+	SceneRouter.go_to(MAP, &"StorageGate", "Everybody in the van!")
 
 
 func _draw() -> void:

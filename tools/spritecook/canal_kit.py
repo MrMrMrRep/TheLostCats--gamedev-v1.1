@@ -84,11 +84,17 @@ SIGNS = {
 }
 # Modern buildings: light glass and grey-blue walls fool windows(), so their
 # window grids are measured by eye: (columns x, rows y, w, h) in piece px.
+# (Also any facade whose windows() misses: its windows one by one.)
 WINDOW_GRIDS = {
     "lm_ahotel_a": [((31, 51, 71, 101, 121), (43, 80, 116, 153, 190), 16, 28),
                     ((174, 196), (84, 121, 158, 194), 20, 24)],
     "lm_ahotel_b": [((84, 116, 149, 179), (57, 97, 137, 179), 14, 21),
                     ((18, 48), (97, 137, 178), 7, 21)],
+    # The red-light bars: light grey panes the detector can't see (2026-12-11).
+    "wal_kroeg": [((39,), (58,), 19, 23), ((9,), (100,), 15, 27), ((40,), (101,), 16, 31), ((73,), (99,), 16, 27),
+                  ((8,), (152,), 16, 29), ((41,), (153,), 17, 30), ((74,), (152,), 17, 28)],
+    "wal_kroeg2": [((41,), (58,), 15, 20), ((7,), (100,), 16, 24), ((41,), (101,), 18, 29), ((75,), (99,), 16, 24),
+                   ((10,), (152,), 15, 27), ((44,), (153,), 17, 30), ((77,), (152,), 17, 27)],
     "lm_mall": [((5, 35, 170, 200), (60,), 26, 34), ((82, 106, 128), (5, 52), 20, 38), ((82, 106, 128), (136,), 20, 30),
                 ((22, 44, 170, 190), (152, 195), 18, 34)],
 }
@@ -135,11 +141,28 @@ LANDMARKS = {"waag_a": "lm_waag", "church_n1": "lm_church", "church_oude": "lm_o
 GAPS = {"steeg_alley": ("gap_alley", (44, 194), (10, 142)),
         "steeg_bell": ("gap_bell", (26, 133), (18, 91)),
         "steeg_hofje": ("gap_hofje", (26, 133), (23, 85)),
-        "steeg_warehouse": ("gap_warehouse", (26, 133), (12, 95))}
+        "steeg_warehouse": ("gap_warehouse", (26, 133), (12, 95)),
+        # Wider gaps (2026-12-11, later): room between the houses. A pocket
+        # park (a lime tree, a bench, a railing; drawn at half scale, so
+        # doubled with EPX) and a little lane (bollards, bikes, the backs of
+        # low houses at its end). Columns after the doubling.
+        "steeg_park": ("gap_park", (0, 404), (14, 390)),
+        "steeg_lane": ("gap_lane", (34, 236), (28, 184))}
+GAP_SCALE = {"steeg_park": 2}
+# Side walls drawn shorter than the row's houses: run up to this height
+# (art px; the brick repeats), KitLandmark cuts them to the houses beside.
+GAP_TALL = {"gap_park": 480}
+# Lowered (2026-12-11): the set-back house loses its floors between these
+# two rows (piece px, middle columns only: the side walls stay whole), so it
+# stands well below the row's houses and the steeg reads as a gap.
+GAP_LOWER = {"gap_alley": (142, 290)}
 # Their lit glass at night: the set-back house's windows (found; none in the
 # bottom rows, none narrower than 10 px) plus the wall lantern's glass (piece px).
 GAP_LAMPS = {"gap_alley": [(121, 305, 8, 9)], "gap_bell": [(86, 165, 7, 8)],
-             "gap_hofje": [(86, 165, 7, 9)], "gap_warehouse": [(12, 164, 7, 8)]}
+             "gap_hofje": [(86, 165, 7, 9)], "gap_warehouse": [(12, 164, 7, 8)],
+             "gap_park": [(257, 288, 12, 13)],
+             "gap_lane": [(82, 284, 9, 21), (101, 284, 8, 21), (93, 254, 4, 8), (129, 278, 8, 23),
+                          (156, 278, 8, 23), (176, 278, 7, 23), (177, 247, 6, 14), (36, 276, 9, 9)]}
 # Night-life people for the red light district (RedLightNight): drawn at twice
 # the band's size, so halved (nearest) to stand at band scale.
 NIGHT_SHEET = ("night_b", ["nl_hoodie", "nl_leather", "nl_coat", "nl_cap", "nl_tourist"])
@@ -269,8 +292,6 @@ def windows(img):
             bw, bh = x1 - x0, y1 - y0
             if not (3 <= bw <= 60 and 4 <= bh <= 44):
                 continue
-            if bw > 1.6 * bh and bh < 12:     # flower boxes, basement lights
-                continue
             if len(pts) < 0.45 * bw * bh:
                 continue
             if y1 > h - 6 and bh > 28:          # a door, not a window
@@ -291,7 +312,145 @@ def windows(img):
                 break
         else:
             merged.append(f)
-    return [m for m in merged if m[2] >= 5 and m[3] >= 7]
+    # (Flower boxes, basement lights: wide and low; tested after the merge, so
+    # a short upper sash still joins the pane under it.)
+    merged = [m for m in merged if m[2] >= 5 and m[3] >= 7 and not (m[2] > 1.6 * m[3] and m[3] < 12)]
+    out = [t for t in (trim(glass, m) for m in merged) if framed(a, glass, t)]
+    return [m for m in out if not any(o != m and inside(m, o) for o in out)]   # no window in a window
+
+
+def inside(m, o):
+    return m[0] >= o[0] and m[1] >= o[1] and m[0] + m[2] <= o[0] + o[2] and m[1] + m[3] <= o[1] + o[3]
+
+
+def trim(glass, m):
+    """Shave edge rows / columns that are mostly not glass (a balcony railing
+    under the window, a sill): the light only fills the glass."""
+    x0, y0, bw, bh = m
+    x1, y1 = x0 + bw, y0 + bh
+    while y1 - y0 > 4 and glass[y1 - 1, x0:x1].mean() < 0.7:
+        y1 -= 1
+    while y1 - y0 > 4 and glass[y0, x0:x1].mean() < 0.7:
+        y0 += 1
+    while x1 - x0 > 3 and glass[y0:y1, x1 - 1].mean() < 0.7:
+        x1 -= 1
+    while x1 - x0 > 3 and glass[y0:y1, x0].mean() < 0.7:
+        x0 += 1
+    return (x0, y0, x1 - x0, y1 - y0)
+
+
+# A real window (2026-12-11, "some window lights float"): a whole window, not
+# one pane of it or a sliver; a lighter frame or wall all round the glass (not
+# a dark door, a sign board or a shadow); not the glass of a ground-floor door.
+MIN_WINDOW = (9, 12)                        # piece px
+FRAME_LIFT = 24                             # the ring round the glass this much lighter (luminance)
+
+
+def framed(a, glass, m):
+    x0, y0, bw, bh = m
+    h, w = glass.shape
+    if bw < MIN_WINDOW[0] or bh < MIN_WINDOW[1]:
+        return False
+    if y0 + bh > h - 8:                     # standing on the street: a door
+        return False
+    if y0 > h - 75 and bh > 1.3 * bw and (bw <= 14 or h - (y0 + bh) < 15):   # narrow or low tall glass on the ground floor: a door
+        return False
+    inner = glass[y0:y0 + bh, x0:x0 + bw]
+    if inner.mean() < 0.7:                  # mostly glass (a railing or a grille is not)
+        return False
+    ring = band(glass.shape, m, 2)
+    alpha = a[:, :, 3] > 0
+    if (ring & alpha).sum() < 0.8 * ring.sum():   # at the edge of the piece
+        return False
+    if glass[band(glass.shape, m, 4)].mean() > 0.2:   # more glass round it: one pane of a bigger window, or a dark patch
+        return False
+    lum = 0.3 * a[:, :, 0] + 0.59 * a[:, :, 1] + 0.11 * a[:, :, 2]
+    return lum[ring].mean() - lum[y0:y0 + bh, x0:x0 + bw][inner].mean() >= FRAME_LIFT
+
+
+def band(shape, m, d):
+    """The ring of pixels up to `d` px round rect `m`."""
+    x0, y0, bw, bh = m
+    h, w = shape
+    ring = np.zeros(shape, bool)
+    ring[max(0, y0 - d):min(h, y0 + bh + d), max(0, x0 - d):min(w, x0 + bw + d)] = True
+    ring[y0:y0 + bh, x0:x0 + bw] = False
+    return ring
+
+
+def gap_piece(src):
+    """One gap (GAPS) from its SpriteCook source: doubled if drawn small
+    (GAP_SCALE), its columns cut, hard alpha, the rows trimmed, lowered."""
+    name, (x0, x1), sides = GAPS[src]
+    raw = Image.open(SRC / (src + ".png")).convert("RGBA")
+    for _ in range(GAP_SCALE.get(src, 1) // 2):
+        raw = epx(keep_colours(raw))
+    img = keep_colours(raw.crop((x0, 0, x1, raw.height)))
+    img = img.crop((0,) + bbox(img)[1:2] + (img.width,) + bbox(img)[3:4])   # rows only: the side walls' columns stay
+    if name in GAP_LOWER:
+        img = lower_gap(img, sides, *GAP_LOWER[name])
+    if name in GAP_TALL:
+        img = tall_sides(img, sides, GAP_TALL[name])
+    return img
+
+
+def tall_sides(img, sides, height, period=32):
+    """The side walls' columns run up to `height`: their top `period` rows
+    of brick repeat upwards. The middle gets open sky above."""
+    a = np.array(img)
+    out = np.zeros((height, a.shape[1], 4), np.uint8)
+    out[height - a.shape[0]:] = a
+    for x0, x1 in ((0, sides[0]), (sides[1], a.shape[1])):
+        col = out[:, x0:x1]
+        top = int(np.nonzero((col[:, :, 3] > 0).all(1))[0][0])
+        block = col[top + 4:top + 4 + period].copy()          # below the coping
+        y = top + 4
+        while y > 0:
+            y0 = max(y - period, 0)
+            col[y0:y] = block[period - (y - y0):]
+            y -= period
+    return Image.fromarray(out)
+
+
+def epx(img):
+    """Pixel art doubled the EPX / Scale2x way: crisp, with the diagonals
+    rounded off instead of stair-stepped blocks."""
+    a = np.array(img.convert("RGBA")).astype(np.int64)
+    key = (a[:, :, 0] << 24) | (a[:, :, 1] << 16) | (a[:, :, 2] << 8) | a[:, :, 3]
+    p = np.pad(key, 1, mode="edge")
+    c, up, dn, lf, rt = p[1:-1, 1:-1], p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]
+    e0 = np.where((up == lf) & (up != rt) & (lf != dn), up, c)
+    e1 = np.where((up == rt) & (up != lf) & (rt != dn), rt, c)
+    e2 = np.where((dn == lf) & (dn != rt) & (lf != up), lf, c)
+    e3 = np.where((dn == rt) & (dn != lf) & (rt != up), dn, c)
+    h, w = key.shape
+    out = np.zeros((h * 2, w * 2), np.int64)
+    out[0::2, 0::2], out[0::2, 1::2], out[1::2, 0::2], out[1::2, 1::2] = e0, e1, e2, e3
+    rgba = np.stack([(out >> 24) & 255, (out >> 16) & 255, (out >> 8) & 255, out & 255], -1).astype(np.uint8)
+    return Image.fromarray(rgba, "RGBA")
+
+
+def lower_gap(img, sides, y0, y1):
+    """The steeg's end house without rows y0..y1 (between its side walls):
+    what was above moves down, the top opens to the sky."""
+    a = np.array(img)
+    l, r = sides
+    out = a.copy()
+    out[:, l:r] = 0
+    out[y1:, l:r] = a[y1:, l:r]
+    out[y1 - y0:y1, l:r] = a[:y0, l:r]
+    return Image.fromarray(out)
+
+
+def kit_windows(name, img):
+    """The lit windows of a shipped piece (what main() writes to WINDOWS),
+    minus the sign boards."""
+    found = grid_windows(name, img)
+    board = SIGNS.get(name)
+    if board and name not in WINDOW_GRIDS:
+        bx, by, bw, bh = board
+        found = [f for f in found if f[0] >= bx + bw or f[0] + f[2] <= bx or f[1] >= by + bh or f[1] + f[3] <= by]
+    return found
 
 
 def main():
@@ -304,7 +463,7 @@ def main():
                 continue
             piece = clean(piece)
             piece.save(OUT / (name + ".png"))
-            facades[name] = (piece.size, windows(piece))
+            facades[name] = (piece.size, kit_windows(name, piece))
     strips = {}
     for src, name in STRIPS.items():
         img = clean(Image.open(SRC / (src + ".png")), 64)
@@ -316,7 +475,7 @@ def main():
         img = clean(Image.open(SRC / (src + ".png")), 64)
         img = img.crop(bbox(img))
         img.save(OUT / (name + ".png"))
-        facades[name] = (img.size, windows(img))
+        facades[name] = (img.size, kit_windows(name, img))
         if "canal" in name:
             mouths[name] = water_mouth(img)
     for src, (name, x0, x1) in ALLEYS.items():
@@ -359,18 +518,17 @@ def main():
         for name, piece in cut_columns(Image.open(SRC / (src + ".png")), names, band):
             piece = clean(piece, 56)
             piece.save(OUT / (name + ".png"))
-            facades[name] = (piece.size, grid_windows(name, piece) if glow else [])
+            facades[name] = (piece.size, kit_windows(name, piece) if glow else [])
     for src, name in LANDMARKS.items():
         img = clean(Image.open(SRC / (src + ".png")), 64)
         img = img.crop(bbox(img))
         img = ground_trim(img)
         img = img.crop(bbox(img))
         img.save(OUT / (name + ".png"))
-        facades[name] = (img.size, windows(img))
-    for src, (name, (x0, x1), _sides) in GAPS.items():
-        raw = Image.open(SRC / (src + ".png")).convert("RGBA")
-        img = keep_colours(raw.crop((x0, 0, x1, raw.height)))
-        img = img.crop((0,) + bbox(img)[1:2] + (img.width,) + bbox(img)[3:4])   # rows only: the side walls' columns stay
+        facades[name] = (img.size, kit_windows(name, img))
+    for src in GAPS:
+        name = GAPS[src][0]
+        img = gap_piece(src)
         img.save(OUT / (name + ".png"))
         lit = [w for w in windows(img) if w[1] + w[3] < img.height - 24 and w[2] >= 10]   # not a flower or a crate
         facades[name] = (img.size, lit + GAP_LAMPS.get(name, []))

@@ -44,6 +44,7 @@
 [ext_resource type="Script" path="res://scripts/world/red_light.gd" id="94_redlt"]
 [ext_resource type="SpriteFrames" path="res://assets/sprites/characters/npc_geordie/npc_geordie_frames.tres" id="95_geord"]
 [ext_resource type="Script" path="res://scripts/world/quay_steps.gd" id="96_qstep"]
+[ext_resource type="Script" path="res://scripts/world/backdrop_pieces.gd" id="97_bdpcs"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ao3qg"]
 shader = ExtResource("27_078hn")
@@ -146,6 +147,17 @@ span = Vector2(6400, 17276)
 base = 190.0
 seed_value = 3
 
+[node name="CanalLandmarks" type="Node2D" parent="Background"]
+script = ExtResource("3_x5aeg")
+factor = 0.3
+
+[node name="Landmarks" type="Node2D" parent="Background/CanalLandmarks"]
+script = ExtResource("97_bdpcs")
+pieces = Array[StringName]([&"sky_station", &"sky_church_tower", &"sky_gate_tower", &"sky_museum", &"sky_highrise"])
+xs = PackedFloat32Array(8300, 10420, 12150, 13560, 16700)
+lifts = PackedFloat32Array(30, 0, 8, 62, 46)
+base = 212.0
+
 [node name="PolderFar" type="Node2D" parent="Background" unique_id=1502789159]
 script = ExtResource("3_x5aeg")
 factor = 0.3
@@ -161,6 +173,14 @@ map_min = -4000.0
 cows_until = 0.0
 farm_clear = Vector2(5250, 6100)
 seed_value = 9
+
+[node name="Factories" type="Node2D" parent="Background/PolderFar"]
+script = ExtResource("97_bdpcs")
+pieces = Array[StringName]([&"factory_a", &"factory_b"])
+xs = PackedFloat32Array(18980, 20950)
+base = 262.0
+texel = 0.5
+day_tint = Color(0.9, 0.93, 0.97, 1)
 
 [node name="BackStreet" type="Node2D" parent="Background" unique_id=1095830236]
 script = ExtResource("3_x5aeg")
@@ -373,9 +393,14 @@ seed_value = 41
 shop_signs = PackedStringArray("KOFFIE", "BOEKEN", "ANTIEK", "KAAS", "GALERIE", "CAFE DE GRACHT", "BLOEMEN", "VINTAGE", "BAR \'T SLUISJE", "FIETSEN")
 kit = true
 
+[node name="Park1" type="Node2D" parent="Buildings/CanalBelt"]
+position = Vector2(10310, 288)
+script = ExtResource("93_kitlm")
+piece = &"gap_park"
+
 [node name="Block50_0" type="Node2D" parent="Buildings/CanalBelt" unique_id=1497503040]
 texture_repeat = 2
-position = Vector2(10310, 288)
+position = Vector2(10512, 288)
 script = ExtResource("6_1co5k")
 seed_value = 50
 shop_signs = PackedStringArray("KOFFIE", "BOEKEN", "ANTIEK", "KAAS", "GALERIE", "CAFE DE GRACHT", "BLOEMEN", "VINTAGE", "BAR \'T SLUISJE", "FIETSEN")
@@ -395,9 +420,14 @@ seed_value = 51
 shop_signs = PackedStringArray("KOFFIE", "BOEKEN", "ANTIEK", "KAAS", "GALERIE", "CAFE DE GRACHT", "BLOEMEN", "VINTAGE", "BAR \'T SLUISJE", "FIETSEN")
 kit = true
 
+[node name="Lane1" type="Node2D" parent="Buildings/CanalBelt"]
+position = Vector2(11116, 288)
+script = ExtResource("93_kitlm")
+piece = &"gap_lane"
+
 [node name="Block60_0" type="Node2D" parent="Buildings/CanalBelt" unique_id=639565992]
 texture_repeat = 2
-position = Vector2(11116, 288)
+position = Vector2(11217, 288)
 script = ExtResource("6_1co5k")
 houses = 3
 seed_value = 60
@@ -476,9 +506,14 @@ style = 2
 shop_signs = PackedStringArray("KOFFIE", "BOEKEN", "ANTIEK", "KAAS", "GALERIE", "CAFE DE GRACHT", "BLOEMEN", "VINTAGE", "BAR \'T SLUISJE", "FIETSEN")
 kit = true
 
+[node name="Lane2" type="Node2D" parent="Buildings/CanalBelt"]
+position = Vector2(14218, 288)
+script = ExtResource("93_kitlm")
+piece = &"gap_lane"
+
 [node name="Block110_0" type="Node2D" parent="Buildings/CanalBelt" unique_id=1739841857]
 texture_repeat = 2
-position = Vector2(14218, 288)
+position = Vector2(14319, 288)
 script = ExtResource("6_1co5k")
 houses = 3
 seed_value = 110
@@ -486,9 +521,14 @@ style = 2
 shop_signs = PackedStringArray("KOFFIE", "BOEKEN", "ANTIEK", "KAAS", "GALERIE", "CAFE DE GRACHT", "BLOEMEN", "VINTAGE", "BAR \'T SLUISJE", "FIETSEN")
 kit = true
 
+[node name="Park2" type="Node2D" parent="Buildings/CanalBelt"]
+position = Vector2(14752, 288)
+script = ExtResource("93_kitlm")
+piece = &"gap_park"
+
 [node name="Block120_0" type="Node2D" parent="Buildings/CanalBelt" unique_id=1179198626]
 texture_repeat = 2
-position = Vector2(14752, 288)
+position = Vector2(14954, 288)
 script = ExtResource("6_1co5k")
 houses = 5
 seed_value = 120
@@ -793,6 +833,11 @@ script = ExtResource("20_j1unl")
 target_scene = "res://scenes/levels/the_international.tscn"
 area_size = Vector2(30, 40)
 draw_door = false
+
+[node name="ParkingInternational" type="Node2D" parent="Places/OldTown"]
+position = Vector2(8760, 288)
+script = ExtResource("24_2lmj1")
+width = 110.0
 
 [node name="CanalBelt" type="Node2D" parent="Places" unique_id=476367123]
 

@@ -511,3 +511,47 @@ came out flat navy. Now:
 - **Night**: the set-back houses' windows (found, none narrower than 10 px,
   so flowers and crates don't light up) and each lantern's glass
   (`GAP_LAMPS`) light up.
+
+## 21. Room between the houses, landmarks, factories (2026-12-11, later)
+
+- **The alley house lower.** `gap_alley`'s set-back house loses its two
+  upper floors (`canal_kit.py`, `GAP_LOWER`: rows 142–290 out between the
+  side walls; the walls stay whole). It now stands well below the row with
+  open sky above it, so the steeg reads as a gap, not as one more house.
+- **Wider gaps** (SpriteCook, sources `canal_kit_src/steeg_park.png`,
+  `steeg_lane.png`, cut by `canal_kit.py` `GAPS`):
+  - `gap_park` (404 × 480 art px, 202 world px): a pocket park, a lime tree
+    over a bench and a lamp post, a garden wall behind, a railing with a
+    gate in front. Drawn at half scale, so doubled with EPX (`GAP_SCALE`,
+    `epx()`: crisp, rounded diagonals). Its side walls run up to 480
+    (`GAP_TALL`) and are cut to the houses beside them like the steegjes'.
+  - `gap_lane` (202 × 480, 101 world px): a little lane with bollards, a
+    bike rack, bins, a lantern, and the backs of low houses at its end.
+  - Night: the lane's back windows, its lantern and the park's lamp light up
+    (`GAP_LAMPS`).
+  - Placed (`tools/scene_edits/2026_12_11_wide_gaps.py`), each with the
+    block after it moved to its right edge:
+
+    | Gap | Piece | x | Block moved |
+    |---|---|---|---|
+    | Park1 | park | 10310 | Block50_0 → 10512 |
+    | Lane1 | lane | 11116 | Block60_0 → 11217 |
+    | Lane2 | lane | 14218 | Block110_0 → 14319 |
+    | Park2 | park | 14752 | Block120_0 → 14954 |
+- **Landmarks over the roofs** (`Background/CanalLandmarks`, a
+  WorldParallax at factor 0.3 between the far skyline and the back row; its
+  `Landmarks` child is a `BackdropPieces`). Five pieces from one SpriteCook
+  sheet (`canal_kit_src/sky_landmarks.png`, cut and hazed by
+  `tools/spritecook/backdrop_pieces.py`): a crowned church tower (x 10420,
+  over Park1), the station (8300, the old town), the clock gate tower
+  (12150, by the studio), the museum (13560), a new high-rise (16700, the
+  flats). Each stands at `base` 212 less its `lift`, so even the low ones
+  show over the roofs when the camera zooms out, and in the gaps.
+- **Factories by the east motorway** (`Background/PolderFar/Factories`, a
+  `BackdropPieces` at half scale, `texel` 0.5): two dirty works with
+  chimneys, tanks, a cooling tower and conveyors, standing on the field line
+  at x 18980 and 20950. Their painted smoke is topped by puffs from every
+  chimney (`BackdropPieces.SMOKE`): blocky discs that swell, drift off with
+  the wind and thin out over 9 s. At night they're dark silhouettes against
+  the city lights.
+

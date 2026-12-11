@@ -2,35 +2,38 @@ class_name Story
 extends RefCounted
 ## Where the band is in the story, from the Game flags (all static).
 ##
-## Chapter A, the get-together: the intro at the storage (flag `intro_seen`),
-## then Geordie sends them for Geoff (`quest_geoff` "searching"), who is at
-## the bar of The International without his flip-flop (`geoff_found`).
-## Chapter B, loading the van: back at the storage Geordie gives the gate code
-## (`gate_code`), the keypad's broken so Joep hacks it (HackPuzzle,
-## `storage_gate_open`), then the storage level: the instruments up in unit
-## 13, one each, into the van (`loaded_<member>`), and off (`van_loaded`;
-## `quest_geoff` "done", `quest_cafe` "active"). From then on the storage is
-## the band's garage (`storage_unlocked`, to be developed).
-## Chapter C, the first gig: Café De Kat (`quest_cafe`, `cafe_finished`).
+## (2026-12-11: the chapters swapped round: the gear first, then Geoff.)
+## Chapter A, the gear: the intro at the storage (`intro_seen`), Geordie gives
+## the gate code (`gate_code`), the keypad's broken so Joep hacks it
+## (HackPuzzle, `storage_gate_open`), the storage level: the four instruments
+## up in unit 13, one each, into the van (`loaded_<member>`, `van_loaded`),
+## then everybody into the van on the map (`quest_geoff` "searching").
+## Chapter B, Geoff: drive to The International (park at the P by it), his
+## lost flip-flop, out with him (`geoff_found`), into the van (`quest_geoff`
+## "done", `quest_cafe` "active").
+## Chapter C, the first gig: drive to Café De Kat and play it
+## (`cafe_finished`). The end, for now. From chapter A on the storage is the
+## band's garage-to-be (`storage_unlocked`).
 
 const STORAGE := "res://scenes/levels/storage.tscn"
-## Each member's instrument in the storage, carried down to the van.
+## Each member's instrument in the storage, carried down to the van (Geoff's
+## mic isn't there: he has it with him, wherever he is).
 const INSTRUMENTS := {
 	&"joep": "res://resources/items/keys_case.tres",
 	&"jay": "res://resources/items/bass_case.tres",
 	&"nikki": "res://resources/items/guitar_case.tres",
 	&"germ": "res://resources/items/drum_case.tres",
-	&"geoff": "res://resources/items/mic_case.tres",
 }
 
 
 ## "A", "B" or "C".
 static func chapter() -> String:
-	if not Game.get_flag(&"geoff_found"):
-		return "A"
-	if not Game.get_flag(&"van_loaded"):
-		return "B"
-	return "C"
+	match Game.get_flag(&"quest_geoff", ""):
+		"searching":
+			return "B"
+		"done":
+			return "C"
+	return "A"
 
 
 static func instrument_id(member: StringName) -> StringName:
@@ -51,32 +54,43 @@ static func all_loaded() -> bool:
 	return loaded_count() == INSTRUMENTS.size()
 
 
-## Chapter B done: the van's loaded, the band's off to the first gig.
+## The storage level done: the van's loaded (chapter A's last step is
+## getting in).
 static func finish_loading() -> void:
 	Game.set_flag(&"van_loaded")
 	Game.set_flag(&"storage_unlocked")
-	Game.set_flag(&"quest_geoff", "done")
-	Game.set_flag(&"quest_cafe", "active")
+
+
+## The band gets into the van on the map: with the gear loaded, chapter A's
+## done (off to get Geoff); with Geoff, chapter B's done (off to the gig).
+## Returns the line to show, or "".
+static func boarded_van(with_geoff: bool) -> String:
+	var q: String = Game.get_flag(&"quest_geoff", "")
+	if q == "" and Game.get_flag(&"van_loaded"):
+		Game.set_flag(&"quest_geoff", "searching")
+		return "Next stop: the International!"
+	if q == "searching" and Game.get_flag(&"geoff_found") and with_geoff:
+		Game.set_flag(&"quest_geoff", "done")
+		Game.set_flag(&"quest_cafe", "active")
+		return "To Café De Kat: the first gig!"
+	return ""
 
 
 ## The objective line on the map's HUD.
 static func objective() -> String:
 	match chapter():
 		"A":
-			if Game.get_flag(&"quest_geoff", "") == "":
-				return "Chapter A: talk to Geordie at the storage (far east)"
-			return "Chapter A: get Geoff from the International (west, by the red lights)"
-		"B":
 			if not Game.get_flag(&"gate_code"):
-				return "Chapter B: back to the storage, talk to Geordie"
+				return "Chapter A: talk to Geordie at the storage (far east)"
 			if not Game.get_flag(&"storage_gate_open"):
-				return "Chapter B: Joep hacks the gate's keypad (E at the keypad)"
-			return "Chapter B: the instruments into the van (%d/5)" % loaded_count()
-	match Game.get_flag(&"quest_cafe", ""):
-		"active":
-			if Game.get_flag(&"cafe_finished"):
-				return "Back to Geordie at the storage"
-			return "Chapter C: the first gig! Café De Kat (in the centre)"
-		"done":
-			return "Tour day 1 complete!"
-	return "Chapter C: talk to Geordie at the storage"
+				return "Chapter A: Joep hacks the gate's keypad (E at the keypad)"
+			if not Game.get_flag(&"van_loaded"):
+				return "Chapter A: the instruments into the van (%d/%d)" % [loaded_count(), INSTRUMENTS.size()]
+			return "Chapter A: everybody in the van! (E at the van)"
+		"B":
+			if not Game.get_flag(&"geoff_found"):
+				return "Chapter B: drive to the International, get Geoff (west, by the red lights)"
+			return "Chapter B: Geoff's back! Everybody in the van"
+	if Game.get_flag(&"cafe_finished"):
+		return "Tour day 1 complete! (to be continued...)"
+	return "Chapter C: drive to the gig! Café De Kat (in the centre)"

@@ -28,6 +28,7 @@ var _tween: Tween
 
 
 var _base_zoom := Vector2.ONE              # the scene's zoom, before the player's (Game.view_zoom)
+var zoom_by_scene := false                  # the world map sets the zoom itself (with its own zoom on top)
 
 
 func _ready() -> void:
@@ -36,12 +37,14 @@ func _ready() -> void:
 	position_smoothing_speed = 8.0
 	get_viewport().size_changed.connect(_apply_limits)
 	_base_zoom = zoom
-	_view_zoom(Game.view_zoom)
-	Game.view_zoom_changed.connect(_view_zoom)
+	_view_zoom(Game.view_zoom_shown)
+	Game.view_zoom_moved.connect(_view_zoom)
 
 
-## The pause menu's zoom (on the world map the map sets the zoom every frame itself).
+## The pause menu's zoom, gliding (on the world map the map sets the zoom itself).
 func _view_zoom(z: float) -> void:
+	if zoom_by_scene:
+		return
 	zoom = _base_zoom * z
 	_apply_limits()
 

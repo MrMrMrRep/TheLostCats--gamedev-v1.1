@@ -5,17 +5,21 @@ extends Node
 signal member_switched(index: int)
 signal flag_changed(flag: StringName, value: Variant)
 signal coins_changed(amount: int)
-signal view_zoom_changed(zoom: float)
+signal view_zoom_changed(zoom: float)     # the player picked a new zoom (the menu label)
+signal view_zoom_moved(zoom: float)       # every step of the eased zoom on the way there
 
 const MEMBERS: Array[StringName] = [&"joep", &"jay", &"nikki", &"germ", &"geoff"]
 const CHARM_DISCOUNT := 0.7                 # Geoff selected: everything costs 30% less
-const VIEW_ZOOMS: Array[float] = [0.55, 0.7, 0.85, 1.0, 1.15, 1.3, 1.45]   # the pause menu's zoom: 55% .. 145%
+const VIEW_ZOOMS: Array[float] = [0.5, 0.65, 0.8, 1.0, 1.2, 1.4, 1.6]   # the pause menu's zoom (+ / -): 50% .. 160%
+const VIEW_ZOOM_TIME := 0.9                 # seconds one + / - step glides (eased in and out, no jump)
 
 var active_member: int = 0
 var coins: int = 0
 var party: Array[StringName] = MEMBERS.duplicate()   # who goes out on the world map (chosen at the base)
 var base_level := 1                         # the base (storage) upgrades: 1 = one room with a couch
-var view_zoom := 1.0                        # the player's zoom on top of the camera's own (VIEW_ZOOMS)
+var view_zoom := 1.0                        # the player's zoom on top of the camera's own (VIEW_ZOOMS): where it's going
+var view_zoom_shown := 1.0                  # ...and where the glide is now (what the cameras use)
+var _zoom_tween: Tween
 var time_of_day := -1.0                     # clock hour 0..24 on the world map (-1: not started, uses DayConfig.start_hour)
 var _flags: Dictionary = {}
 
@@ -56,7 +60,32 @@ func zoom_view(step: int) -> float:
 	if VIEW_ZOOMS[i] != view_zoom:
 		view_zoom = VIEW_ZOOMS[i]
 		view_zoom_changed.emit(view_zoom)
+		_glide_view_zoom()
 	return view_zoom
+
+
+## One slow, smooth glide to the new zoom (also behind the paused menu). A
+## press during a glide carries on from where it is, without stopping first.
+func _glide_view_zoom() -> void:
+	var gliding := _zoom_tween != null and _zoom_tween.is_running()
+	if _zoom_tween:
+		_zoom_tween.kill()
+	_zoom_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_zoom_tween.tween_method(_show_view_zoom, view_zoom_shown, view_zoom, VIEW_ZOOM_TIME) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT if gliding else Tween.EASE_IN_OUT)
+
+
+func _show_view_zoom(z: float) -> void:
+	view_zoom_shown = z
+	view_zoom_moved.emit(z)
+
+
+## Skip to the end of the glide (tests, scene changes).
+func settle_view_zoom() -> void:
+	if _zoom_tween:
+		_zoom_tween.kill()
+		_zoom_tween = null
+	_show_view_zoom(view_zoom)
 
 
 func in_party(id: StringName) -> bool:

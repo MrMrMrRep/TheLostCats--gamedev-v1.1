@@ -88,17 +88,18 @@ func _draw() -> void:
 		var dir := signf(e[1])
 		var u := 0.5 * cfg.boat_size * depth          # world px per unit
 		y += _bob(t, x) * (0.5 if int(e[0]) == 0 else 1.0)
+		var crew := int(float(e[3]) * 997.0)       # this boat's own (fixed) passengers: who sits where, in what shirt
 		draw_set_transform(Vector2(x, y), 0.0, Vector2(u * dir, u))   # bow towards +x
 		match int(e[0]):
 			0:
 				_wake(TOUR_LENGTH, absf(e[1]), t)
-				_tour_boat(e[4], night, x)
+				_tour_boat(e[4], night, crew)
 			1:
 				_wake(SLOOP_LENGTH, absf(e[1]), t)
-				_sloop(e[4], t, x)
+				_sloop(e[4], t, crew)
 			_:
 				_wake(ROWBOAT_LENGTH, absf(e[1]), t)
-				_rowboat(e[4], t, x)
+				_rowboat(e[4], t, crew)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -143,7 +144,9 @@ func _person(x: float, seat: float, shirt: Color, look: int) -> void:
 
 
 ## The long glass-roofed canal tour boat (rondvaartboot); lit at night.
-func _tour_boat(hull: Color, night: float, seed_x: float) -> void:
+## `crew`: a fixed number per boat, so the same people keep the same seats
+## and shirts (never its x, which changes as it moves).
+func _tour_boat(hull: Color, night: float, crew: int) -> void:
 	var l := TOUR_LENGTH
 	var x0 := -l * 0.5
 	_reflect(Rect2(x0, -56, l, 56), hull)
@@ -162,7 +165,7 @@ func _tour_boat(hull: Color, night: float, seed_x: float) -> void:
 		var px := cx + 6.0 + k * 22.0
 		draw_rect(Rect2(px, -46, 18, 22), glass)
 		draw_rect(Rect2(px, -46, 18, 4), glass.lightened(0.25))                 # the glare along the top
-		var h := (k * 7 + int(seed_x)) % 5
+		var h := (k * 7 + crew) % 5
 		if h < 3 and k > 0:                                                    # passengers looking out
 			var shirt: Color = [WorldPalette.T3, WorldPalette.B2, WorldPalette.W4][h]
 			draw_rect(Rect2(px + 3, -32, 12, 8), Color(shirt, 0.85))
@@ -176,7 +179,7 @@ func _tour_boat(hull: Color, night: float, seed_x: float) -> void:
 
 
 ## A sloop: a small open boat with a few people, a skipper and a flag.
-func _sloop(hull: Color, t: float, seed_x: float) -> void:
+func _sloop(hull: Color, t: float, crew: int) -> void:
 	var l := SLOOP_LENGTH
 	var x0 := -l * 0.5
 	_reflect(Rect2(x0, -46, l, 46), hull)
@@ -185,28 +188,28 @@ func _sloop(hull: Color, t: float, seed_x: float) -> void:
 	draw_rect(Rect2(x0, -4, l + 4, 4), hull.darkened(0.35))
 	var shirts := [WorldPalette.B2, WorldPalette.T3, WorldPalette.O1, WorldPalette.G2]
 	for k in 4:
-		_person(x0 + 30.0 + k * 24.0, -12.0, shirts[(k + int(seed_x)) % 4], k + int(seed_x))
+		_person(x0 + 30.0 + k * 24.0, -12.0, shirts[(k + crew) % 4], k + crew)
 	draw_rect(Rect2(x0 + 70, -20, 10, 6), WorldPalette.B3)                      # a cool box
 	draw_rect(Rect2(x0 + 8, -38, 12, 26), WorldPalette.B0)                      # the skipper, standing at the tiller
 	draw_rect(Rect2(x0 + 10, -48, 9, 10), WorldPalette.W3)
 	draw_rect(Rect2(x0 + 9, -50, 11, 3), WorldPalette.W5)                       # cap
 	draw_rect(Rect2(x0, -16, l + 10, 2), WorldPalette.W4)                       # gunwale, over their legs
 	draw_rect(Rect2(x0 - 2, -66, 2, 52), WorldPalette.T0)                       # flag pole at the stern
-	var wave := sin(t * 6.0 + seed_x) * 1.5
+	var wave := sin(t * 6.0 + crew) * 1.5
 	for r in 3:                                                                 # the Dutch flag streams out behind
 		var c: Color = [WorldPalette.B2, WorldPalette.W5, WorldPalette.T2][r]   # red, white, blue
 		draw_rect(Rect2(x0 - 18, -66 + r * 3 + wave * (0.5 + 0.25 * r), 16, 3), c)
 
 
-func _rowboat(hull: Color, t: float, seed_x: float) -> void:
+func _rowboat(hull: Color, t: float, crew: int) -> void:
 	var l := ROWBOAT_LENGTH
 	_reflect(Rect2(-l * 0.5, -38, l, 38), hull)
 	draw_rect(Rect2(-l * 0.5, -10, l, 10), hull)
 	_prow(l * 0.5, -10, 8, hull)
 	draw_rect(Rect2(-l * 0.5, -3, l + 3, 3), hull.darkened(0.35))
-	_person(-6.0, -8.0, WorldPalette.G0, int(seed_x))                           # the rower, facing the stern
+	_person(-6.0, -8.0, WorldPalette.G0, crew)                           # the rower, facing the stern
 	draw_rect(Rect2(-l * 0.5, -12, l + 6, 2), hull.lightened(0.25))
-	var oar := sin(t * 2.6 + seed_x)
+	var oar := sin(t * 2.6 + crew)
 	var tip := Vector2(-30.0 - oar * 8.0, 4.0 + oar * 2.0)
 	draw_line(Vector2(0, -20), tip, WorldPalette.W1, 2.0)
 	draw_rect(Rect2(tip.x - 4.0, tip.y - 2.0, 8, 3), WorldPalette.W1)           # the blade

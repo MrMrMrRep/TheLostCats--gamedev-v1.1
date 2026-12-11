@@ -2,33 +2,35 @@
 
 Three chapters. The state lives in `Game` flags; `scripts/story/story.gd`
 (`Story.chapter()`, `Story.objective()`) reads them, and the map HUD shows
-`Story.objective()`. Tests: `tests/test_story.gd` (chapters A and B end to end),
+`Story.objective()`. Tests: `tests/test_story.gd` (chapter A end to end; B and C: test_world, test_the_international),
 `tests/test_the_international.gd`, `tests/test_world.gd`.
 
-## Chapter A: the get-together
+## Chapter A: the gear
 
 | Step | Where | What happens | Flags |
 |---|---|---|---|
-| Intro film | map, in front of the storage | Starting the tour from the title screen plays `WorldIntro` (`scripts/story/world_intro.gd`): black → white → the street, letterbox bars, camera zoom 2 → 1.5 with Jay in the middle of the screen. Jay cycles in and passes Nikki and Joep on foot (out of step with each other) ("eyo!" "Jay!!" "What is up guys!"), locks his bike by the gate; Joep and Jay light up. The band van comes in from the east playing the band's Drums Motif (Geordie driving, The Germ in the back), parks; they get out, say hi, light up. The camera closes in (zoom 2.4, 160% of the street view) for the conversation and Geordie's mission. No new traffic comes down the van's lane during the film, and parked, the van never holds up the cars behind it. "Anyone seen or heard anything from Geoff?" "Nope." Then Geordie's mission in the dialogue box. E / Enter / Space skips. | `intro_pending` (set by the title) → `intro_seen`, `quest_geoff` = `searching` |
-| Get Geoff | The International (`scenes/levels/the_international.tscn`) | Geoff waits at the bar: he lost his flip-flop. It's up in the attic: Nikki's ramp to the HOTEL key, The Germ through the luggage, Joep hacks the camera's plug, Jay throws a mate up to the lift button. Back to Geoff with it, then all five out of the front door. | `geoff_found` |
-
-## Chapter B: loading the van
-
-| Step | Where | What happens | Flags |
-|---|---|---|---|
-| The code | map, Geordie at the storage | "Gate code's 4-0-2-5... that keypad's been playing up." | `gate_code` |
+| Intro film | map, in front of the storage | Starting the tour from the title screen plays `WorldIntro` (`scripts/story/world_intro.gd`): black → white → the street, letterbox bars, camera zoom 2 → 1.5 with Jay in the middle of the screen. Jay cycles in and passes Nikki and Joep on foot (out of step with each other) ("eyo!" "Jay!!" "What is up guys!"), locks his bike by the gate; Joep and Jay light up. The band van comes in from the east playing the band's Drums Motif (Geordie driving, The Germ in the back), parks; they get out, say hi, light up. The camera closes in (zoom 2.4) for the conversation. "Anyone seen or heard anything from Geoff?" "Nope." Then Geordie's mission: the gear first (it's all up in the storage), then pick up Geoff (he was at the International this morning), and "come here a sec, I've got the gate code for you". E / Enter / Space skips. | `intro_pending` (set by the title) → `intro_seen` |
+| Talk to Geordie | map, Geordie at the storage | "Gate code's 4-0-2-5... that keypad's been playing up." … "Then we pick up Geoff. He's got his mic with him, at least." | `gate_code` |
 | The keypad | map, the keypad on the gate's right post | It's broken: only Joep can hack it (E with Joep selected). The hack is the wiring puzzle `HackPuzzle` (`scripts/ui/hack_puzzle.gd`, Circix-style): match every node's number, one connected circuit, straight wires that don't cross, at most two per pair; undo, redo, hint, back. Two boards. | `storage_gate_open` |
-| The storage | `scenes/levels/storage.tscn` (generator: `tools/scene_edits/2026_12_10_make_storage.gd`) | **Dock**: the van backed into the yard, Geordie by it; the goods lift is dead → Joep hacks it. **Floor 2**: the caretaker → Geoff; unit 13 is locked (Beth has the key); pallets → The Germ; 8 tiles of broken floor → Nikki's bridge (and a hop at its end); Beth's hatch 4 tiles up → Jay throws a mate up. **Beth's room** (hidden): Beth counts t-shirts and hands over the key (and the spare if it's lost, e.g. after Restart level, while unit 13 is still locked); optional: a Monster on the shelf for Geordie (+25 coins). **Unit 13**: the five instruments, each member takes only their own (`InstrumentPickup`). Down to the van: walking up to its back doors loads them (`VanDock`). All five together to Geordie: "Everybody in the van!" | `beth_key`, `loaded_<member>`, `monster_can_given`; at the end `van_loaded`, `storage_unlocked`, `quest_geoff` = `done`, `quest_cafe` = `active`, `board_van` |
+| The storage | `scenes/levels/storage.tscn` (generator: `tools/scene_edits/2026_12_10_make_storage.gd`; Geoff taken out by `tools/scene_edits/2026_12_11_story_swap.py`) | The four of them (Geoff is still lost). **Dock**: the van backed into the yard, Geordie by it; the goods lift is dead → Joep hacks it. **Floor 2**: unit 13 is locked (Beth has the key); pallets → The Germ; 8 tiles of broken floor → Nikki's bridge (and a hop at its end); Beth's hatch 4 tiles up → Jay throws a mate up. **Beth's room** (hidden): Beth counts t-shirts and hands over the key (and the spare if it's lost, e.g. after Restart level, while unit 13 is still locked); optional: a Monster on the shelf for Geordie (+25 coins). **Unit 13**: the four instruments (`Story.INSTRUMENTS`; Geoff has his mic with him), each member takes only their own (`InstrumentPickup`). Down to the van: walking up to its back doors loads them (`VanDock`). All together to Geordie: "Everybody in the van!" | `beth_key`, `loaded_<member>`, `monster_can_given`; at the end `van_loaded`, `storage_unlocked`, `by_the_van` |
+| Into the van | map, the band van at the storage | The map opens with the band on the street beside the van; E at the van gets everybody in (`Story.boarded_van()`): "Next stop: the International!" | `quest_geoff` = `searching` |
 
-The map then opens with the band in the van at the storage.
+## Chapter B: get Geoff
 
-After chapter B the storage is the band's garage-to-be: the yard shows "THE
-GARAGE: coming soon" (paint and upgrade the van, unlock instruments) — to be
-developed. The band's base (party board, couch) is in the studio: the studio
-door on the canal belt; from the base a door leads on to the practice hall
-(the abilities test level).
+| Step | Where | What happens | Flags |
+|---|---|---|---|
+| Drive there | map, west by the red lights | Park in the P by the door (`ParkingInternational`, x 8760 under `Places/OldTown`). | |
+| Find his flip-flop | The International (`scenes/levels/the_international.tscn`) | Geoff waits at the bar: he lost his flip-flop. It's up in the attic: Nikki's ramp to the HOTEL key, The Germ through the luggage, Joep hacks the camera's plug, Jay throws a mate up to the lift button. Back to Geoff with it, then all five out of the front door. | `geoff_found` |
+| Into the van | map, the van in the P | E at the van with Geoff in the party: "To Café De Kat: the first gig!" | `quest_geoff` = `done`, `quest_cafe` = `active` |
 
 ## Chapter C: the first gig
 
 Café De Kat (`scenes/levels/venue_puzzle.tscn`), unchanged for now:
-`quest_cafe` = `active` → `cafe_finished` → back to Geordie → `done`.
+`quest_cafe` = `active` → `cafe_finished`. The HUD then reads "Tour day 1
+complete! (to be continued...)": the end, for now.
+
+After chapter A the storage is the band's garage-to-be: the yard shows "THE
+GARAGE: coming soon" (paint and upgrade the van, unlock instruments) — to be
+developed. The band's base (party board, couch) is in the studio: the studio
+door on the canal belt; from the base a door leads on to the practice hall
+(the abilities test level).

@@ -11,7 +11,6 @@
 [ext_resource type="Script" path="res://scripts/levels/door.gd" id="9_6v7vm"]
 [ext_resource type="Script" path="res://scripts/venue/venue_sign.gd" id="10_26qfv"]
 [ext_resource type="Script" path="res://scripts/enemies/rat.gd" id="11_27eac"]
-[ext_resource type="Script" path="res://scripts/enemies/bouncer.gd" id="12_y8dml"]
 [ext_resource type="Script" path="res://scripts/props/breakable.gd" id="13_hflxd"]
 [ext_resource type="Resource" path="res://resources/items/storage_key.tres" id="14_asvvv"]
 [ext_resource type="Script" path="res://scripts/props/item_pickup.gd" id="15_6aaln"]
@@ -21,7 +20,6 @@
 [ext_resource type="Resource" path="res://resources/items/bass_case.tres" id="19_uv8y6"]
 [ext_resource type="Resource" path="res://resources/items/guitar_case.tres" id="20_1857q"]
 [ext_resource type="Resource" path="res://resources/items/drum_case.tres" id="21_vuv40"]
-[ext_resource type="Resource" path="res://resources/items/mic_case.tres" id="22_c448v"]
 [ext_resource type="PackedScene" path="res://scenes/characters/band.tscn" id="23_jxlrx"]
 [ext_resource type="Script" path="res://scripts/characters/band.gd" id="24_egl8h"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="25_h14bq"]
@@ -172,17 +170,9 @@ target_door = NodePath("../../Dock/ToFloor2")
 position = Vector2(1500, 140)
 script = ExtResource("10_26qfv")
 title = "SECOND FLOOR"
-hint = "Caretaker: Geoff talks (K).
-Pallets: The Germ (K).
+hint = "Pallets: The Germ (K).
 Broken floor: Nikki (K).
 Beth's hatch: Jay throws (K)."
-
-[node name="Caretaker" type="Area2D" parent="Rooms/Floor2" unique_id=1793809129]
-position = Vector2(1332, 288)
-script = ExtResource("12_y8dml")
-role = "Caretaker"
-refusal = "Residents only up here. Who are you lot?"
-agreement = "Oh, the band! Go on then, don't scuff the floor."
 
 [node name="UnitDoor" type="Area2D" parent="Rooms/Floor2" unique_id=282100380]
 position = Vector2(1380, 288)
@@ -331,11 +321,6 @@ item = ExtResource("20_1857q")
 position = Vector2(3972, 288)
 script = ExtResource("17_0lhe4")
 item = ExtResource("21_vuv40")
-
-[node name="Case_geoff" type="Area2D" parent="Rooms/Unit" unique_id=1047265727]
-position = Vector2(4020, 288)
-script = ExtResource("17_0lhe4")
-item = ExtResource("22_c448v")
 
 [node name="Block170_7" type="Node2D" parent="Rooms/Unit" unique_id=789258900]
 position = Vector2(4080, 168)

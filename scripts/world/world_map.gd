@@ -49,6 +49,9 @@ var vehicle: Vehicle                        # the one the band is using, or null
 var talking := false
 var cutscene := false                       # a story scene (WorldIntro) runs the band and the camera
 var zoom := 3.0
+var _zoom_goal := 3.0                       # where the zoom is heading (set on the physics tick)
+var _zoom_time := 1.0                       # ...in about this many seconds (MapCameraConfig)
+var _zoom_v := 0.0                          # zoom per second right now (the glide eases in and out)
 var radio: VanRadio
 var day: WorldDayCycle                      # the clock, the night tint and lights
 
@@ -142,6 +145,8 @@ func _ready() -> void:
 	hud.switch_requested.connect(func() -> void: get_node(^"/root/TouchPad").tap(&"switch_next"))
 	hud.inventory_requested.connect(func() -> void: InventoryPopup.open(leader, self))
 	var cam := band.camera
+	cam.zoom_by_scene = true                # the map sets the zoom, the player's (+ / -) on top
+	Game.view_zoom_moved.connect(func(_z: float) -> void: _apply_zoom())
 	cam.position_smoothing_speed = cam_cfg.smoothing_speed
 	cam.deadzone = cam_cfg.deadzone
 	cam.look_ahead = cam_cfg.walk_look_ahead
@@ -199,14 +204,14 @@ func _ready() -> void:
 	if spawn == null:
 		spawn = get_node(start_spawn)
 	zoom = target_zoom_at(spawn.global_position.x)
+	_zoom_goal = zoom
 	_apply_zoom()
 	place_band(spawn.global_position.x, 1.0)
-	if Game.get_flag(&"board_van"):         # chapter B done: everyone's in the van, off to the gig
-		Game.set_flag(&"board_van", false)
+	if Game.get_flag(&"by_the_van"):        # the van's loaded (storage): out on the street beside it, to get in
+		Game.set_flag(&"by_the_van", false)
 		for v in vehicles():
 			if v.kind == Vehicle.Kind.VAN:
-				place_band(v.global_position.x, -1.0)
-				board(v, true)
+				place_band(v.global_position.x - 40.0, 1.0)
 	hud.set_member(leader, band.members.find(leader))
 	_update_vehicle_hint()
 	if Game.get_flag(&"intro_pending") and not Game.get_flag(&"intro_seen"):
@@ -219,9 +224,11 @@ func _ready() -> void:
 
 
 ## At night the street lamps light the band when they walk under one.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	for m in party:
 		m.modulate = NightGlow.light_at(m.global_position)
+	if not cutscene and is_physics_processing():   # (a cutscene or a capture steers the zoom itself)
+		_glide_zoom(delta)
 
 
 func _physics_process(delta: float) -> void:
@@ -276,6 +283,8 @@ func apply_view() -> void:
 
 func end_cutscene() -> void:
 	cutscene = false
+	_zoom_goal = zoom                       # carry on from the film's zoom, at rest
+	_zoom_v = 0.0
 	leader.set_active(true)
 	for m in followers:
 		_fstate[m].v = 0.0
@@ -367,18 +376,20 @@ func _update_focus(delta: float, instant := false) -> void:
 	_focus.global_position = Vector2(lerpf(_focus.global_position.x, goal, k), leader.global_position.y)
 
 
+## Where the zoom should go and how quickly (on the physics tick, with the
+## band's speed). The glide itself runs every drawn frame: _glide_zoom.
 func _update_zoom(delta: float) -> void:
 	var x := vehicle.global_position.x if vehicle else leader.global_position.x
 	var c := cam_cfg
 	var target := 0.0
-	var rate := 0.0
+	var time := 0.0
 	if vehicle and vehicle.kind == Vehicle.Kind.VAN:
 		var frac := clampf(absf(vehicle.velocity.x) / veh_cfg.city_speed, 0.0, 1.0)
 		_tempo = frac if frac > _tempo else move_toward(_tempo, frac, delta / c.tempo_settle)
 		target = target_zoom_at(x)
-		rate = c.zoom_out_rate * 0.5 if target < zoom else c.zoom_in_rate
+		time = c.zoom_out_time * 2.0 if target < zoom else c.zoom_in_time
 		if x < scenic_from:
-			rate = c.scenic_rate                # the road trip: open up ever so slowly
+			time = c.scenic_time                # the road trip: open up slowly
 	else:
 		var speed := absf(vehicle.velocity.x) if vehicle else absf(leader.velocity.x)
 		var ref := vehicle.top_speed() if vehicle else band_cfg.walk_speed * _pace
@@ -387,30 +398,61 @@ func _update_zoom(delta: float) -> void:
 		# doesn't make the view jump, and slowing down eases in over time.
 		_tempo = frac if frac > _tempo else move_toward(_tempo, frac, delta / c.tempo_settle)
 		target = _tempo_zoom()
-		rate = c.zoom_out_rate if target < zoom else c.zoom_in_rate
+		time = c.zoom_out_time if target < zoom else c.zoom_in_time
 		_idle_cam = _idle_cam + delta if speed < 2.0 and not talking else 0.0
-		if _idle_cam > c.idle_after:            # long idle: wander out, very very slowly
+		if _idle_cam > c.idle_after:            # long idle: wander out, slowly
 			target = c.zoom_idle
-			rate = c.idle_zoom_rate
-	zoom = lerpf(zoom, target, 1.0 - exp(-delta * rate))
-	if absf(zoom - target) < 0.002:
-		zoom = target
-	_apply_zoom()
+			time = c.idle_zoom_time
+	_zoom_goal = target
+	_zoom_time = time
 	if birds:
 		birds.active = not in_town(x)
 		birds.focus_x = x
 
 
+## The zoom glides to _zoom_goal every drawn frame (not on the physics tick, so
+## it never stutters): it eases in, keeps going and eases out, and arrives in
+## about _zoom_time seconds. No long tail of tiny creeping steps, which on pixel
+## art reads as a low frame rate. A new goal on the way carries the speed over.
+func _glide_zoom(delta: float) -> void:
+	if zoom == _zoom_goal and _zoom_v == 0.0:
+		_apply_zoom()
+		return
+	var r := smooth_damp(zoom, _zoom_goal, _zoom_v, _zoom_time / 3.0, delta)
+	zoom = r.x
+	_zoom_v = r.y
+	if absf(zoom - _zoom_goal) < 0.0015 and absf(_zoom_v) < 0.01:
+		zoom = _zoom_goal
+		_zoom_v = 0.0
+	_apply_zoom()
+
+
+## A critically damped spring towards `goal` (as Unity's SmoothDamp): settles
+## in about 3 x `smooth_time`, never overshoots. Returns (value, velocity).
+static func smooth_damp(value: float, goal: float, velocity: float, smooth_time: float, delta: float) -> Vector2:
+	var omega := 2.0 / maxf(smooth_time, 0.0001)
+	var x := omega * delta
+	var decay := 1.0 / (1.0 + x + 0.48 * x * x + 0.235 * x * x * x)
+	var change := value - goal
+	var temp := (velocity + omega * change) * delta
+	velocity = (velocity - omega * temp) * decay
+	var out := goal + (change + temp) * decay
+	if (goal - value > 0.0) == (out > goal):     # don't overshoot
+		out = goal
+		velocity = 0.0
+	return Vector2(out, velocity)
+
+
 ## Camera zoom + view height: the street sits low, with a band of canal below.
 func _apply_zoom() -> void:
 	var cam := band.camera
-	var z := zoom * Game.view_zoom          # the player's zoom (pause menu) on top of the camera's own
+	var z := zoom * Game.view_zoom_shown    # the player's zoom (+ / -, gliding) on top of the camera's own
 	cam.zoom = Vector2(z, z)
 	var view_h := 360.0 / z
 	var c := cam_cfg
 	# Zoomed out, the view tilts a little: the far layers rise (we see over the
 	# roofs, further away) and the camera dips (more water). Zoomed in, the other way, half as much.
-	var tilt := clampf((1.0 - Game.view_zoom) / 0.3, -1.5, 1.5)   # 70%: 1, 55%: 1.5
+	var tilt := clampf((1.0 - Game.view_zoom_shown) / 0.3, -1.5, 1.5)   # 70%: 1, 55% and out: 1.5
 	if tilt < 0.0:
 		tilt *= 0.5
 	WorldParallax.tilt = tilt * TILT_LIFT
@@ -540,6 +582,10 @@ func board(v: Vehicle, anywhere := false) -> void:
 			geordie._update_presence()
 		radio.power(true)
 		Audio.hush_music(true)
+		# The story: in with the gear (chapter A done), in with Geoff (chapter B done).
+		var note := Story.boarded_van(party.any(func(m: BandMember) -> bool: return m.profile.id == &"geoff"))
+		if note != "":
+			leader.show_text(note)
 	_cooldown = INTERACT_COOLDOWN
 	_update_vehicle_hint()
 
@@ -1017,10 +1063,6 @@ func enter_door(door: WorldDoor) -> void:
 ## slides open.
 func use_keypad(gate: StorageGate) -> void:
 	if talking:
-		return
-	if not Game.get_flag(&"geoff_found"):
-		gate.say("ENTER CODE")
-		leader.show_text("No code... and Geoff first")
 		return
 	if not Game.get_flag(&"gate_code"):
 		gate.say("ENTER CODE")

@@ -6,7 +6,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 38
+const EXPECTED_CHECKS := 39
 # Every action the game reads, with the keys the controls screen promises.
 const BINDINGS := {
 	"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT], "move_up": [KEY_W, KEY_UP],
@@ -158,20 +158,30 @@ func _test_pause() -> void:
 	var cam = band.camera
 	var z0: Vector2 = cam.zoom
 	pause.choose(pause._actions.find(&"zoom_in"))
+	var z_start: Vector2 = cam.zoom
+	for i in 20:
+		await process_frame
+	var z_mid: Vector2 = cam.zoom
+	_check(is_equal_approx(z_start.x, z0.x) and z_mid.x > z0.x and z_mid.x < z0.x * 1.2,
+		"+ glides (behind the paused menu), it doesn't jump (%.3f -> %.3f -> %.3f)" % [z0.x, z_start.x, z_mid.x])
+	game.settle_view_zoom()
 	var z_in: Vector2 = cam.zoom
 	pause.choose(pause._actions.find(&"zoom_out"))
 	pause.choose(pause._actions.find(&"zoom_out"))
 	pause.choose(pause._actions.find(&"zoom_out"))
+	game.settle_view_zoom()
 	var z_out: Vector2 = cam.zoom
 	pause.choose(pause._actions.find(&"zoom_out"))
 	pause.choose(pause._actions.find(&"zoom_out"))
+	game.settle_view_zoom()
 	var z_min: Vector2 = cam.zoom
-	_check(pause.is_open and is_equal_approx(z_in.x, z0.x * 1.15) and is_equal_approx(z_out.x, z0.x * 0.7)
-		and is_equal_approx(z_min.x, z0.x * 0.55) and game.VIEW_ZOOMS.max() == 1.45,
-		"Zoom in / out: 55%%, 70%%, 85%%, 100%%, 115%%, 130%%, 145%%, the menu stays open (%.2f -> %.2f / %.2f / %.2f)" % [z0.x, z_in.x, z_out.x, z_min.x])
+	_check(pause.is_open and is_equal_approx(z_in.x, z0.x * 1.2) and is_equal_approx(z_out.x, z0.x * 0.65)
+		and is_equal_approx(z_min.x, z0.x * 0.5) and game.VIEW_ZOOMS.max() == 1.6,
+		"Zoom in / out: 50%%, 65%%, 80%%, 100%%, 120%%, 140%%, 160%%, the menu stays open (%.2f -> %.2f / %.2f / %.2f)" % [z0.x, z_in.x, z_out.x, z_min.x])
 	game.zoom_view(1)
 	game.zoom_view(1)
 	game.zoom_view(1)
+	game.settle_view_zoom()
 	_check(is_equal_approx(cam.zoom.x, z0.x) and is_equal_approx(game.view_zoom, 1.0), "back to normal zoom")
 	await _press(KEY_ESCAPE)
 	var m = band.active

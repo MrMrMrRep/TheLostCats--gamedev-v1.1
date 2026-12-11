@@ -703,12 +703,28 @@ func _test_geordie_quest() -> void:
 	await _frames(2)
 	_check(map.dialogue.is_open and map.talking, "E opens the dialogue with Geordie")
 	await _finish_talk()
-	_check(game.get_flag(&"quest_geoff", "") == "searching" and not map.talking, "after the talk: go and find Geoff")
-	_check(map.hud._objective.text.contains("International"), "HUD objective: %s" % map.hud._objective.text)
+	_check(game.get_flag(&"gate_code") and not map.talking and geordie.marker() == "", "chapter A: Geordie gives the gate code (the gear first)")
+	_check(map.hud._objective.text.contains("keypad"), "HUD objective: %s" % map.hud._objective.text)
 	await _test_international_door()
-	# Back out of the level with Geoff (as if through its exit).
+	# (The loading is tests/test_story.gd.) The van's loaded: in, and off to get Geoff.
+	game.set_flag(&"storage_gate_open")
+	load("res://scripts/story/story.gd").finish_loading()
+	_check(map.hud._objective.text.contains("in the van"), "the van's loaded: %s" % map.hud._objective.text)
+	var van = _place("Van")
+	var van_home: float = van.global_position.x
+	await _place_leader(van.global_position.x)
+	map.board(van)
+	_check(map.vehicle == van and game.get_flag(&"quest_geoff", "") == "searching" and map.hud._objective.text.contains("International"),
+		"everybody in: chapter B, to the International (%s)" % map.hud._objective.text)
+	var park = _place("ParkingInternational")
+	var door = _place("InternationalDoor")
+	_check(park != null and absf(park.global_position.x - door.global_position.x) < 200.0 and map.at_parking(park.global_position.x),
+		"a P sign right by the International")
+	# Back out of the level with Geoff (as if through its exit), the van parked by the door.
+	var park_x: float = park.global_position.x
 	map.queue_free()
 	await _frames(2)
+	game.set_flag(&"van_x", park_x)
 	game.set_flag(&"geoff_found")
 	game.party.assign(game.MEMBERS)
 	router.pending_spawn = &"InternationalDoor"
@@ -716,18 +732,17 @@ func _test_geordie_quest() -> void:
 	ids = map.party.map(func(m): return m.profile.id)
 	_check(ids.size() == 5 and absf(map.leader.global_position.x - _place("InternationalDoor").global_position.x) < 1.0,
 		"back out with Geoff: all five at the International's door")
-	_check(map.hud._objective.text.contains("Geordie"), "HUD objective: %s" % map.hud._objective.text)
-	geordie = _place("Geordie")
-	_check(geordie.marker() == "?", "Geordie shows ? (Geoff found)")
-	await _place_leader(geordie.global_position.x)
-	await _tap("interact")
-	await _finish_talk()
-	_check(game.get_flag(&"gate_code") and game.get_flag(&"quest_geoff", "") == "searching",
-		"all five back: Geordie gives the gate code (chapter B; the loading is tests/test_story.gd)")
-	_check(map.hud._objective.text.contains("keypad"), "HUD objective: %s" % map.hud._objective.text)
-	game.set_flag(&"storage_gate_open")     # (as if the van got loaded: test_story)
-	load("res://scripts/story/story.gd").finish_loading()
-	_check(map.hud._objective.text.contains("Café De Kat"), "chapter C: %s" % map.hud._objective.text)
+	_check(map.hud._objective.text.contains("van"), "HUD objective: %s" % map.hud._objective.text)
+	van = _place("Van")
+	_check(absf(van.global_position.x - park_x) < 1.0, "the van waits at the P by the International")
+	await _place_leader(van.global_position.x)
+	map.board(van)
+	_check(game.get_flag(&"quest_geoff", "") == "done" and game.get_flag(&"quest_cafe", "") == "active"
+		and map.hud._objective.text.contains("Café De Kat"), "in with Geoff: chapter C, the gig (%s)" % map.hud._objective.text)
+	map._cooldown = 0.0
+	map.leave_vehicle()
+	van.global_position.x = van_home        # (back by the storage for the tests after)
+	van.save_position()
 
 
 func _finish_talk() -> void:
@@ -905,18 +920,8 @@ func _test_return_from_gig() -> void:
 	_check(absf(map.leader.global_position.x - door.global_position.x) < 1.0, "back from the gig: the band stands at the venue door")
 	_check(absf(_place("Van").global_position.x - spot.global_position.x) < 1.0, "the van is where it was parked")
 	_check(_place("PackageEast").collected, "a collected package stays collected")
-	var geordie = _place("Geordie")
-	_check(geordie.marker() == "?", "Geordie shows ? (gig done)")
-	await _place_leader(geordie.global_position.x)
-	await _tap("interact")
-	var n := 0
-	while map.dialogue.is_open and n < 30:
-		await _frames(2)
-		await _tap("interact")
-		n += 1
-	await _frames(25)
-	_check(game.get_flag(&"quest_cafe", "") == "done" and map.hud._objective.text == "Tour day 1 complete!",
-		"talk to Geordie: Tour day 1 complete!")
+	_check(map.hud._objective.text.begins_with("Tour day 1 complete!") and _place("Geordie").marker() == "",
+		"the gig played: Tour day 1 complete! (%s)" % map.hud._objective.text)
 
 
 func _test_studio_door() -> void:

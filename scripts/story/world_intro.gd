@@ -9,7 +9,7 @@ extends Node
 ## light up too. "Anyone seen or heard anything from Geoff?" "Nope." Then
 ## Geordie sends them off to the International, and the game begins.
 ## E / Enter / Space skips. Started by the WorldMap when `intro_pending` is set
-## (a new tour from the title screen); sets `intro_seen` and `quest_geoff`.
+## (a new tour from the title screen); sets `intro_seen` (then: talk to Geordie).
 
 signal done
 
@@ -357,13 +357,12 @@ func _finish() -> void:
 	map.apply_view()
 	# The mission.
 	await map.dialogue.play("Geordie", [
-		"We gotta get going! Can you guys get Geoff?!",
-		"I talked with him this morning. He was at the International.",
-		"He's probably still there. West, on the Warmoesstraat, by the red lights.",
+		"We gotta get going! The gear first: it's all up in the storage.",
+		"Then we pick up Geoff. I talked with him this morning, he was at the International.",
+		"Come here a sec, I've got the gate code for you.",
 	])
 	Game.set_flag(&"intro_seen")
 	Game.set_flag(&"intro_pending", false)
-	Game.set_flag(&"quest_geoff", "searching")
 	var bars := create_tween().set_parallel()
 	bars.tween_property(_bars[0], "position:y", -BAR_H, 0.6)
 	bars.tween_property(_bars[1], "position:y", 360.0, 0.6)
@@ -380,7 +379,7 @@ func _finish() -> void:
 
 ## The film's zoom whatever the player's zoom (pause menu) is.
 func _film_zoom(z: float) -> float:
-	return z / maxf(Game.view_zoom, 0.1)
+	return z / maxf(Game.view_zoom_shown, 0.1)
 
 
 func _jay_passing() -> bool:
