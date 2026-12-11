@@ -11,7 +11,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 64
+const EXPECTED_CHECKS := 79
 const GY := 288.0
 const STEP := 1200.0
 const T := 24.0
@@ -269,15 +269,35 @@ func _test_storage() -> void:
 	unit_door.interact(joep, level)
 	_check(unit_door.locked, "unit 13 is locked (Beth has the key)")
 
-	# The pallets: The Germ.
-	var pallets = floor2.get_node("Pallets")
-	var germ = await _use(&"germ", pallets.global_position + Vector2(-26, 0), 1.0)
-	germ.stamina.refill()
+	# The stud wall: Jay's slap.
+	var wall = floor2.get_node("StudWall")
+	jay = await _use(&"jay", wall.global_position + Vector2(-30, 0), 1.0)
+	jay.stamina.refill()
 	await _tap("action_a")
 	await _frames(20)
-	_check(pallets.is_broken and germ.global_position.x < STEP + 21 * T, "The Germ punches through the pallets (J)")
+	_check(wall.is_broken, "Jay slaps through the stud wall (J)")
 
-	# The broken floor: Nikki's bridge.
+	# The fire shutter: someone heavy on the plate, Joep jams the motor.
+	var shutter = floor2.get_node("Shutter")
+	var plate = floor2.get_node("ShutterPlate")
+	_check(shutter.solid, "the fire shutter's down")
+	var germ = await _use(&"germ", plate.global_position + Vector2(0, -2), 1.0)
+	await _frames(10)
+	_check(not shutter.solid, "the Germ on the plate holds the shutter up")
+	joep = await _use(&"joep", shutter.global_position + Vector2(-40, 0), 1.0)
+	Input.action_press("move_right")
+	await _walk_until(joep, func(): return joep.global_position.x > STEP + 18 * T + 12)
+	Input.action_release("move_right")
+	_check(joep.global_position.x > shutter.global_position.x + 20.0, "Joep slips under it")
+	joep = await _use(&"joep", floor2.get_node("ShutterMotor").global_position, 1.0)
+	await _tap("action_a")
+	await _frames(75)
+	_check(level.flag(&"shutter_jammed"), "Joep hacks the shutter motor: jammed open")
+	germ = await _use(&"germ", plate.global_position + Vector2(-60, 0), 1.0)
+	await _frames(10)
+	_check(not shutter.solid, "it stays up when the Germ steps off")
+
+	# The broken floor (6 tiles): Nikki's bridge.
 	var nikki = await _use(&"nikki", Vector2(STEP + 21 * T - 11, GY), 1.0)
 	nikki.stamina.refill()
 	await _bridge()
@@ -292,21 +312,29 @@ func _test_storage() -> void:
 		"The Germ walks across it (x %.0f)" % walker.global_position.x)
 	for id in [&"joep", &"jay", &"nikki"]:  # the others follow him over
 		var m = band.member_by_id(id)
-		m.global_position = Vector2(STEP + 29.5 * T + [&"joep", &"jay", &"nikki"].find(id) * 14, GY)
+		m.global_position = Vector2(STEP + 27.5 * T + [&"joep", &"jay", &"nikki"].find(id) * 12, GY)
 		m.velocity = Vector2.ZERO
 	await _frames(40)
 
-	# Beth's hatch, 4 tiles up: Joep's double jump.
+	# Beth's room is under the cracked floor: the Germ stomps through.
+	var crack = floor2.get_node("CrackedFloor")
+	germ = await _use(&"germ", Vector2(STEP + 30 * T + 12, GY), 1.0)
+	germ.stamina.refill()
+	await _tap("action_b")
+	await _frames(20)
+	_check(crack.is_broken, "the Germ's Four on the Floor caves in the cracked floor (K)")
+	# The high shelf: Joep's double jump for the beer.
+	joep = await _use(&"joep", Vector2(STEP + 35.5 * T, GY), 1.0)
+	await _double_jump_up(joep, 7 * T, STEP + 37.5 * T)
+	_check(floor2.get_node("ShelfBeer").collected, "Joep double-jumps up to the shelf (a beer)")
+	joep.inventory.clear()                  # drunk: Joep has only 2 slots (the key, the Monster)
 	var hatch = floor2.get_node("ToBeth")
-	joep = await _use(&"joep", Vector2(STEP + 32 * T, GY), 1.0)
-	await _double_jump_to(joep, STEP + 34.5 * T)
-	_check(joep.global_position.y < 200.0 and joep.is_on_floor(), "Joep double-jumps up to the hatch ledge (y %.0f)" % joep.global_position.y)
-	joep.global_position.x = hatch.global_position.x
-	await _frames(3)
+	joep = await _use(&"joep", hatch.global_position + Vector2(0, -2), 1.0)
+	await _frames(10)
 	hatch.interact(joep, level)
 	await _idle()
 	var beth_room = rooms.get_node("BethRoom")
-	_check(level.room_of_member(joep) == beth_room, "through the hatch: Beth's hidden merch room")
+	_check(level.room_of_member(joep) == beth_room, "down the hole: Beth's hidden merch room")
 	var beth = beth_room.get_node("Beth")
 	await _frames(120)
 	_check(beth._count > 312 and beth.said.contains("..."), "Beth's counting t-shirts")
@@ -328,13 +356,13 @@ func _test_storage() -> void:
 	joep = await _use(&"joep", back.global_position, 1.0)
 	back.interact(joep, level)
 	await _idle()
-	_check(level.room_of_member(joep) == floor2, "back out of the hatch")
+	_check(level.room_of_member(joep) == floor2, "back up out of the hole")
 
-	# Back over the hole (Nikki again, facing the other way), to unit 13.
-	nikki = await _use(&"nikki", Vector2(STEP + 29 * T + 11, GY), -1.0)
+	# Back over the broken floor (Nikki again, facing the other way), to unit 13.
+	nikki = await _use(&"nikki", Vector2(STEP + 27 * T + 11, GY), -1.0)
 	nikki.stamina.refill()
 	await _bridge()
-	walker = await _use(&"germ", Vector2(STEP + 30 * T, GY), -1.0)
+	walker = await _use(&"germ", Vector2(STEP + 28 * T, GY), -1.0)
 	Input.action_press("move_left")
 	await _walk_until(walker, func(): return walker.global_position.x < STEP + 22 * T + 24)
 	await _hold("jump", 10)
@@ -352,20 +380,60 @@ func _test_storage() -> void:
 	var unit = rooms.get_node("Unit")
 	_check(not unit_door.locked and level.members_in(unit).size() == 4, "Beth's key opens unit 13: all four in")
 
-	# One each.
+	# Unit 13: everyone digs out their own.
 	var cases := {}
 	for c in unit.get_children():
 		if String(c.name).begins_with("Case_"):
 			cases[StringName(String(c.name).trim_prefix("Case_"))] = c
-	jay = await _use(&"jay", cases[&"joep"].global_position, 1.0)
+	_check(cases.size() == 4 and not cases.has(&"geoff"), "four cases in unit 13 (Geoff has his mic with him)")
+	jay = await _use(&"jay", cases[&"joep"].global_position + Vector2(0, -2), 1.0)
 	await _frames(5)
 	_check(not jay.inventory.has(&"keys_case") and not cases[&"joep"].collected, "Jay can't take Joep's keyboard")
+	jay.global_position = Vector2(STEP * 3 + 4 * T, GY)
+	joep = await _use(&"joep", Vector2(STEP * 3 + 5.5 * T, GY), 1.0)
+	await _double_jump_up(joep, 7 * T, STEP * 3 + 7 * T + 12)
+	_check(joep.inventory.has(&"keys_case"), "Joep double-jumps to his keys on the top shelf")
+	var ucrack = unit.get_node("CrackedFloor")
+	germ = await _use(&"germ", Vector2(STEP * 3 + 10 * T + 12, GY), 1.0)
+	germ.stamina.refill()
+	await _tap("action_b")
+	await _frames(20)
+	_check(ucrack.is_broken, "the Germ stomps through to his drums")
+	germ = await _use(&"germ", cases[&"germ"].global_position + Vector2(0, -2), 1.0)
+	await _frames(5)
+	_check(germ.inventory.has(&"drum_case"), "...and takes them")
+	var cage = unit.get_node("Cage")
+	nikki = await _use(&"nikki", Vector2(STEP * 3 + 13 * T + 12, GY), 1.0)
+	nikki.stamina.refill()
+	await _frames(40)
+	await _tap("action_a")
+	await _frames(5)
+	_check(not cage.solid, "Nikki pokes the cage's release pin")
+	nikki = await _use(&"nikki", cases[&"nikki"].global_position, 1.0)
+	await _frames(5)
+	_check(nikki.inventory.has(&"guitar_case"), "...and takes her guitar")
+	var thick = unit.get_node("ThickWall")
+	jay = await _use(&"jay", thick.global_position + Vector2(-30, 0), 1.0)
+	jay.stamina.refill()
+	await _tap("action_a")
+	await _frames(20)
+	_check(not thick.is_broken, "a plain slap only cracks the thick wall")
+	nikki.global_position = Vector2(STEP * 3 + 3 * T, GY)   # out of the way: the boost goes to the nearest
+	joep = await _use(&"joep", thick.global_position + Vector2(-56, 0), 1.0)
+	await _tap("action_b")
+	await _frames(5)
+	_check(jay.boosted_left > 0.0, "Joep boosts Jay (K)")
+	jay = await _use(&"jay", thick.global_position + Vector2(-30, 0), 1.0)
+	await _frames(30)
+	await _tap("action_a")
+	await _frames(20)
+	_check(thick.is_broken, "Jay's boosted slap breaks the thick wall")
+	jay = await _use(&"jay", cases[&"jay"].global_position, 1.0)
+	await _frames(5)
 	var all_have := true
 	for id in cases:
-		var m = await _use(id, cases[id].global_position, 1.0)
-		await _frames(4)
-		all_have = all_have and m.inventory.has(story.instrument_id(id))
-	_check(all_have and cases.size() == 4 and not cases.has(&"geoff"), "everyone takes their own instrument (Geoff has his mic with him)")
+		all_have = all_have and band.member_by_id(id).inventory.has(story.instrument_id(id))
+	_check(all_have, "everyone has their own instrument")
 
 	# Down to the van.
 	for d in ["Unit/FromCorridor", "Floor2/FromLift"]:
@@ -560,6 +628,36 @@ func _hold(action: String, n: int) -> void:
 	Input.action_press(action)
 	await _frames(n)
 	Input.action_release(action)
+
+
+## Joep straight up to a shelf whose top is at `top` (y): the first jump
+## held to its apex, then the double jump, then drift right to `x`.
+func _double_jump_up(m, top: float, x: float) -> void:
+	Input.action_press("jump")
+	for i in 40:
+		await physics_frame
+		if i > 3 and m.velocity.y >= -20.0:
+			break
+	Input.action_release("jump")
+	await physics_frame
+	Input.action_press("jump")
+	var drifting := false
+	for i in 90:
+		await physics_frame
+		if not drifting and m.global_position.y < top - 4.0:
+			Input.action_press("move_right")
+			drifting = true
+		if drifting and m.is_on_floor():
+			break
+	Input.action_release("jump")
+	if m.is_on_floor() and m.global_position.y < top + 2.0:   # up: walk on along the shelf
+		Input.action_press("move_right")
+		for i in 60:
+			await physics_frame
+			if m.global_position.x >= x:
+				break
+	Input.action_release("move_right")
+	await _frames(10)
 
 
 ## Nikki's K (a one-frame tap can fall between two physics steps: try again).
