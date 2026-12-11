@@ -1,97 +1,101 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://scripts/levels/level.gd" id="1_lmr33"]
-[ext_resource type="Script" path="res://scripts/base/base_room_art.gd" id="2_32juu"]
-[ext_resource type="TileSet" path="res://resources/tiles/amwoods_tileset.tres" id="3_dib1o"]
-[ext_resource type="Script" path="res://scripts/levels/room.gd" id="4_gew1d"]
-[ext_resource type="Script" path="res://scripts/venue/venue_block.gd" id="5_c805x"]
-[ext_resource type="Script" path="res://scripts/story/van_dock.gd" id="6_j2omw"]
-[ext_resource type="Script" path="res://scripts/story/level_npc.gd" id="7_jcrny"]
-[ext_resource type="SpriteFrames" path="res://assets/sprites/characters/npc_geordie/npc_geordie_frames.tres" id="8_aviss"]
-[ext_resource type="Script" path="res://scripts/levels/door.gd" id="9_6v7vm"]
-[ext_resource type="Script" path="res://scripts/venue/venue_sign.gd" id="10_26qfv"]
-[ext_resource type="Script" path="res://scripts/enemies/rat.gd" id="11_27eac"]
-[ext_resource type="Script" path="res://scripts/props/breakable.gd" id="13_hflxd"]
-[ext_resource type="Resource" path="res://resources/items/storage_key.tres" id="14_asvvv"]
-[ext_resource type="Script" path="res://scripts/props/item_pickup.gd" id="15_6aaln"]
-[ext_resource type="Resource" path="res://resources/items/monster_can.tres" id="16_6iuia"]
-[ext_resource type="Script" path="res://scripts/story/instrument_pickup.gd" id="17_0lhe4"]
-[ext_resource type="Resource" path="res://resources/items/keys_case.tres" id="18_2b4to"]
-[ext_resource type="Resource" path="res://resources/items/bass_case.tres" id="19_uv8y6"]
-[ext_resource type="Resource" path="res://resources/items/guitar_case.tres" id="20_1857q"]
-[ext_resource type="Resource" path="res://resources/items/drum_case.tres" id="21_vuv40"]
-[ext_resource type="PackedScene" path="res://scenes/characters/band.tscn" id="23_jxlrx"]
-[ext_resource type="Script" path="res://scripts/characters/band.gd" id="24_egl8h"]
-[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="25_h14bq"]
-[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="26_6wrnb"]
-[ext_resource type="PackedScene" path="res://scenes/ui/debug_overlay.tscn" id="27_yru6w"]
-[ext_resource type="Script" path="res://scripts/ui/debug_overlay.gd" id="28_obxiy"]
+[ext_resource type="Script" path="res://scripts/levels/level.gd" id="1_dib1o"]
+[ext_resource type="Script" path="res://scripts/base/base_room_art.gd" id="2_gew1d"]
+[ext_resource type="TileSet" path="res://resources/tiles/amwoods_tileset.tres" id="3_c805x"]
+[ext_resource type="Script" path="res://scripts/levels/room.gd" id="4_j2omw"]
+[ext_resource type="Script" path="res://scripts/venue/venue_block.gd" id="5_jcrny"]
+[ext_resource type="Script" path="res://scripts/story/van_dock.gd" id="6_aviss"]
+[ext_resource type="Script" path="res://scripts/story/level_npc.gd" id="7_6v7vm"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/characters/npc_geordie/npc_geordie_frames.tres" id="8_26qfv"]
+[ext_resource type="Script" path="res://scripts/levels/door.gd" id="9_27eac"]
+[ext_resource type="Script" path="res://scripts/venue/venue_sign.gd" id="10_y8dml"]
+[ext_resource type="Script" path="res://scripts/enemies/rat.gd" id="11_hflxd"]
+[ext_resource type="Script" path="res://scripts/props/breakable.gd" id="12_asvvv"]
+[ext_resource type="Script" path="res://scripts/props/soundcheck/pressure_plate.gd" id="13_6aaln"]
+[ext_resource type="Script" path="res://scripts/props/gate.gd" id="14_6iuia"]
+[ext_resource type="Script" path="res://scripts/props/switch_panel.gd" id="15_0lhe4"]
+[ext_resource type="Script" path="res://scripts/props/item_pickup.gd" id="16_2b4to"]
+[ext_resource type="Resource" path="res://resources/items/storage_key.tres" id="17_uv8y6"]
+[ext_resource type="Resource" path="res://resources/items/monster_can.tres" id="18_1857q"]
+[ext_resource type="Script" path="res://scripts/story/instrument_pickup.gd" id="19_vuv40"]
+[ext_resource type="Resource" path="res://resources/items/keys_case.tres" id="20_c448v"]
+[ext_resource type="Resource" path="res://resources/items/drum_case.tres" id="21_jxlrx"]
+[ext_resource type="Script" path="res://scripts/props/soundcheck/poke_target.gd" id="22_egl8h"]
+[ext_resource type="Resource" path="res://resources/items/guitar_case.tres" id="23_h14bq"]
+[ext_resource type="Resource" path="res://resources/items/bass_case.tres" id="24_6wrnb"]
+[ext_resource type="PackedScene" path="res://scenes/characters/band.tscn" id="25_yru6w"]
+[ext_resource type="Script" path="res://scripts/characters/band.gd" id="26_obxiy"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="27_fm2tw"]
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="28_q7m88"]
+[ext_resource type="PackedScene" path="res://scenes/ui/debug_overlay.tscn" id="29_jqkem"]
+[ext_resource type="Script" path="res://scripts/ui/debug_overlay.gd" id="30_kyqnj"]
 
-[node name="Storage" type="Node2D" unique_id=247865364]
-script = ExtResource("1_lmr33")
+[node name="Storage" type="Node2D" unique_id=849249424]
+script = ExtResource("1_dib1o")
 start_room = NodePath("Rooms/Dock")
 start_spawn = NodePath("Rooms/Dock/FromGate")
 party_only = false
 hide_missing = true
 music = &"level_tense"
 
-[node name="Backdrops" type="Node2D" parent="." unique_id=325702680]
+[node name="Backdrops" type="Node2D" parent="." unique_id=466957040]
 
-[node name="DockWall" type="Node2D" parent="Backdrops" unique_id=1102069193]
-script = ExtResource("2_32juu")
+[node name="DockWall" type="Node2D" parent="Backdrops" unique_id=767199151]
+script = ExtResource("2_gew1d")
 size = Vector2(576, 312)
 
-[node name="Floor2Wall" type="Node2D" parent="Backdrops" unique_id=1090756735]
+[node name="Floor2Wall" type="Node2D" parent="Backdrops" unique_id=620260459]
 position = Vector2(1200, 0)
-script = ExtResource("2_32juu")
-size = Vector2(960, 312)
+script = ExtResource("2_gew1d")
+size = Vector2(960, 360)
 
-[node name="BethRoomWall" type="Node2D" parent="Backdrops" unique_id=1631372602]
+[node name="BethRoomWall" type="Node2D" parent="Backdrops" unique_id=1745774798]
 position = Vector2(2400, 0)
-script = ExtResource("2_32juu")
+script = ExtResource("2_gew1d")
 size = Vector2(576, 312)
 
-[node name="UnitWall" type="Node2D" parent="Backdrops" unique_id=1977006101]
+[node name="UnitWall" type="Node2D" parent="Backdrops" unique_id=568789644]
 position = Vector2(3600, 0)
-script = ExtResource("2_32juu")
-size = Vector2(576, 312)
+script = ExtResource("2_gew1d")
+size = Vector2(576, 360)
 
-[node name="Ground" type="TileMapLayer" parent="." unique_id=1351028260]
+[node name="Ground" type="TileMapLayer" parent="." unique_id=1424211653]
 visible = false
-tile_map_data = PackedByteArray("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")
-tile_set = ExtResource("3_dib1o")
+tile_map_data = PackedByteArray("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AACWAAYAAAAMAAAAAACWAAcAAAAMAAAAAACWAAgAAAAMAAAAAACWAAkAAAAMAAAAAACWAAoAAAAMAAAAAACWAAsAAAAMAAAAAACtAAAAAAAMAAAAAACtAAEAAAAMAAAAAACtAAIAAAAMAAAAAACtAAMAAAAMAAAAAACtAAQAAAAMAAAAAACtAAUAAAAMAAAAAACtAAYAAAAMAAAAAACtAAcAAAAMAAAAAACtAAgAAAAMAAAAAACtAAkAAAAMAAAAAACtAAoAAAAMAAAAAACtAAsAAAAMAAAAAACcAAcAAAAMAAAAAACdAAcAAAAMAAAAAACeAAcAAAAMAAAAAACgAA0AAAAMAAAAAACjAA0AAAAMAAAAAACgAA4AAAAMAAAAAAChAA4AAAAMAAAAAACiAA4AAAAMAAAAAACjAA4AAAAMAAAAAAClAAAAAAAMAAAAAAClAAEAAAAMAAAAAAClAAIAAAAMAAAAAAClAAMAAAAMAAAAAAClAAQAAAAMAAAAAAClAAUAAAAMAAAAAAClAAYAAAAMAAAAAAClAAcAAAAMAAAAAACpAAAAAAAMAAAAAACpAAEAAAAMAAAAAACpAAIAAAAMAAAAAACpAAMAAAAMAAAAAACpAAQAAAAMAAAAAACpAAUAAAAMAAAAAACpAAYAAAAMAAAAAACpAAcAAAAMAAAAAAA=")
+tile_set = ExtResource("3_c805x")
 
-[node name="Rooms" type="Node2D" parent="." unique_id=534904454]
+[node name="Rooms" type="Node2D" parent="." unique_id=1844741760]
 
-[node name="Dock" type="Node2D" parent="Rooms" unique_id=778930331]
-script = ExtResource("4_gew1d")
+[node name="Dock" type="Node2D" parent="Rooms" unique_id=1168020781]
+script = ExtResource("4_j2omw")
 bounds = Rect2i(0, 0, 576, 312)
 
-[node name="Block0_12" type="Node2D" parent="Rooms/Dock" unique_id=1787009608]
+[node name="Block0_12" type="Node2D" parent="Rooms/Dock" unique_id=1576296328]
 position = Vector2(0, 288)
-script = ExtResource("5_c805x")
+script = ExtResource("5_jcrny")
 size = Vector2(576, 24)
 
-[node name="Block0_0" type="Node2D" parent="Rooms/Dock" unique_id=362103659]
-script = ExtResource("5_c805x")
+[node name="Block0_0" type="Node2D" parent="Rooms/Dock" unique_id=331968088]
+script = ExtResource("5_jcrny")
 size = Vector2(24, 288)
 
-[node name="Block23_0" type="Node2D" parent="Rooms/Dock" unique_id=1780837408]
+[node name="Block23_0" type="Node2D" parent="Rooms/Dock" unique_id=1986024685]
 position = Vector2(552, 0)
-script = ExtResource("5_c805x")
+script = ExtResource("5_jcrny")
 size = Vector2(24, 288)
 
-[node name="VanDock" type="Area2D" parent="Rooms/Dock" unique_id=950212038]
+[node name="VanDock" type="Area2D" parent="Rooms/Dock" unique_id=1261971561]
 position = Vector2(100, 288)
-script = ExtResource("6_j2omw")
+script = ExtResource("6_aviss")
 geordie = NodePath("../Geordie")
 garage_sign = NodePath("../GarageSign")
 
-[node name="Geordie" type="Area2D" parent="Rooms/Dock" unique_id=1491356572]
+[node name="Geordie" type="Area2D" parent="Rooms/Dock" unique_id=716922602]
 position = Vector2(228, 288)
-script = ExtResource("7_jcrny")
+script = ExtResource("7_6v7vm")
 speaker = "Geordie"
-frames = ExtResource("8_aviss")
+frames = ExtResource("8_26qfv")
 face_left = true
 lines = PackedStringArray("Hello!")
 wants_item = &"monster_can"
@@ -99,246 +103,352 @@ thanks_line = "A Monster! You absolute legend. Here, for the petrol."
 reward_coins = 25
 dock = NodePath("../VanDock")
 
-[node name="FromGate" type="Area2D" parent="Rooms/Dock" unique_id=1920485973]
+[node name="FromGate" type="Area2D" parent="Rooms/Dock" unique_id=462158477]
 position = Vector2(276, 288)
-script = ExtResource("9_6v7vm")
+script = ExtResource("9_27eac")
 target_scene = "res://scenes/world/world_map.tscn"
 target_spawn = &"StorageGate"
 
-[node name="Sign" type="Node2D" parent="Rooms/Dock" unique_id=457234544]
+[node name="Sign" type="Node2D" parent="Rooms/Dock" unique_id=289775077]
 position = Vector2(330, 150)
-script = ExtResource("10_26qfv")
+script = ExtResource("10_y8dml")
 title = "LOADING BAY"
-hint = "The goods lift is dead: Joep hacks it (J).
+hint = "The goods lift is dead: Joep hacks it (A).
 Our instruments are in unit 13, upstairs.
 One each, into the back of the van."
 
-[node name="GarageSign" type="Node2D" parent="Rooms/Dock" unique_id=1553655835]
+[node name="GarageSign" type="Node2D" parent="Rooms/Dock" unique_id=856044947]
 position = Vector2(150, 120)
-script = ExtResource("10_26qfv")
+script = ExtResource("10_y8dml")
 title = "THE GARAGE"
 hint = "Coming soon: paint and upgrade
 the van, unlock new instruments."
 
-[node name="Block13_11" type="Node2D" parent="Rooms/Dock" unique_id=1410013614]
+[node name="Block13_11" type="Node2D" parent="Rooms/Dock" unique_id=680241237]
 position = Vector2(312, 264)
-script = ExtResource("5_c805x")
+script = ExtResource("5_jcrny")
 size = Vector2(240, 24)
 style = 2
 
-[node name="ToFloor2" type="Area2D" parent="Rooms/Dock" unique_id=293060531]
+[node name="ToFloor2" type="Area2D" parent="Rooms/Dock" unique_id=765355716]
 position = Vector2(516, 264)
-script = ExtResource("9_6v7vm")
+script = ExtResource("9_27eac")
 target_door = NodePath("../../Floor2/FromLift")
 locked = true
 hack_lock = true
 
-[node name="Rat" type="CharacterBody2D" parent="Rooms/Dock" unique_id=689929742]
+[node name="Rat" type="CharacterBody2D" parent="Rooms/Dock" unique_id=966931692]
 position = Vector2(408, 264)
-script = ExtResource("11_27eac")
+script = ExtResource("11_hflxd")
 
-[node name="Floor2" type="Node2D" parent="Rooms" unique_id=621510799]
-script = ExtResource("4_gew1d")
-bounds = Rect2i(1200, 0, 960, 312)
+[node name="Floor2" type="Node2D" parent="Rooms" unique_id=1329937196]
+script = ExtResource("4_j2omw")
+bounds = Rect2i(1200, 0, 960, 360)
 
-[node name="Block50_12" type="Node2D" parent="Rooms/Floor2" unique_id=1125072782]
+[node name="Block50_12" type="Node2D" parent="Rooms/Floor2" unique_id=743503530]
 position = Vector2(1200, 288)
-script = ExtResource("5_c805x")
+script = ExtResource("5_jcrny")
 size = Vector2(504, 24)
 
-[node name="Block79_12" type="Node2D" parent="Rooms/Floor2" unique_id=1090254483]
+[node name="Block77_12" type="Node2D" parent="Rooms/Floor2" unique_id=1227324169]
 position = Vector2(1848, 288)
-script = ExtResource("5_c805x")
-size = Vector2(312, 24)
+script = ExtResource("5_jcrny")
+size = Vector2(96, 24)
 
-[node name="Block50_0" type="Node2D" parent="Rooms/Floor2" unique_id=834484290]
+[node name="Block83_12" type="Node2D" parent="Rooms/Floor2" unique_id=1459761404]
+position = Vector2(1992, 288)
+script = ExtResource("5_jcrny")
+size = Vector2(168, 24)
+
+[node name="Block50_0" type="Node2D" parent="Rooms/Floor2" unique_id=1143159776]
 position = Vector2(1200, 0)
-script = ExtResource("5_c805x")
+script = ExtResource("5_jcrny")
 size = Vector2(24, 288)
 
-[node name="Block89_0" type="Node2D" parent="Rooms/Floor2" unique_id=1522557837]
+[node name="Block89_0" type="Node2D" parent="Rooms/Floor2" unique_id=96262158]
 position = Vector2(2136, 0)
-script = ExtResource("5_c805x")
+script = ExtResource("5_jcrny")
 size = Vector2(24, 288)
 
-[node name="FromLift" type="Area2D" parent="Rooms/Floor2" unique_id=501231506]
+[node name="FromLift" type="Area2D" parent="Rooms/Floor2" unique_id=923766049]
 position = Vector2(1260, 288)
-script = ExtResource("9_6v7vm")
+script = ExtResource("9_27eac")
 target_door = NodePath("../../Dock/ToFloor2")
 
-[node name="Sign" type="Node2D" parent="Rooms/Floor2" unique_id=1676972743]
-position = Vector2(1500, 140)
-script = ExtResource("10_26qfv")
+[node name="Sign" type="Node2D" parent="Rooms/Floor2" unique_id=695641210]
+position = Vector2(1400, 140)
+script = ExtResource("10_y8dml")
 title = "SECOND FLOOR"
-hint = "Pallets: The Germ punches (J).
-Broken floor: Nikki's bridge (K).
-Beth's hatch: Joep's double jump."
+hint = "Stud wall: Jay (A).
+Fire shutter: someone heavy on the plate,
+Joep hacks its motor on the other side.
+Broken floor: Nikki's bridge (K)."
 
-[node name="UnitDoor" type="Area2D" parent="Rooms/Floor2" unique_id=282100380]
-position = Vector2(1380, 288)
-script = ExtResource("9_6v7vm")
+[node name="UnitDoor" type="Area2D" parent="Rooms/Floor2" unique_id=2100584262]
+position = Vector2(1332, 288)
+script = ExtResource("9_27eac")
 target_door = NodePath("../../Unit/FromCorridor")
 locked = true
 key_id = &"storage_key"
 
-[node name="Sign2" type="Node2D" parent="Rooms/Floor2" unique_id=610790403]
-position = Vector2(1380, 196)
-script = ExtResource("10_26qfv")
+[node name="Sign2" type="Node2D" parent="Rooms/Floor2" unique_id=79291745]
+position = Vector2(1332, 196)
+script = ExtResource("10_y8dml")
 title = "UNIT 13"
 
-[node name="Block61_0" type="Node2D" parent="Rooms/Floor2" unique_id=1206823168]
-position = Vector2(1464, 0)
-script = ExtResource("5_c805x")
+[node name="Block59_0" type="Node2D" parent="Rooms/Floor2" unique_id=352595573]
+position = Vector2(1416, 0)
+script = ExtResource("5_jcrny")
 size = Vector2(24, 192)
 
-[node name="Pallets" type="StaticBody2D" parent="Rooms/Floor2" unique_id=1580769781]
-position = Vector2(1476, 288)
-script = ExtResource("13_hflxd")
+[node name="StudWall" type="StaticBody2D" parent="Rooms/Floor2" unique_id=1369818528]
+position = Vector2(1428, 288)
+script = ExtResource("12_asvvv")
+substance = 1
 size = Vector2(24, 96)
 
-[node name="Block83_8" type="Node2D" parent="Rooms/Floor2" unique_id=1428035111]
-position = Vector2(1992, 192)
-script = ExtResource("5_c805x")
-size = Vector2(96, 24)
+[node name="ShutterPlate" type="Area2D" parent="Rooms/Floor2" unique_id=1598547598]
+position = Vector2(1524, 288)
+script = ExtResource("13_6aaln")
+width = 48.0
+targets = Array[NodePath]([NodePath("../Shutter")])
+
+[node name="Block66_0" type="Node2D" parent="Rooms/Floor2" unique_id=2048832841]
+position = Vector2(1584, 0)
+script = ExtResource("5_jcrny")
+size = Vector2(24, 144)
 style = 2
 
-[node name="ToBeth" type="Area2D" parent="Rooms/Floor2" unique_id=167806749]
-position = Vector2(2052, 192)
-script = ExtResource("9_6v7vm")
-target_door = NodePath("../../BethRoom/FromHatch")
+[node name="Shutter" type="StaticBody2D" parent="Rooms/Floor2" unique_id=1451528472]
+position = Vector2(1596, 288)
+script = ExtResource("14_6iuia")
+size = Vector2(24, 144)
+open_flag = &"shutter_jammed"
 
-[node name="Rat" type="CharacterBody2D" parent="Rooms/Floor2" unique_id=2085698237]
-position = Vector2(2088, 288)
-script = ExtResource("11_27eac")
+[node name="ShutterMotor" type="Area2D" parent="Rooms/Floor2" unique_id=995279414]
+position = Vector2(1644, 288)
+script = ExtResource("15_0lhe4")
+kind = 1
+sets_flag = &"shutter_jammed"
+
+[node name="Rat" type="CharacterBody2D" parent="Rooms/Floor2" unique_id=1026454485]
+position = Vector2(1896, 288)
+script = ExtResource("11_hflxd")
 start_dir = -1.0
 
-[node name="BethRoom" type="Node2D" parent="Rooms" unique_id=1204596175]
-script = ExtResource("4_gew1d")
+[node name="CrackedFloor" type="StaticBody2D" parent="Rooms/Floor2" unique_id=76921019]
+position = Vector2(1968, 312)
+script = ExtResource("12_asvvv")
+substance = 3
+size = Vector2(48, 24)
+
+[node name="Block80_13" type="Node2D" parent="Rooms/Floor2" unique_id=719107175]
+position = Vector2(1920, 312)
+script = ExtResource("5_jcrny")
+size = Vector2(24, 24)
+
+[node name="Block83_13" type="Node2D" parent="Rooms/Floor2" unique_id=423420176]
+position = Vector2(1992, 312)
+script = ExtResource("5_jcrny")
+size = Vector2(24, 24)
+
+[node name="Block80_14" type="Node2D" parent="Rooms/Floor2" unique_id=266761121]
+position = Vector2(1920, 336)
+script = ExtResource("5_jcrny")
+size = Vector2(96, 24)
+
+[node name="ToBeth" type="Area2D" parent="Rooms/Floor2" unique_id=1229439719]
+position = Vector2(1968, 336)
+script = ExtResource("9_27eac")
+target_door = NodePath("../../BethRoom/FromHatch")
+
+[node name="Block86_7" type="Node2D" parent="Rooms/Floor2" unique_id=1192788457]
+position = Vector2(2064, 168)
+script = ExtResource("5_jcrny")
+size = Vector2(72, 24)
+style = 1
+
+[node name="ShelfBeer" type="Area2D" parent="Rooms/Floor2" unique_id=363335762]
+position = Vector2(2100, 168)
+script = ExtResource("16_2b4to")
+
+[node name="BethRoom" type="Node2D" parent="Rooms" unique_id=309652611]
+script = ExtResource("4_j2omw")
 bounds = Rect2i(2400, 0, 576, 312)
 
-[node name="Block100_12" type="Node2D" parent="Rooms/BethRoom" unique_id=947300180]
+[node name="Block100_12" type="Node2D" parent="Rooms/BethRoom" unique_id=1119101036]
 position = Vector2(2400, 288)
-script = ExtResource("5_c805x")
+script = ExtResource("5_jcrny")
 size = Vector2(576, 24)
 
-[node name="Block100_0" type="Node2D" parent="Rooms/BethRoom" unique_id=968168246]
+[node name="Block100_0" type="Node2D" parent="Rooms/BethRoom" unique_id=1720591437]
 position = Vector2(2400, 0)
-script = ExtResource("5_c805x")
+script = ExtResource("5_jcrny")
 size = Vector2(24, 288)
 
-[node name="Block123_0" type="Node2D" parent="Rooms/BethRoom" unique_id=1627950328]
+[node name="Block123_0" type="Node2D" parent="Rooms/BethRoom" unique_id=1375054534]
 position = Vector2(2952, 0)
-script = ExtResource("5_c805x")
+script = ExtResource("5_jcrny")
 size = Vector2(24, 288)
 
-[node name="FromHatch" type="Area2D" parent="Rooms/BethRoom" unique_id=170646007]
+[node name="FromHatch" type="Area2D" parent="Rooms/BethRoom" unique_id=699600107]
 position = Vector2(2460, 288)
-script = ExtResource("9_6v7vm")
+script = ExtResource("9_27eac")
 target_door = NodePath("../../Floor2/ToBeth")
 
-[node name="Sign" type="Node2D" parent="Rooms/BethRoom" unique_id=587639588]
+[node name="Sign" type="Node2D" parent="Rooms/BethRoom" unique_id=1971614598]
 position = Vector2(2530, 150)
-script = ExtResource("10_26qfv")
+script = ExtResource("10_y8dml")
 title = "MERCH"
 hint = "Beth counts the t-shirts.
-She has the key to unit 13."
+She has the key to unit 13.
+A Monster up on the shelf: Joep."
 
-[node name="Beth" type="Area2D" parent="Rooms/BethRoom" unique_id=1351570758]
+[node name="Beth" type="Area2D" parent="Rooms/BethRoom" unique_id=1372901057]
 position = Vector2(2700, 288)
-script = ExtResource("7_jcrny")
+script = ExtResource("7_6v7vm")
 tint = Color(0.95, 0.72, 0.62, 1)
 face_left = true
 lines = PackedStringArray("Shh, I\'m counting. ...where was I?", "Merch table at the gig? I\'ll be there!")
-gives_item = ExtResource("14_asvvv")
+gives_item = ExtResource("17_uv8y6")
 given_flag = &"beth_key"
 given_line = "...three hundred and- oh! Hi! The key to 13? Here, love."
 counting = true
 
-[node name="Block113_10" type="Node2D" parent="Rooms/BethRoom" unique_id=356552203]
+[node name="Block113_10" type="Node2D" parent="Rooms/BethRoom" unique_id=332999573]
 position = Vector2(2712, 240)
-script = ExtResource("5_c805x")
+script = ExtResource("5_jcrny")
 size = Vector2(96, 48)
 style = 9
 
-[node name="Block118_8" type="Node2D" parent="Rooms/BethRoom" unique_id=504794178]
+[node name="Block118_8" type="Node2D" parent="Rooms/BethRoom" unique_id=2032570563]
 position = Vector2(2832, 192)
-script = ExtResource("5_c805x")
+script = ExtResource("5_jcrny")
 size = Vector2(96, 24)
 style = 1
 
-[node name="Monster" type="Area2D" parent="Rooms/BethRoom" unique_id=2138882556]
+[node name="Monster" type="Area2D" parent="Rooms/BethRoom" unique_id=1145702812]
 position = Vector2(2880, 192)
-script = ExtResource("15_6aaln")
-item = ExtResource("16_6iuia")
+script = ExtResource("16_2b4to")
+item = ExtResource("18_1857q")
 
-[node name="Unit" type="Node2D" parent="Rooms" unique_id=488951306]
-script = ExtResource("4_gew1d")
-bounds = Rect2i(3600, 0, 576, 312)
+[node name="Unit" type="Node2D" parent="Rooms" unique_id=386039756]
+script = ExtResource("4_j2omw")
+bounds = Rect2i(3600, 0, 576, 360)
 
-[node name="Block150_12" type="Node2D" parent="Rooms/Unit" unique_id=892032863]
+[node name="Block150_12" type="Node2D" parent="Rooms/Unit" unique_id=1621089999]
 position = Vector2(3600, 288)
-script = ExtResource("5_c805x")
-size = Vector2(576, 24)
+script = ExtResource("5_jcrny")
+size = Vector2(264, 24)
 
-[node name="Block150_0" type="Node2D" parent="Rooms/Unit" unique_id=299975426]
+[node name="Block163_12" type="Node2D" parent="Rooms/Unit" unique_id=691541563]
+position = Vector2(3912, 288)
+script = ExtResource("5_jcrny")
+size = Vector2(264, 24)
+
+[node name="Block150_0" type="Node2D" parent="Rooms/Unit" unique_id=1768611087]
 position = Vector2(3600, 0)
-script = ExtResource("5_c805x")
+script = ExtResource("5_jcrny")
 size = Vector2(24, 288)
 
-[node name="Block173_0" type="Node2D" parent="Rooms/Unit" unique_id=1884444790]
+[node name="Block173_0" type="Node2D" parent="Rooms/Unit" unique_id=929713828]
 position = Vector2(4152, 0)
-script = ExtResource("5_c805x")
+script = ExtResource("5_jcrny")
 size = Vector2(24, 288)
 
-[node name="FromCorridor" type="Area2D" parent="Rooms/Unit" unique_id=1414024229]
+[node name="FromCorridor" type="Area2D" parent="Rooms/Unit" unique_id=3299288]
 position = Vector2(3660, 288)
-script = ExtResource("9_6v7vm")
+script = ExtResource("9_27eac")
 target_door = NodePath("../../Floor2/UnitDoor")
 
-[node name="Sign" type="Node2D" parent="Rooms/Unit" unique_id=1662152306]
-position = Vector2(3750, 150)
-script = ExtResource("10_26qfv")
+[node name="Sign" type="Node2D" parent="Rooms/Unit" unique_id=1329207164]
+position = Vector2(3700, 130)
+script = ExtResource("10_y8dml")
 title = "UNIT 13"
-hint = "One each: walk into your own case.
+hint = "Dig out your own instrument:
+keys up top, drums under the floor,
+guitar in the cage, bass behind the wall.
 Then down to the van in the yard."
 
-[node name="Case_joep" type="Area2D" parent="Rooms/Unit" unique_id=90915219]
-position = Vector2(3828, 288)
-script = ExtResource("17_0lhe4")
-item = ExtResource("18_2b4to")
-
-[node name="Case_jay" type="Area2D" parent="Rooms/Unit" unique_id=1299408689]
-position = Vector2(3876, 288)
-script = ExtResource("17_0lhe4")
-item = ExtResource("19_uv8y6")
-
-[node name="Case_nikki" type="Area2D" parent="Rooms/Unit" unique_id=1605174763]
-position = Vector2(3924, 288)
-script = ExtResource("17_0lhe4")
-item = ExtResource("20_1857q")
-
-[node name="Case_germ" type="Area2D" parent="Rooms/Unit" unique_id=31129657]
-position = Vector2(3972, 288)
-script = ExtResource("17_0lhe4")
-item = ExtResource("21_vuv40")
-
-[node name="Block170_7" type="Node2D" parent="Rooms/Unit" unique_id=789258900]
-position = Vector2(4080, 168)
-script = ExtResource("5_c805x")
+[node name="Block156_7" type="Node2D" parent="Rooms/Unit" unique_id=545830301]
+position = Vector2(3744, 168)
+script = ExtResource("5_jcrny")
 size = Vector2(72, 24)
 style = 1
 
-[node name="Block170_10" type="Node2D" parent="Rooms/Unit" unique_id=2143951355]
-position = Vector2(4080, 240)
-script = ExtResource("5_c805x")
-size = Vector2(72, 48)
-style = 9
+[node name="Case_joep" type="Area2D" parent="Rooms/Unit" unique_id=233986276]
+position = Vector2(3780, 168)
+script = ExtResource("19_vuv40")
+item = ExtResource("20_c448v")
 
-[node name="Band" type="Node2D" parent="." unique_id=1097071013 instance=ExtResource("23_jxlrx")]
-script = ExtResource("24_egl8h")
+[node name="CrackedFloor" type="StaticBody2D" parent="Rooms/Unit" unique_id=1753361474]
+position = Vector2(3888, 312)
+script = ExtResource("12_asvvv")
+substance = 3
+size = Vector2(48, 24)
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1866626290 instance=ExtResource("25_h14bq")]
-script = ExtResource("26_6wrnb")
+[node name="Block160_13" type="Node2D" parent="Rooms/Unit" unique_id=1316206856]
+position = Vector2(3840, 312)
+script = ExtResource("5_jcrny")
+size = Vector2(24, 24)
 
-[node name="DebugOverlay" type="CanvasLayer" parent="." unique_id=34814218 instance=ExtResource("27_yru6w")]
-script = ExtResource("28_obxiy")
+[node name="Block163_13" type="Node2D" parent="Rooms/Unit" unique_id=834438169]
+position = Vector2(3912, 312)
+script = ExtResource("5_jcrny")
+size = Vector2(24, 24)
+
+[node name="Block160_14" type="Node2D" parent="Rooms/Unit" unique_id=617875160]
+position = Vector2(3840, 336)
+script = ExtResource("5_jcrny")
+size = Vector2(96, 24)
+
+[node name="Case_germ" type="Area2D" parent="Rooms/Unit" unique_id=438010940]
+position = Vector2(3888, 336)
+script = ExtResource("19_vuv40")
+item = ExtResource("21_jxlrx")
+
+[node name="Block165_0" type="Node2D" parent="Rooms/Unit" unique_id=815623230]
+position = Vector2(3960, 0)
+script = ExtResource("5_jcrny")
+size = Vector2(24, 192)
+style = 2
+
+[node name="Cage" type="StaticBody2D" parent="Rooms/Unit" unique_id=1071201438]
+position = Vector2(3972, 288)
+script = ExtResource("14_6iuia")
+size = Vector2(24, 96)
+
+[node name="CagePin" type="Node2D" parent="Rooms/Unit" unique_id=1801090444]
+position = Vector2(3940, 276)
+script = ExtResource("22_egl8h")
+targets = Array[NodePath]([NodePath("../Cage")])
+
+[node name="Case_nikki" type="Area2D" parent="Rooms/Unit" unique_id=1241901596]
+position = Vector2(4020, 288)
+script = ExtResource("19_vuv40")
+item = ExtResource("23_h14bq")
+
+[node name="Block169_0" type="Node2D" parent="Rooms/Unit" unique_id=1939160913]
+position = Vector2(4056, 0)
+script = ExtResource("5_jcrny")
+size = Vector2(24, 192)
+
+[node name="ThickWall" type="StaticBody2D" parent="Rooms/Unit" unique_id=2115649192]
+position = Vector2(4068, 288)
+script = ExtResource("12_asvvv")
+substance = 4
+size = Vector2(24, 96)
+
+[node name="Case_jay" type="Area2D" parent="Rooms/Unit" unique_id=1275935924]
+position = Vector2(4116, 288)
+script = ExtResource("19_vuv40")
+item = ExtResource("24_6wrnb")
+
+[node name="Band" type="Node2D" parent="." unique_id=1097071013 instance=ExtResource("25_yru6w")]
+script = ExtResource("26_obxiy")
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1866626290 instance=ExtResource("27_fm2tw")]
+script = ExtResource("28_q7m88")
+
+[node name="DebugOverlay" type="CanvasLayer" parent="." unique_id=34814218 instance=ExtResource("29_jqkem")]
+script = ExtResource("30_kyqnj")

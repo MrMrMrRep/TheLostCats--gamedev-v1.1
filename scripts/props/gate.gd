@@ -86,12 +86,18 @@ func trigger() -> void:
 	solid = not solid
 
 
-## A pressure plate holds it open (R8's stage plate).
+## A pressure plate holds it open (R8's stage plate). Once its `open_flag`
+## is set (the storage shutter's motor jammed), letting go doesn't shut it.
 func on_plate(pressed: bool) -> void:
 	if pressed:
 		open()
-	else:
+	elif open_flag == &"" or not _flag_set(open_flag):
 		close()
+
+
+func _flag_set(f: StringName) -> bool:
+	var level := Level.of(self) if is_inside_tree() else null
+	return level != null and level.flag(f)
 
 
 ## A gate opens / a bridge extends (for switches that only ever open).
@@ -108,6 +114,8 @@ func reset_state() -> void:
 	var level := Level.of(self) if is_inside_tree() else null
 	if level and level.solo_respawn:
 		return
+	if open_flag != &"" and level and level.flag(open_flag):
+		return                              # opened for good
 	solid = _start_solid
 
 

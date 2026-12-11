@@ -20,7 +20,7 @@
 [ext_resource type="Script" path="res://scripts/props/security_camera.gd" id="18_v4aob"]
 [ext_resource type="Script" path="res://scripts/props/wall_plug.gd" id="19_vxs1r"]
 [ext_resource type="Script" path="res://scripts/props/gate.gd" id="20_vnfa8"]
-[ext_resource type="Script" path="res://scripts/props/switch_panel.gd" id="21_t7qgw"]
+[ext_resource type="Script" path="res://scripts/props/soundcheck/poke_target.gd" id="21_yhsgj"]
 [ext_resource type="Resource" path="res://resources/items/flip_flop.tres" id="22_8iawh"]
 [ext_resource type="Script" path="res://scripts/props/flight_case.gd" id="23_nki5v"]
 [ext_resource type="PackedScene" path="res://scenes/characters/band.tscn" id="24_m3evi"]
@@ -98,9 +98,9 @@ position = Vector2(408, 288)
 position = Vector2(226, 150)
 script = ExtResource("10_8xbn3")
 title = "CAFE INTERNATIONAL"
-hint = "Geoff lost his flip-flop upstairs. The
-HOTEL key's on the barrel shelf. Joep:
-onto the bar, then a double jump."
+hint = "Geoff lost his flip-flop upstairs.
+The HOTEL key's in the glass cabinet
+by the stairs: Jay's slap (A)."
 
 [node name="Geoff" type="Node2D" parent="Rooms/Bar" unique_id=2017455191]
 position = Vector2(338, 288)
@@ -132,7 +132,7 @@ size = Vector2(120, 24)
 style = 5
 
 [node name="HotelKey" type="Area2D" parent="Rooms/Bar" unique_id=697398001]
-position = Vector2(372, 120)
+position = Vector2(468, 288)
 script = ExtResource("13_3it7s")
 item = ExtResource("14_msmg0")
 
@@ -150,6 +150,12 @@ script = ExtResource("16_jgra6")
 target_door = NodePath("../../Stairs/FromBar")
 locked = true
 key_id = &"hotel_key"
+
+[node name="KeyCabinet" type="StaticBody2D" parent="Rooms/Bar" unique_id=166713883]
+position = Vector2(468, 288)
+script = ExtResource("17_idt5e")
+substance = 0
+size = Vector2(30, 40)
 
 [node name="Stairs" type="Node2D" parent="Rooms" unique_id=1948687277]
 script = ExtResource("8_47who")
@@ -182,8 +188,9 @@ target_door = NodePath("../../Bar/ToStairs")
 position = Vector2(1260, 150)
 script = ExtResource("10_8xbn3")
 title = "THE STAIRS"
-hint = "Luggage piled up to the beam:
-The Germ punches through (J)."
+hint = "Luggage piled solid to the beam: Four + Slap
+(hold K on Jay or the Germ, switch, fire the
+other), or Joep boosts Jay's slap (K)."
 
 [node name="Rat" type="CharacterBody2D" parent="Rooms/Stairs" unique_id=1161310843]
 position = Vector2(1320, 288)
@@ -209,6 +216,7 @@ style = 5
 [node name="Luggage" type="StaticBody2D" parent="Rooms/Stairs" unique_id=1649344644]
 position = Vector2(1644, 192)
 script = ExtResource("17_idt5e")
+substance = 4
 size = Vector2(24, 96)
 
 [node name="ToCorridor" type="Area2D" parent="Rooms/Stairs" unique_id=1280561753]
@@ -247,9 +255,10 @@ target_door = NodePath("../../Stairs/ToCorridor")
 position = Vector2(2460, 150)
 script = ExtResource("10_8xbn3")
 title = "FIRST FLOOR"
-hint = "Seen by the camera? The fire door
-slams. Joep: hack its wall plug (J).
-Lift button: Joep double-jumps up."
+hint = "Seen by the camera? The fire door slams.
+Joep: hack its wall plug (A).
+The lift's button is up high: Nikki pokes
+it (hold up + A)."
 
 [node name="Camera" type="Node2D" parent="Rooms/Corridor" unique_id=1582356904]
 position = Vector2(2564, 38)
@@ -286,11 +295,6 @@ script = ExtResource("9_j0c23")
 size = Vector2(72, 24)
 style = 5
 
-[node name="LiftButton" type="Area2D" parent="Rooms/Corridor" unique_id=1221036049]
-position = Vector2(2844, 192)
-script = ExtResource("21_t7qgw")
-targets = Array[NodePath]([NodePath("../LiftGate")])
-
 [node name="Block120_0" type="Node2D" parent="Rooms/Corridor" unique_id=1814331885]
 position = Vector2(2880, 0)
 script = ExtResource("9_j0c23")
@@ -306,6 +310,11 @@ size = Vector2(24, 120)
 position = Vector2(2928, 288)
 script = ExtResource("16_jgra6")
 target_door = NodePath("../../Attic/FromLift")
+
+[node name="LiftButton" type="Node2D" parent="Rooms/Corridor" unique_id=63561928]
+position = Vector2(2780, 100)
+script = ExtResource("21_yhsgj")
+targets = Array[NodePath]([NodePath("../LiftGate")])
 
 [node name="Attic" type="Node2D" parent="Rooms" unique_id=1678881592]
 script = ExtResource("8_47who")

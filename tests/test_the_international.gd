@@ -2,15 +2,15 @@ extends SceneTree
 ## Headless checks for "The International" (chapter A, exits 1 on failure):
 ## the four painted rooms are linked; Geoff waits at the bar without his
 ## flip-flop (no switching to him, no way out without him); each room's way
-## up works with a member's one skill (Nikki's ramp to the key, The Germ
-## through the luggage, Joep hacking the camera's plug, Jay throwing a mate up
-## to the lift button); the flip-flop is on the attic bed; taken back down to
+## up works with a member's skill (Jay slaps the key's glass cabinet, Joep's
+## boost makes his slap break the heavy luggage, Joep hacks the camera's plug,
+## Nikki pokes the lift's call button straight up); the flip-flop is on the attic bed; taken back down to
 ## Geoff it wakes him and all five leave by the front door (geoff_found).
 ## Run: godot --headless --path . --script res://tests/test_the_international.gd
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 22
+const EXPECTED_CHECKS := 24
 const GY := 288.0
 const STEP := 1200.0
 const ACTIONS := ["move_left", "move_right", "move_up", "jump", "action_b", "instrument", "interact"]
@@ -62,15 +62,22 @@ func _run() -> void:
 	await _frames(2)
 	_check(target[0] == "", "no way out without Geoff")
 
-	# --- The bar: the key on the barrel shelf, Nikki's ramp (up + K). ---
+	# --- The bar: the key in a glass cabinet, Jay's slap (A). ---
 	var door = bar.get_node("ToStairs")
 	var key = bar.get_node("HotelKey")
-	_check(door.locked and key.global_position.y <= 120.0, "the HOTEL door is locked; the key is up on the barrel shelf")
-	var nikki = await _use(&"joep", Vector2(264, 216), 1.0)
-	await _double_jump_to(nikki, 372.0)
-	_check(nikki.inventory.has(&"hotel_key"), "Joep double-jumps from the bar up to the shelf and takes the key")
+	var cabinet = bar.get_node("KeyCabinet")
+	_check(door.locked and not cabinet.is_broken, "the HOTEL door is locked; the key hangs in a glass cabinet")
+	var jay = await _use(&"jay", Vector2(cabinet.global_position.x - 40, GY), 1.0)
+	jay.stamina.refill()
+	await _tap("action_a")
+	await _frames(10)
+	_check(cabinet.is_broken, "Jay slaps the glass cabinet open (A)")
+	Input.action_press("move_right")
+	await _frames(30)
+	Input.action_release("move_right")
+	_check(jay.inventory.has(&"hotel_key"), "Jay takes the hotel key")
 	await _gather(door.global_position)
-	door.interact(nikki, level)
+	door.interact(jay, level)
 	await _idle()
 	var stairs = rooms.get_node("Stairs")
 	_check(not door.locked and level.members_in(stairs).size() == 4, "the key opens the HOTEL door: the four go up together")
@@ -83,11 +90,20 @@ func _run() -> void:
 	Input.action_release("move_right")
 	_check(joep.global_position.y < 200.0 and joep.global_position.x < luggage.global_position.x,
 		"Joep walks up the stairs to the landing; the luggage stops him (%.0f, %.0f)" % [joep.global_position.x, joep.global_position.y])
-	var germ = await _use(&"germ", Vector2(STEP + 420, 192), 1.0)
-	germ.stamina.refill()
+	jay = await _use(&"jay", Vector2(luggage.global_position.x - 40, 192), 1.0)
+	jay.stamina.refill()
 	await _tap("action_a")
 	await _frames(20)
-	_check(luggage.is_broken, "The Germ punches through the luggage (J)")
+	_check(not luggage.is_broken, "a plain slap only dents the heavy luggage")
+	joep = await _use(&"joep", Vector2(luggage.global_position.x - 64, 192), 1.0)
+	await _tap("action_b")
+	await _frames(5)
+	_check(jay.is_boosted(), "Joep boosts Jay (B)")
+	jay = await _use(&"jay", jay.global_position, 1.0)
+	jay.stamina.refill()
+	await _tap("action_a")
+	await _frames(20)
+	_check(luggage.is_broken, "the boosted slap smashes the luggage")
 
 	# --- The corridor: the camera and the fire door, the lift button. ---
 	var corridor = rooms.get_node("Corridor")
@@ -96,7 +112,7 @@ func _run() -> void:
 	await _idle()
 	var cam = corridor.get_node("Camera")
 	var fire = corridor.get_node("FireDoor")
-	var jay = await _use(&"jay", Vector2(STEP * 2 + 70, GY), 1.0)
+	jay = await _use(&"jay", Vector2(STEP * 2 + 70, GY), 1.0)
 	jay.global_position = Vector2(STEP * 2 + 250, GY)
 	await _frames(4)
 	_check(cam.tripped and fire.solid, "walk into the camera's view: ALARM, the fire door slams")
@@ -110,13 +126,15 @@ func _run() -> void:
 	_check(not cam.active and not fire.solid, "Joep hacks the camera off through its wall plug: the door stays open")
 	var lever = corridor.get_node("LiftButton")
 	var gate = corridor.get_node("LiftGate")
-	_check(gate.solid and lever.global_position.y <= 192.0, "the lift gate is shut; its button is up on a ledge, 4 tiles up")
-	joep = await _use(&"joep", Vector2(STEP * 2 + 368, GY), 1.0)   # beside the ledge, not under it
-	await _double_jump_to(joep, STEP * 2 + 444.0)
-	_check(joep.global_position.y < 200.0 and joep.is_on_floor(), "Joep double-jumps up onto the ledge (y %.0f)" % joep.global_position.y)
-	lever.interact(joep, level)
+	_check(gate.solid and lever.global_position.y <= 192.0, "the lift gate is shut; its call button is high on the wall")
+	var nikki = await _use(&"nikki", Vector2(lever.global_position.x - 8, GY), 1.0)
+	nikki.stamina.refill()
+	Input.action_press("move_up")
 	await _frames(2)
-	_check(not gate.solid, "the lift button opens the lift gate")
+	await _tap("action_a")
+	Input.action_release("move_up")
+	await _frames(10)
+	_check(lever.hit and not gate.solid, "Nikki pokes the button straight up (up + A): the lift gate opens")
 
 	# --- The attic: the flip-flop on the bed. ---
 	await _gather(corridor.get_node("ToAttic").global_position)
