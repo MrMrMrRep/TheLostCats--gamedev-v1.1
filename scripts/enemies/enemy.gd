@@ -74,6 +74,10 @@ var _fast_left := 0.0
 var _alarmed := false
 
 
+var _room: Room
+var _room_tick := -1
+
+
 func _ready() -> void:
 	collision_layer = 1 << 3                 # enemy
 	collision_mask = 0 if _flying() else ((1 << 0) | (1 << 1))
@@ -512,8 +516,17 @@ func _same_room(m: BandMember) -> bool:
 	var level := Level.of(self)
 	if level == null:
 		return true
-	var mine := level.room_at(global_position)
+	var mine := _my_room(level)
 	return mine == null or level.room_of_member(m) == mine
+
+
+## The room this enemy is in, looked up at most once per physics tick.
+func _my_room(level: Level) -> Room:
+	var tick := Engine.get_physics_frames()
+	if tick != _room_tick:
+		_room_tick = tick
+		_room = level.room_at(global_position)
+	return _room
 
 
 func _nearest_member(radius: float) -> BandMember:

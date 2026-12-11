@@ -17,12 +17,36 @@ enum Mood { ALLEY, BRICK, BASEMENT, CELLAR, ROOF, BACKSTAGE, RIG, STAGE }
 		queue_redraw()
 
 var _t := 0.0
+var _sky: Node2D                            # rain and stars: redrawn each frame on their own
 
 
+func _ready() -> void:
+	if Engine.is_editor_hint():
+		return
+	_sky = Node2D.new()
+	_sky.name = "Sky"
+	add_child(_sky)
+	_sky.draw.connect(_draw_sky)
+
+
+## Only the rain (and the roof's twinkling stars) moves, so only this layer
+## redraws; the brick wall under it is drawn once.
 func _process(delta: float) -> void:
-	if mood == Mood.ALLEY or mood == Mood.ROOF:
+	if _sky and (mood == Mood.ALLEY or mood == Mood.ROOF):
 		_t += delta
-		queue_redraw()
+		_sky.queue_redraw()
+
+
+func _draw_sky() -> void:
+	if mood == Mood.ROOF:
+		for i in 40:
+			var p := Vector2(fposmod(i * 97.0, size.x), fposmod(i * 53.0, size.y * 0.6))
+			_sky.draw_rect(Rect2(p, Vector2(1, 1)), Color("f2e8da") if (i + int(_t * 2.0)) % 7 else Color("9db6d8"))
+	if mood == Mood.ALLEY or mood == Mood.ROOF:
+		for i in 60:
+			var x := fposmod(i * 71.0 + _t * 40.0, size.x)
+			var y := fposmod(i * 37.0 + _t * 420.0, size.y)
+			_sky.draw_line(Vector2(x, y), Vector2(x - 2, y + 7), Color(0.62, 0.77, 0.89, 0.35), 1.0)
 
 
 func _draw() -> void:
@@ -31,7 +55,6 @@ func _draw() -> void:
 		Mood.ALLEY:
 			draw_rect(r, Color("232c42"))
 			_bricks(Color("4e2c26"), Color("3b2522"), 0.0, size.y * 0.75)
-			_rain()
 		Mood.BRICK:
 			draw_rect(r, Color("5c4149"))
 			_bricks(Color("5c4149"), Color("4e2c26"), 0.0, size.y)
@@ -43,10 +66,6 @@ func _draw() -> void:
 			_blocks(Color("2a2830"), 72.0, 36.0)
 		Mood.ROOF:
 			draw_rect(r, Color("1e2433"))
-			for i in 40:
-				var p := Vector2(fposmod(i * 97.0, size.x), fposmod(i * 53.0, size.y * 0.6))
-				draw_rect(Rect2(p, Vector2(1, 1)), Color("f2e8da") if (i + int(_t * 2.0)) % 7 else Color("9db6d8"))
-			_rain()
 		Mood.BACKSTAGE:
 			draw_rect(r, Color("2a2830"))
 			var x := 0.0
@@ -94,12 +113,3 @@ func _blocks(line: Color, w: float, h: float) -> void:
 			x += w
 		y += h
 		row += 1
-
-
-func _rain() -> void:
-	if Engine.is_editor_hint():
-		return
-	for i in 60:
-		var x := fposmod(i * 71.0 + _t * 40.0, size.x)
-		var y := fposmod(i * 37.0 + _t * 420.0, size.y)
-		draw_line(Vector2(x, y), Vector2(x - 2, y + 7), Color(0.62, 0.77, 0.89, 0.35), 1.0)

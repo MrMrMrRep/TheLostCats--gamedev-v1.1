@@ -41,6 +41,7 @@ var showstopper_fill := 0.0                 # 0..1 towards the next charge
 var flags := {}                             # this level's own flags (fuse_installed, breaker_on...)
 
 var _member_room := {}                      # BandMember -> Room
+var _rooms: Array[Room] = []                # cache for rooms()
 var _member_checkpoint := {}                # solo_respawn: BandMember -> Vector2
 var _checkpoints := {}                      # Room -> {position, hp: {BandMember: int}, node}
 var _highlighted: Interactable
@@ -132,10 +133,19 @@ func _process(delta: float) -> void:
 
 ## The room a point is in (by bounds), or null.
 func room_at(pos: Vector2) -> Room:
-	for r in find_children("*", "Room", true, false):
-		if (r as Room).has_point(pos):
+	for r in rooms():
+		if r.has_point(pos):
 			return r
 	return null
+
+
+## Every Room in the level, found once (rooms don't come or go mid-level).
+## Enemies ask room_at() many times a frame, so it mustn't search the tree.
+func rooms() -> Array[Room]:
+	if _rooms.is_empty():
+		for r in find_children("*", "Room", true, false):
+			_rooms.append(r as Room)
+	return _rooms
 
 
 func _physics_process(_delta: float) -> void:

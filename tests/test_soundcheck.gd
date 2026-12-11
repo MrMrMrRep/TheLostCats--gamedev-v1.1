@@ -8,7 +8,7 @@ extends SceneTree
 ## Run: godot --headless --path . --script res://tests/test_soundcheck.gd
 ## Game classes stay untyped (see test_level.gd).
 
-const EXPECTED_CHECKS := 32
+const EXPECTED_CHECKS := 33
 const SOUNDCHECK := "res://scenes/levels/soundcheck.tscn"
 const TITLE := "res://scripts/ui/title_screen.gd"
 ## LEVELS spawn -> the room it should start in.
@@ -49,6 +49,8 @@ func _test_start() -> void:
 	_check(band.active.profile.id == &"joep", "Joep leads")
 	_check(band.asleep.has(geoff), "Geoff starts asleep")
 	_check(lv.room_of_member(geoff).name == "GreenRooms", "Geoff is in the green rooms")
+	_check(lv.rooms().size() == 11 and lv.rooms() == lv.rooms() and lv.room_at(geoff.global_position) == lv.room_of_member(geoff),
+		"the level finds its 11 rooms once (enemies ask room_at every frame)")
 	_check(lv.room_of_member(band.active).name == "Alley", "the others start in the alley")
 	_check(lv.hud.cards_box.get_child_count() == 5, "five HUD cards (Geoff's MISSING)")
 	_check(lv.showstopper_charges == 0, "no Showstopper charge yet")

@@ -22,6 +22,7 @@ const LIVE_COLOR := Color(0.55, 0.85, 1.0, 0.65)
 @export var damage := 1
 
 var _members := {}                           # BandMember -> seconds to next tick
+var _was_live := false
 
 
 func _ready() -> void:
@@ -121,7 +122,10 @@ func _ko(m: BandMember) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	queue_redraw()
+	var live_now := is_live()
+	if live_now or live_now != _was_live:   # only the current's sparks move
+		queue_redraw()
+	_was_live = live_now
 	if mode == Mode.KO:
 		for m in _members.keys():
 			if is_instance_valid(m) and not m.is_dead:
