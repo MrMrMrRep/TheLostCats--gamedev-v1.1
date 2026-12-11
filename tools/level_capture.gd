@@ -11,7 +11,8 @@ extends SceneTree
 ## Prints "captured <path>" for each, then quits.
 ## --times=2,30,45 instead shoots each spot at those seconds after it loads
 ## (a cutscene: the Static map's arrival), <scene>_<spot>_t<s>.png;
-## --flags=static_map_arrived sets Game flags first (skip that cutscene).
+## --flags=static_map_arrived sets Game flags first (skip that cutscene);
+## --zoom=0.8 sets the pause menu's zoom (Game.VIEW_ZOOMS) first.
 
 var scene := ""
 var spots: PackedStringArray = []
@@ -20,6 +21,7 @@ var chapter := "D"
 var wait := 40
 var times: PackedFloat64Array = []
 var flags: PackedStringArray = []
+var zoom := 1.0
 
 
 func _initialize() -> void:
@@ -35,6 +37,8 @@ func _initialize() -> void:
 		elif a.begins_with("--times="):
 			for t in a.trim_prefix("--times=").split(","):
 				times.append(float(t))
+		elif a.begins_with("--zoom="):
+			zoom = float(a.trim_prefix("--zoom="))
 		elif a.begins_with("--flags="):
 			flags = a.trim_prefix("--flags=").split(",")
 		elif a.begins_with("--wait="):
@@ -47,7 +51,7 @@ func _run() -> void:
 	var game = root.get_node("Game")
 	var router = root.get_node("SceneRouter")
 	DirAccess.make_dir_recursive_absolute(out)
-	var tag := scene.get_file().get_basename()
+	var tag := scene.get_file().get_basename() + ("" if zoom == 1.0 else "_z%d" % roundi(zoom * 100))
 	for spot in spots:
 		var spawn := spot.get_slice("+", 0)
 		var off := Vector2.ZERO
@@ -61,6 +65,8 @@ func _run() -> void:
 		for f in flags:
 			game.set_flag(StringName(f))
 		game.party.assign(game.MEMBERS)
+		game.view_zoom = zoom
+		game.view_zoom_shown = zoom
 		router.pending_spawn = StringName("" if spawn == "start" else spawn)
 		paused = false
 		var lv = load(scene).instantiate()

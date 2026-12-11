@@ -28,6 +28,7 @@ var _tween: Tween
 
 
 var _base_zoom := Vector2.ONE              # the scene's zoom, before the player's (Game.view_zoom)
+var min_zoom := 0.0                         # never wider than this (a scene drawn for a limited view: the Static map)
 var zoom_by_scene := false                  # the world map sets the zoom itself (with its own zoom on top)
 
 
@@ -53,6 +54,8 @@ func _view_zoom(z: float) -> void:
 	if zoom_by_scene:
 		return
 	zoom = _base_zoom * z
+	if min_zoom > 0.0:
+		zoom = zoom.max(Vector2(min_zoom, min_zoom))
 	_apply_limits()
 
 

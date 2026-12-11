@@ -26,6 +26,8 @@ const RESPAWN_GRACE := 1.0                  # i-frames after a respawn
 @export var hide_missing := false           ## leave out who's lost in the story (Game.missing: Geoff at the base)
 @export var music: StringName = &""         ## the level's music (empty: tense in levels, calm at the base)
 @export var camera_zoom := Vector2.ZERO     ## the camera's zoom here (zero: the band camera's own, 2x)
+@export var camera_fixed_y := -1.0          ## >= 0: the camera holds this world y (a map: one fixed picture, zoom crops it)
+@export var camera_min_zoom := 0.0          ## > 0: the pause menu's zoom goes no wider than this here
 @export_group("Skills v3 rules")
 @export var solo_respawn := false           ## only the dead member respawns (their checkpoint, full HP); the world doesn't reset
 @export var doors_move_active_only := false ## a door takes just the active member (Lost Vikings style)
@@ -70,6 +72,9 @@ func _ready() -> void:
 	for m in band.members:
 		m.health.died.connect(kill.bind(m, &"hurt"))
 		GameFeel.hook_member(m, self)
+	if camera_fixed_y >= 0.0:
+		band.camera.fixed_y = camera_fixed_y
+	band.camera.min_zoom = camera_min_zoom
 	if camera_zoom != Vector2.ZERO:
 		band.camera.set_scene_zoom(camera_zoom)
 	band.active_changed.connect(func(_m: BandMember, _i: int) -> void: Audio.sfx(&"switch"))

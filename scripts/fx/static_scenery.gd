@@ -18,9 +18,12 @@ extends Node2D
 ##   drift    px per s sideways       blink  Vector2(every s, shut s): shows tex2
 ##   lights   [[Vector2 texture px, Color, period s], ...]: blinking beacons
 ##   grad     [top Color, bottom Color] with h: a gradient band (no tex)
-##   glow     [[Vector2 texture px, Color, radius px], ...]: a soft pulsing halo (a lit doorway)
-##   fade     Vector2(x0, x1): fades out as the view's middle goes from x0 to
-##            x1 (from the rect's left): a far landmark gone once the real one shows
+##   src      Rect2: only this part of the texture (the sky's top, above the sky)
+##
+## Parallax is measured from the bottom-left of the view, or with `base_view`
+## set (the Static map) from the view's middle: then zooming (the pause
+## menu's zoom, the arrival's close-ups) crops or widens one fixed picture
+## instead of sliding the layers against the road.
 
 const VIEW := Vector2(320, 180)             # in the editor: a level's 2x view (the Static map's is 640 x 360)
 
@@ -33,6 +36,11 @@ const VIEW := Vector2(320, 180)             # in the editor: a level's 2x view (
 		preset = value
 		_layers = []
 		queue_redraw()
+## The view the layers are laid out for (the map: 640 x 360 at 1x). Set: the
+## parallax follows the view's middle, so every zoom shows the same picture.
+@export var base_view := Vector2.ZERO
+## px drawn past the rect's top (x) and bottom (y): what a zoomed-out view sees.
+@export var overscan := Vector2.ZERO
 
 var _layers: Array = []
 var _front: Node2D
@@ -103,10 +111,12 @@ func _draw() -> void:
 
 func _draw_layers(on: CanvasItem, front: bool) -> void:
 	var view := _view()
-	var clip := view.intersection(rect)
+	var clip := view.intersection(rect.grow_individual(0.0, overscan.x, 0.0, overscan.y))
 	if clip.size.x <= 0.0 or clip.size.y <= 0.0:
 		return
 	var d := view.position - _ref(view.size)
+	if base_view != Vector2.ZERO:           # from the middle: zoom-proof
+		d = view.get_center() - Vector2(rect.position.x + base_view.x / 2.0, rect.end.y - base_view.y / 2.0)
 	for l: Dictionary in layers():
 		if bool(l.get("front", false)) != front:
 			continue
@@ -126,15 +136,11 @@ func _draw_layers(on: CanvasItem, front: bool) -> void:
 		if tex == null:
 			continue
 		var s: float = l.get("s", 1.0)
-		var size := tex.get_size() * s
+		var src: Rect2 = l.get("src", Rect2(Vector2.ZERO, tex.get_size()))
+		var size := src.size * s
 		var top := bottom - size.y
 		var rep: float = l.get("rep", 0.0)
 		var mod: Color = l.get("mod", Color.WHITE)
-		if l.has("fade"):
-			var fd: Vector2 = l["fade"]
-			mod.a *= 1.0 - smoothstep(fd.x, fd.y, view.get_center().x - rect.position.x)
-			if mod.a <= 0.0:
-				continue
 		var k0 := 0
 		var k1 := 0
 		if rep > 0.0:
@@ -142,15 +148,12 @@ func _draw_layers(on: CanvasItem, front: bool) -> void:
 			k1 = floori((clip.end.x - x) / rep)
 		for k in range(k0, k1 + 1):
 			var dest := Rect2(x + k * rep, top, size.x, size.y)
-			_blit(on, tex, dest, clip, mod, s)
-			if l.has("glow"):
-				for gl: Array in l["glow"]:
-					_glow(on, dest.position + Vector2(gl[0]) * s, Color(gl[1], gl[1].a * mod.a), gl[2], clip)
+			_blit(on, tex, dest, clip, mod, s, src.position)
 			if l.has("lights"):
 				for li: Array in l["lights"]:
-					var p: Vector2 = dest.position + Vector2(li[0]) * s
+					var p: Vector2 = dest.position + (Vector2(li[0]) - src.position) * s
 					if clip.has_point(p):
-						_light(on, p, Color(li[1], li[1].a * mod.a), li[2], k)
+						_light(on, p, li[1], li[2], k)
 
 
 func _texture(l: Dictionary) -> Texture2D:
@@ -171,11 +174,11 @@ func _texture(l: Dictionary) -> Texture2D:
 
 
 ## dest clipped to clip, the source cut to match.
-func _blit(on: CanvasItem, tex: Texture2D, dest: Rect2, clip: Rect2, mod: Color, s: float) -> void:
+func _blit(on: CanvasItem, tex: Texture2D, dest: Rect2, clip: Rect2, mod: Color, s: float, from := Vector2.ZERO) -> void:
 	var c := dest.intersection(clip)
 	if c.size.x <= 0.0 or c.size.y <= 0.0:
 		return
-	var src := Rect2((c.position - dest.position) / s, c.size / s)
+	var src := Rect2(from + (c.position - dest.position) / s, c.size / s)
 	on.draw_texture_rect_region(tex, c, src, mod)
 
 
@@ -189,15 +192,6 @@ func _band(on: CanvasItem, r: Rect2, top: Color, bot: Color, clip: Rect2) -> voi
 	var b := top.lerp(bot, k1)
 	on.draw_polygon(PackedVector2Array([c.position, Vector2(c.end.x, c.position.y), c.end, Vector2(c.position.x, c.end.y)]),
 		PackedColorArray([a, a, b, b]))
-
-
-func _glow(on: CanvasItem, p: Vector2, c: Color, r: float, clip: Rect2) -> void:
-	if not clip.grow(r).has_point(p):
-		return
-	var pulse := 0.75 + 0.25 * sin(_t * 1.7)
-	for i in 4:
-		var k := 1.0 - i / 4.0
-		on.draw_circle(p, r * k, Color(c, c.a * 0.16 * pulse))
 
 
 func _light(on: CanvasItem, p: Vector2, c: Color, period: float, k: int) -> void:

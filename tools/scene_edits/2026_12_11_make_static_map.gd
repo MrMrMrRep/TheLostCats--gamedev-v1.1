@@ -34,6 +34,9 @@ func _initialize() -> void:
 	art.set_script(load("res://scripts/fx/static_scenery.gd"))
 	art.set("rect", Rect2(0, 0, w, ROWS * T))
 	art.set("preset", &"map")
+	art.set("base_view", StaticSceneryPresets.MAP_VIEW)   # zoom crops one fixed picture
+	var over := StaticSceneryPresets.MAP_OVERSCAN
+	art.set("overscan", Vector2(over, over))
 	_add(scene, art, "Scenery")
 	tm = TileMapLayer.new()
 	tm.tile_set = load("res://resources/tiles/amwoods_tileset.tres")
@@ -48,7 +51,7 @@ func _initialize() -> void:
 	var rooms := _add(scene, Node2D.new(), "Rooms")
 	room = Node2D.new()
 	room.set_script(load("res://scripts/levels/room.gd"))
-	room.set("bounds", Rect2i(0, 0, w, ROWS * T))
+	room.set("bounds", Rect2i(0, -int(over), w, ROWS * T + 2 * int(over)))   # the camera may see the overscan
 	_add(rooms, room, "Road")
 	var floor_y := FLOOR_ROW * T
 	var van := _obj("res://scripts/props/static/static_van.gd", "Van", Vector2(VAN_X, floor_y), Node2D, {"broken": true, "lights": false})
@@ -66,7 +69,7 @@ func _initialize() -> void:
 	var water := ColorRect.new()
 	water.set_script(load("res://scripts/fx/static_water.gd"))
 	water.position = Vector2(0, StaticSceneryPresets.MAP_WATER)
-	water.size = Vector2(w, ROWS * T - StaticSceneryPresets.MAP_WATER)
+	water.size = Vector2(w, ROWS * T + over - StaticSceneryPresets.MAP_WATER)
 	water.z_index = 30                      # after the band: the mirror shows them
 	_add(scene, water, "Water")
 	scene.set("start_room", NodePath("Rooms/Road"))
@@ -74,6 +77,8 @@ func _initialize() -> void:
 	scene.set("party_only", false)
 	scene.set("music", &"static_ambient")
 	scene.set("camera_zoom", Vector2.ONE)   # the city map's wide shot (levels are 2x)
+	scene.set("camera_fixed_y", ROWS * T / 2.0)   # one picture: the view's middle stays at y 180
+	scene.set("camera_min_zoom", 0.8)       # the pause menu's 50% / 65% stay at 80% here (the picture ends past that)
 	_add(scene, load("res://scenes/characters/band.tscn").instantiate(), "Band")
 	var intro := Node.new()
 	intro.set_script(arrival)
