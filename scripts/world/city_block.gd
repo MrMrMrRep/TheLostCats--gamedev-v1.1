@@ -397,26 +397,37 @@ func back_row() -> Array:
 	return _back_row
 
 
-## The row behind on its own parallax layer (BackRowLayer); in the editor
-## it's drawn in place, without the parallax.
+## The row behind on the shared back-row layer (BackRowLayer: behind every
+## front row and landmark, with parallax); in the editor it's drawn in place,
+## without the parallax.
 func _setup_back(row: Array) -> void:
 	var back := back_row()
+	var sp := kit_span()
+	var lo := int(round((sp.x - global_position.x) * 2.0))
+	var hi := int(round((sp.y - global_position.x) * 2.0))
 	if Engine.is_editor_hint():
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(0.5, 0.5))
-		CanalRow.draw_back(self, BackRowLayer.visible_part(back, row))
+		CanalRow.draw_back(self, BackRowLayer.placed(back, row, lo, hi, CanalRow.pool_at(district)))
 		draw_set_transform(Vector2.ZERO)
 		return
 	if _back_layer == null:
-		if back.is_empty():
+		var root := _scene_root()
+		if back.is_empty() or root == null:
 			return
 		_back_layer = BackRowLayer.new()
-		_back_layer.name = "BackRow"
-		add_child(_back_layer, false, Node.INTERNAL_MODE_BACK)
-	var sp := kit_span()
-	_back_layer.setup(back, row, (sp.x + sp.y) * 0.5)
+		_back_layer.name = "BackRow_" + String(name)
+		_back_layer.origin = global_position
+		BackRowLayer.back_host(root).add_child(_back_layer)
+	_back_layer.setup(back, row, lo, hi, (sp.x + sp.y) * 0.5, CanalRow.pool_at(district))
 
 
 var _back_layer: BackRowLayer
+
+
+func _exit_tree() -> void:
+	if _back_layer and is_instance_valid(_back_layer):
+		_back_layer.queue_free()            # it hangs from the shared BackRows, not from this block
+	_back_layer = null
 
 
 func _draw_kit() -> void:

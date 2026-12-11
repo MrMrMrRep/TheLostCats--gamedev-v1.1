@@ -6,7 +6,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 127
+const EXPECTED_CHECKS := 129
 const GY := 288.0
 const WALK_SPEED := 180.0                   # Joep, px/s
 const ACTIONS := ["move_left", "move_right", "jump", "interact"]
@@ -181,15 +181,56 @@ func _test_refine() -> void:
 	var bubble = load("res://scripts/ui/speech_bubble.gd")
 	var front = load("res://scripts/world/front_ground.gd")
 	var blocks: Array = map.find_children("*", "CityBlock", true, false).filter(func(b): return b.kit and b._back_layer)
-	var trimmed: bool = blocks.size() > 5
-	for b in blocks:
-		trimmed = trimmed and b._back_layer.items.size() <= b._back_row.size() and absf(b._back_layer.position.x) <= back_layer.MAX_SHIFT
+	var host: Node = map.get_node_or_null("BackRows")
+	var behind: bool = blocks.size() > 5 and host != null and host.get_index() < map.get_node("Buildings").get_index()
 	var shown := 0
-	var total := 0
+	var cut := []
 	for b in blocks:
-		shown += b._back_layer.items.size()
-		total += 1
-	_check(trimmed and shown > 0, "second row: its own parallax layer behind %d kit blocks (%d houses that show)" % [total, shown])
+		var layer = b._back_layer
+		behind = behind and layer.get_parent() == host and absf(layer.position.x - layer.origin.x) <= back_layer.MAX_SHIFT
+		var sp: Vector2 = b.kit_span()
+		var lo := int(round((sp.x - b.global_position.x) * 2.0))
+		var hi := int(round((sp.y - b.global_position.x) * 2.0))
+		var reach: PackedInt32Array = back_layer.reach_for(b.kit_row(), lo, hi)
+		for it: Array in layer.items:
+			shown += 1
+			if not back_layer.fits(it[0], it[1] - lo, reach):
+				cut.append("%s in %s" % [it[0], b.name])
+	_check(behind and shown >= 30 and cut.is_empty(),
+		"second row: behind every front row and landmark, %d whole houses (none cut by a slot or a neighbour) %s" % [shown, cut])
+	var yards_ok := true
+	for n in ["yard_a_clump", "yard_b_clump"]:
+		var img: Image = load("res://assets/sprites/world/canal2/%s.png" % n).get_image()
+		var foot := 0
+		for x in img.get_width():
+			if img.get_pixel(x, img.get_height() - 1).a > 0.5:
+				foot += 1
+		var ends := 0
+		for y in img.get_height():
+			ends += int(img.get_pixel(0, y).a > 0.5) + int(img.get_pixel(img.get_width() - 1, y).a > 0.5)
+		yards_ok = yards_ok and foot > 0 and foot < 60 and ends == 0
+	var yards = map.find_children("*", "CanalBackdrop", true, false).filter(func(d): return d.kind == 2)
+	_check(yards_ok and yards.size() == 1 and String(yards[0].STRIPS[2][0]).ends_with("_clump"),
+		"backyard trees: whole clumps with round ends and trunks to the ground, no cut-off strips")
+	var details = load("res://scripts/world/street_details.gd")
+	var kit_rows = load("res://scripts/world/canal_row.gd")
+	var poles_ok := true
+	var poles := 0
+	for l in map.find_children("*", "KitLandmark", true, false):
+		if not details.LANDMARK_FLAGS.has(l.piece):
+			continue
+		var p: Vector2 = details.landmark_pole(l)
+		var img: Image = load("res://assets/sprites/world/canal2/" + String(l.piece) + ".png").get_image()
+		var col := int(round((p.x - l.span().x) * 2.0))
+		var top: float = details.STREET_Y - (kit_rows.height(l.piece) + (kit_rows.LIFT if l.on_pavement else 0)) * 0.5
+		var row := int(round((p.y - 1.0 - top) * 2.0))
+		var solid := func(x: int, y: int) -> bool:
+			return y >= 0 and y < img.get_height() and x >= 0 and x < img.get_width() and img.get_pixel(x, y).a > 0.5
+		# the pole's two art columns both rest on the roof, and right above its foot is sky
+		poles_ok = poles_ok and solid.call(col, row) and solid.call(col + 1, row) \
+			and (row == 0 or not solid.call(col, row - 1) or not solid.call(col + 1, row - 1))
+		poles += 1
+	_check(poles_ok and poles >= 3, "the landmarks' flagpoles stand on their roofs (%d)" % poles)
 	var walk_ok: bool = kit.WALKERS.size() == 8
 	for n in kit.WALKERS:
 		var w: Array = kit.WALKERS[n]
