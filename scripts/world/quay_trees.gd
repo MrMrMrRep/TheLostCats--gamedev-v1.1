@@ -5,7 +5,7 @@ extends Node2D
 ## band and the traffic (drawn after them), from the SpriteCook canal kit at
 ## 1 texel = 1 art px. They keep clear of doors, the bikes, parcels, P spots,
 ## the band's start and the openings in the house row, so nothing you need
-## is hidden.
+## is hidden, and off the steps down to the water.
 ## Origin: x 0, y = the street line.
 
 const ELMS: Array[StringName] = [&"elm_0", &"elm_1", &"elm_2", &"elm_3", &"elm_4"]
@@ -49,6 +49,8 @@ func _keep_clear() -> Array[Vector2]:
 		elif n is ParkingSpot:
 			var half: float = n.width * 0.5 + 30.0
 			out.append(Vector2(x - half, x + half))
+		elif n is QuaySteps:                # the steps down to the water
+			out.append(n.span())
 		elif n is SideOpening:              # keep the view into it free
 			var half: float = (n.span().y - n.span().x) * 0.3
 			out.append(Vector2(x - half, x + half))

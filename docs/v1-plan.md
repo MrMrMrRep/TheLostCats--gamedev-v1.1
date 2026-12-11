@@ -230,4 +230,4 @@ Updated for the skill set v2 (2026-10-28, [`skills.md`](skills.md)):
 tools/run_tests.sh
 ```
 
-Runs every `tests/test_*.gd` headless (`tools/run_tests.sh test_world` for one). It uses `godot` or `Summer` from PATH; on a Mac set `GODOT=/Applications/Summer.app/Contents/MacOS/Summer`. CI runs the same script on every push and PR (`.github/workflows/tests.yml`).
+Runs every `tests/test_*.gd` headless (`tools/run_tests.sh test_world` for one). It uses `godot` or `Summer` from PATH; on a Mac set `GODOT=/Applications/Summer.app/Contents/MacOS/Summer`. `--quick` skips the slow test_world. CI runs the same script on PRs and on `main` (`.github/workflows/tests.yml`).
