@@ -107,7 +107,8 @@ func _ready() -> void:
 	canal.position = Vector2(0, GROUND_Y)
 	canal.z_index = $Water.z_index
 	add_child(canal)
-	move_child(canal, $Water.get_index() + 1)
+	var front: Node = get_node_or_null("Houseboats")   # over the moored boats: it sails further out, nearer to us
+	move_child(canal, (front if front else $Water).get_index() + 1)
 	var details := WorldStreetDetails.new() # chimney smoke, flags, curtains, pigeons on the roofs
 	details.name = "StreetDetails"
 	details.map = self
