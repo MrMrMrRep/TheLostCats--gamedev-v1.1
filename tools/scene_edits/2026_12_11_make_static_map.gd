@@ -3,16 +3,19 @@ extends SceneTree
 ## the Static's overworld. Same view as the city's world map (sky, the far
 ## side, the road the band walks, a mirror of water below), its colours from
 ## the user's references ("Static overworld map1/2", docs/art-style.md §3b),
-## drawn by SpriteCook (StaticScenery, preset "map"). One long room: the van
-## and Geordie where the static dropped them (west), the road east past the
-## eye in the sea, the transmitter tower at the end; its doorway is the way
-## into Sync Signal (Room 1, by the van: Geordie drives it round).
+## drawn by SpriteCook (StaticScenery, preset "map"). One long room (9,600 px,
+## doubled to the west 2026-12-12): the arrival (StaticArrival) drives the van
+## in from the west until it breaks down at VAN_X; the band gets out there,
+## Geordie stays at the bonnet; the road east past the eye in the sea, the
+## transmitter tower at the end; its doorway is the way into Sync Signal
+## (Room 1, by the van: Geordie got it going and drove it round).
 ## Run: godot --headless --path . --script res://tools/scene_edits/2026_12_11_make_static_map.gd
 ## It overwrites the map: after that, edit it in the editor.
 
 const PATH := "res://scenes/world/static_map.tscn"
 const T := 24
-const COLS := 200                           # 4800 px: a walk
+const COLS := 400                           # 9600 px: the van crawls the west part, the band walks the rest
+const VAN_X := 2000.0                       # where the van breaks down (the arrival drives it here)
 const ROWS := 15
 const FLOOR_ROW := 9                        # the road's walking line: y 216
 const SYNC_SIGNAL := "res://scenes/levels/sync_signal.tscn"
@@ -48,15 +51,14 @@ func _initialize() -> void:
 	room.set("bounds", Rect2i(0, 0, w, ROWS * T))
 	_add(rooms, room, "Road")
 	var floor_y := FLOOR_ROW * T
-	var van := _obj("res://scripts/props/static/static_van.gd", "Van", Vector2(150, floor_y), Node2D)
-	van.z_index = -1
-	_obj("res://scripts/story/level_npc.gd", "Geordie", Vector2(236, floor_y), Area2D, {"speaker": "Geordie",
-		"frames": load("res://assets/sprites/characters/npc_geordie/npc_geordie_frames.tres"), "face_left": false,
-		"lines": PackedStringArray(["Engine's fine. Radio's dead. The road's the only thing out here that goes anywhere.",
-			"See the tower at the end? That's where the signal comes from. Walk it, I'll bring the van round.",
-			"And don't look at the eye in the water. It looks back."])})
+	var van := _obj("res://scripts/props/static/static_van.gd", "Van", Vector2(VAN_X, floor_y), Node2D, {"broken": true, "lights": false})
+	# (z 0: after the scenery, which is the scene's first child; before the band)
+	var arrival := load("res://scripts/story/static_arrival.gd")
+	_obj("res://scripts/story/level_npc.gd", "Geordie", Vector2(VAN_X + arrival.GEORDIE_AT, floor_y), Area2D, {"speaker": "Geordie",
+		"frames": load("res://assets/sprites/characters/npc_geordie/npc_geordie_frames.tres"), "face_left": true,
+		"lines": PackedStringArray(arrival.FIX_LINES)})
 	var start := Marker2D.new()
-	start.position = Vector2(320, floor_y)
+	start.position = Vector2(VAN_X + 80.0, floor_y)
 	_add(room, start, "Start")
 	var door_x := w - 240.0 + StaticSceneryPresets.MAP_TOWER_DOOR.x
 	_obj("res://scripts/levels/door.gd", "TowerDoor", Vector2(door_x, floor_y), Area2D, {"target_scene": SYNC_SIGNAL,
@@ -73,6 +75,11 @@ func _initialize() -> void:
 	scene.set("music", &"static_ambient")
 	scene.set("camera_zoom", Vector2.ONE)   # the city map's wide shot (levels are 2x)
 	_add(scene, load("res://scenes/characters/band.tscn").instantiate(), "Band")
+	var intro := Node.new()
+	intro.set_script(arrival)
+	intro.set("van", NodePath("../Rooms/Road/Van"))
+	intro.set("geordie", NodePath("../Rooms/Road/Geordie"))
+	_add(scene, intro, "Arrival")
 	_add(scene, load("res://scenes/ui/hud.tscn").instantiate(), "HUD")
 	_add(scene, load("res://scenes/ui/debug_overlay.tscn").instantiate(), "DebugOverlay")
 	var ps := PackedScene.new()

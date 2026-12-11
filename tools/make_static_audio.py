@@ -6,7 +6,8 @@ samples, no AI.
   audio/music/radio_detuned.wav   the film's van radio: a tune that drifts
                                   off station (loops)
   audio/sfx/*.wav                 the Signal Rewire minigame, the props and
-                                  the film's cues (see EFFECTS below)
+                                  the film's cues (see EFFECTS below); van_*
+                                  and steam_hiss: the Static map's arrival
 Re-run to rebuild: python3 tools/make_static_audio.py
 """
 import math, os, random, sys
@@ -139,6 +140,86 @@ def effects():
     add(b, 0, 2.0, note(45), "square", 0.12, 0.002, 0.8)
     add(b, 0, 2.0, note(57), "pulse", 0.08, 0.002, 0.6)
     noise(b, 0, 0.3, 0.5, 0.1, 0.3); out["title_hit"] = b
+    out.update(van_effects())
+    return out
+
+
+def engine(buf, start, length, rpm_hz, vol, misfire=0.0):
+    """A worn diesel: a low saw thumping at the firing rate, a misfire now and then."""
+    n = int(length * RATE)
+    ph = 0.0
+    fire = 0.0
+    skip = False
+    for i in range(n):
+        t = i / RATE
+        ph += rpm_hz * 2.0 / RATE
+        fire += rpm_hz / RATE
+        if fire >= 1.0:
+            fire -= 1.0
+            skip = random.random() < misfire
+        thump = 0.0 if skip else math.exp(-fire * 5.0)
+        v = (0.55 * (2 * (ph % 1.0) - 1) + 0.45 * math.sin(2 * math.pi * rpm_hz * 0.5 * t)) * (0.35 + 0.65 * thump)
+        env = min(1.0, t / 0.05) * min(1.0, (length - t) / 0.05)
+        k = start + i
+        if 0 <= k < len(buf):
+            buf[k] += v * vol * env
+
+
+def van_effects():
+    """The van in the Static map's arrival (StaticArrival)."""
+    out = {}
+    # the engine, idling along (loops: whole firing cycles, no fade at the ends)
+    b = sfx(2.0)
+    n = len(b)
+    ph = 0.0
+    for i in range(n):
+        t = i / RATE
+        ph += 44.0 / RATE
+        fire = (t * 22.0) % 1.0
+        b[i] = (0.5 * (2 * (ph % 1.0) - 1) + 0.5 * math.sin(2 * math.pi * 22.0 * t)) * (0.4 + 0.6 * math.exp(-fire * 5.0)) * 0.32
+    hiss(b, 0, 2.0, 0.03, 0.85)
+    out["van_engine"] = b
+    # coughing: the engine stumbles, misfires, catches, stumbles
+    b = sfx(1.6)
+    engine(b, 0, 1.6, 20.0, 0.3, misfire=0.45)
+    for at in (0.25, 0.7, 1.15):
+        noise(b, int(at * RATE), 0.12, 0.55, 0.04, 0.5)
+        add(b, int(at * RATE), 0.1, 70, "square", 0.25, 0.001, 0.04, slide=-2.0)
+    out["van_sputter"] = b
+    # a metal clunk in the engine bay, a rattle after it
+    b = sfx(1.0)
+    noise(b, 0, 0.25, 0.8, 0.06, 0.4)
+    add(b, 0, 0.4, 120, "square", 0.35, 0.001, 0.12, slide=-1.2)
+    add(b, 0, 0.6, 233, "tri", 0.2, 0.001, 0.2)
+    add(b, 0, 0.6, 337, "tri", 0.14, 0.001, 0.15)
+    for i in range(7):
+        noise(b, int((0.3 + i * 0.07) * RATE), 0.04, 0.25 * (1 - i / 8), 0.015, 0.2)
+    out["van_clunk"] = b
+    # the weird one: a belt squealing off key, warbling down into the static
+    b = sfx(2.4)
+    add(b, 0, 2.2, 1400, "saw", 0.10, 0.02, release=0.5, slide=-0.32, vib=0.08)
+    add(b, 0, 2.2, 1430, "sine", 0.14, 0.02, release=0.5, slide=-0.34, vib=0.11)
+    add(b, int(0.4 * RATE), 1.8, 92, "square", 0.12, 0.05, release=0.6, slide=0.5, vib=0.2)
+    hiss(b, 0, 2.4, 0.12, 0.3, 0.8)
+    out["van_groan"] = b
+    # dying: the engine winds down and stops, a last knock
+    b = sfx(2.6)
+    n = int(2.2 * RATE)
+    ph = 0.0
+    for i in range(n):
+        t = i / RATE
+        hz = 22.0 * (1 - t / 2.4)
+        ph += hz * 2.0 / RATE
+        fire = (ph / 2.0) % 1.0
+        b[i] += (2 * (ph % 1.0) - 1) * (0.35 + 0.65 * math.exp(-fire * 5.0)) * 0.34 * (1 - t / 2.3)
+    noise(b, int(2.2 * RATE), 0.2, 0.5, 0.05, 0.6)
+    add(b, int(2.2 * RATE), 0.3, 60, "sine", 0.5, 0.001, 0.1)
+    out["van_die"] = b
+    # steam out from under the bonnet
+    b = sfx(2.0)
+    noise(b, 0, 2.0, 0.35, 1.2, 0.15)
+    hiss(b, 0, 2.0, 0.12, 0.9, 0.1)
+    out["steam_hiss"] = b
     return out
 
 
