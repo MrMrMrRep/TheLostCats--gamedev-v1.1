@@ -1,7 +1,10 @@
 #!/bin/bash
-# Runs every headless test in tests/ (or the ones named) and fails if any fails.
-#   tools/run_tests.sh                 all tests
-#   tools/run_tests.sh test_world      one test
+# Runs the headless tests in tests/ (or the ones named) and fails if any fails.
+#   tools/run_tests.sh                 all tests, in parallel
+#   tools/run_tests.sh --quick         all but the slow ones (test_world)
+#   tools/run_tests.sh --slow          only the slow ones
+#   tools/run_tests.sh test_world      the ones named
+# JOBS sets how many run at once (default: CPU count, at most 4).
 # GODOT overrides the binary (default: godot, then Summer).
 set -uo pipefail
 
@@ -11,37 +14,87 @@ if [ -z "$GODOT" ]; then
   echo "No Godot binary: install Godot 4.7.2 or set GODOT=..." >&2
   exit 2
 fi
+SLOW=(test_world)                         # the whole map: minutes, not seconds
 
-if [ ! -d .godot/imported ]; then
+# Import when anything changed since the last import: new scripts (class
+# names) or assets that aren't imported yet fail tests for no real reason.
+STAMP=.godot/.tests_imported
+if [ ! -f "$STAMP" ] || [ -n "$(find scripts scenes resources assets shaders tests project.godot \
+    -newer "$STAMP" \( -name '*.gd' -o -name '*.tscn' -o -name '*.tres' -o -name '*.png' -o -name '*.wav' \
+    -o -name '*.ogg' -o -name '*.gdshader' -o -name '*.ttf' -o -name project.godot \) -print -quit 2>/dev/null)" ]; then
+  echo "Importing (scripts or assets changed)..."
   "$GODOT" --headless --disable-crash-handler --path . --import >/dev/null 2>&1
+  touch "$STAMP"
 fi
 
-if [ $# -gt 0 ]; then
-  tests=("$@")
-else
-  tests=()
-  for f in tests/test_*.gd; do tests+=("$(basename "$f" .gd)"); done
+mode=all
+tests=()
+for a in "$@"; do
+  case "$a" in
+    --quick) mode=quick ;;
+    --slow) mode=slow ;;
+    *) tests+=("${a%.gd}") ;;
+  esac
+done
+if [ ${#tests[@]} -eq 0 ]; then
+  for f in tests/test_*.gd; do
+    t="$(basename "$f" .gd)"
+    slow=0
+    for s in "${SLOW[@]}"; do [ "$t" = "$s" ] && slow=1; done
+    if [ $mode = all ] || { [ $mode = quick ] && [ $slow = 0 ]; } || { [ $mode = slow ] && [ $slow = 1 ]; }; then
+      tests+=("$t")
+    fi
+  done
+  # The slow ones first, so the quick ones run alongside them.
+  ordered=()
+  for t in "${tests[@]}"; do for s in "${SLOW[@]}"; do [ "$t" = "$s" ] && ordered+=("$t"); done; done
+  for t in "${tests[@]}"; do
+    slow=0
+    for s in "${SLOW[@]}"; do [ "$t" = "$s" ] && slow=1; done
+    [ $slow = 0 ] && ordered+=("$t")
+  done
+  tests=("${ordered[@]}")
 fi
+
+jobs="${JOBS:-$(nproc 2>/dev/null || echo 2)}"
+[ "$jobs" -gt 4 ] && jobs=4
+dir="$(mktemp -d)"
+trap 'rm -rf "$dir"' EXIT
+
+run_one() {
+  local t="$1"
+  timeout 600 "$GODOT" --headless --disable-crash-handler --path . --script "res://tests/$t.gd" >"$dir/$t.log" 2>&1
+  echo $? >"$dir/$t.code"
+}
+
+start=$SECONDS
+running=0
+for t in "${tests[@]}"; do
+  run_one "$t" &
+  running=$((running + 1))
+  if [ $running -ge "$jobs" ]; then
+    wait -n
+    running=$((running - 1))
+  fi
+done
+wait
 
 failed=()
 for t in "${tests[@]}"; do
-  t="${t%.gd}"
-  log="$(mktemp)"
-  timeout 600 "$GODOT" --headless --disable-crash-handler --path . --script "res://tests/$t.gd" >"$log" 2>&1
-  code=$?
+  code="$(cat "$dir/$t.code" 2>/dev/null || echo 1)"
+  log="$dir/$t.log"
   # Tests exit 1 on a failed check; most also print "FAILURES: n".
-  if [ $code -eq 0 ] && ! grep -qE "FAILURES: [1-9]" "$log"; then
+  if [ "$code" -eq 0 ] && ! grep -qE "FAILURES: [1-9]" "$log"; then
     echo "PASS  $t ($(grep -cE '^ +(ok|PASS) ' "$log") checks)"
   else
     echo "FAIL  $t (exit $code)"
-    grep -E "FAIL|ERROR|SCRIPT ERROR|FAILURES" "$log" | head -40
+    grep -E "FAIL|SCRIPT ERROR|FAILURES" "$log" | head -40
     failed+=("$t")
   fi
-  rm -f "$log"
 done
 
 if [ ${#failed[@]} -gt 0 ]; then
-  echo "${#failed[@]} of ${#tests[@]} tests failed: ${failed[*]}"
+  echo "${#failed[@]} of ${#tests[@]} tests failed: ${failed[*]} ($((SECONDS - start)) s)"
   exit 1
 fi
-echo "All ${#tests[@]} tests passed."
+echo "All ${#tests[@]} tests passed ($((SECONDS - start)) s)."

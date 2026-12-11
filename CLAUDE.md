@@ -8,13 +8,13 @@ Start with `docs/project-plan.md` (status, issues, next steps) and `docs/skills.
 ```bash
 tools/install_godot.sh                                   # Linux: Godot 4.7.2 (cloud sessions: done by the SessionStart hook)
 godot --headless --disable-crash-handler --path . --import   # after new assets
-tools/run_tests.sh                                       # all headless tests; tools/run_tests.sh test_world for one
+tools/run_tests.sh                                       # all headless tests, in parallel (~5 min); --quick skips test_world (~1.5 min); or name one: test_world
 godot --display-driver x11 --rendering-driver opengl3 --rendering-method gl_compatibility --audio-driver Dummy --path .   # play (no GPU)
 ```
-CI: `.github/workflows/tests.yml` (every push/PR), `.github/workflows/web.yml` (push to `main` → tests → Web export → `gh-pages`).
+CI: `.github/workflows/tests.yml` (PRs and `main`: quick and slow suites side by side), `.github/workflows/web.yml` (after Tests pass on `main` → Web export → `gh-pages`; no second test run).
 
 ## Rules
-- Run `tools/run_tests.sh` before committing gameplay changes; add checks to the matching `tests/test_*.gd` (keep `EXPECTED_CHECKS` right).
+- Run `tools/run_tests.sh` before committing gameplay changes (`--quick` is enough when the map/world isn't touched); add checks to the matching `tests/test_*.gd` (keep `EXPECTED_CHECKS` right).
 - Tunable numbers live in `resources/config/*.tres` and `resources/profiles/*.tres`, not in scripts.
 - Skills: shared moves in `scripts/characters/band_member.gd`, per member in `scripts/abilities/`. Change a skill → update `docs/skills.md` and `tests/test_abilities.gd`.
 - `scenes/world/world_map.tscn` is hand-edited in the editor. **Never run `tools/build_world_map.gd`** (retired; it would wipe the edits). Don't rename `Start`, the markers, `Band`, `MapHud`, `DialogueBox`, `Birds`, `Places`.

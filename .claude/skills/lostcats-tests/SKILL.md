@@ -7,13 +7,15 @@ description: Run and write The Lost Cats headless Godot tests (tests/test_*.gd).
 
 ## Run
 ```bash
-tools/run_tests.sh               # all tests, PASS/FAIL per file
+tools/run_tests.sh               # all tests, in parallel (JOBS, max 4), PASS/FAIL per file
+tools/run_tests.sh --quick       # all but the slow test_world (~1.5 min)
+tools/run_tests.sh --slow        # only test_world
 tools/run_tests.sh test_world    # one test
 ```
 - Needs `godot` (Godot 4.7.2) on PATH. Cloud sessions get it from `.claude/hooks/session-start.sh`; elsewhere run `tools/install_godot.sh` (Linux) or set `GODOT=/Applications/Summer.app/Contents/MacOS/Summer`.
-- New assets? Re-import first: `godot --headless --disable-crash-handler --path . --import`.
-- A test passes when it exits 0 (and doesn't print a non-zero `FAILURES:` line). The whole suite takes ~5 min.
-- CI runs the same script (`.github/workflows/tests.yml`) on every push and PR; the web deploy only publishes when it passes.
+- The script re-imports by itself when scripts or assets are newer than its last import (`.godot/.tests_imported`), so new class names and new pngs don't fail tests after a merge.
+- A test passes when it exits 0 (and doesn't print a non-zero `FAILURES:` line). The whole suite takes ~5 min (test_world alone; the rest run beside it).
+- CI runs the same script (`.github/workflows/tests.yml`) on PRs and on `main`, as two jobs side by side (`--quick`, `--slow`), with the import cached; the web deploy starts only when it passes on `main`.
 
 ## Write a test
 Copy the shape of an existing file (e.g. `tests/test_venue_puzzle.gd`):

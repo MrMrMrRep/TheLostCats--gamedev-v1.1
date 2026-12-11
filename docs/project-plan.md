@@ -57,9 +57,9 @@ Full version: `docs/art-style.md`, `docs/city-layout.md`.
 | Display | 640×360 viewport, integer scaling, nearest filter, pixel snap |
 | Autoloads | `Game` (state, quest flags), `SceneRouter` (doors + fades), `Audio` (crossfade, SFX), `Pause`, `TouchPad` (on-screen gamepad for phones) |
 | Data | All tunables in `resources/config/*.tres` and `resources/profiles/*.tres` (hot-reload while running from Summer) |
-| Hosting | **GitHub Pages** from the `gh-pages` branch: https://mrmrmrrep.github.io/TheLostCats--gamedev-v1.1/, published by `.github/workflows/web.yml` on every push to `main` |
+| Hosting | **GitHub Pages** from the `gh-pages` branch: https://mrmrmrrep.github.io/TheLostCats--gamedev-v1.1/, published by `.github/workflows/web.yml` after Tests pass on `main` |
 | Other export | `summer.games` preset (writes `TheLostCats -gamedev-v1.1.zip` into the repo root; now git-ignored) |
-| CI | `.github/workflows/tests.yml`: all headless tests on every push and PR (`tools/run_tests.sh`, Godot via `tools/install_godot.sh`) |
+| CI | `.github/workflows/tests.yml`: all headless tests on PRs and on `main`, quick and slow suites side by side (`tools/run_tests.sh --quick` / `--slow`, Godot via `tools/install_godot.sh`, import cached) |
 | Assets repo | `the-lost-cats--assets` (separate repo): finished band sprites, copied in by `tools/sync_sprites.sh` |
 
 **MCP servers / external services** (`.cursor/mcp.json`)

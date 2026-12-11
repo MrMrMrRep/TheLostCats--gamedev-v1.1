@@ -1,8 +1,11 @@
 name: Tests
 
+# Once per change: on pull requests and on main (the merge). Branch pushes
+# without a PR don't run it; run tools/run_tests.sh --quick locally instead.
+# Two jobs side by side: the quick suites, and the slow world test.
 on:
   push:
-    branches-ignore: [gh-pages]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -12,8 +15,13 @@ concurrency:
 
 jobs:
   headless:
+    name: headless (${{ matrix.set }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        set: [quick, slow]
     steps:
       - uses: actions/checkout@v4
 
@@ -23,10 +31,17 @@ jobs:
           path: ~/.local/share/godot
           key: godot-4.7.2-${{ hashFiles('tools/install_godot.sh') }}
 
+      - name: Cache the import (.godot)
+        uses: actions/cache@v4
+        with:
+          path: .godot
+          key: godot-import-${{ hashFiles('assets/**', 'resources/**', 'project.godot') }}
+          restore-keys: godot-import-
+
       - name: Install Godot 4.7.2
         run: |
           tools/install_godot.sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      - name: Run headless tests
-        run: tools/run_tests.sh
+      - name: Run headless tests (${{ matrix.set }})
+        run: tools/run_tests.sh --${{ matrix.set }}
