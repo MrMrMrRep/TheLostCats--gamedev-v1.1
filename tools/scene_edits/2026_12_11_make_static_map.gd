@@ -14,12 +14,17 @@ extends SceneTree
 ## Satellite Desk at CAMP_X, its plots, piles, rifts, fragments and Static
 ## Sally's booth. Before Chapter D the camp frees itself and the east wall at
 ## the tower stays (the road ends there, as before).
+## 2026-12-13 (later): the map is 28,800 px, cut into ten zones (StaticStrip),
+## each with its own ground and backdrop; the water comes up to the ground's
+## front edge (StaticSceneryPresets.MAP_WATER); a few piles and a fragment
+## out in the new zones east of the booth (the salt flats, the wire forest,
+## the drowned town).
 ## Run: godot --headless --path . --script res://tools/scene_edits/2026_12_11_make_static_map.gd
 ## It overwrites the map: after that, edit it in the editor.
 
 const PATH := "res://scenes/world/static_map.tscn"
 const T := 24
-const COLS := 750                           # 18,000 px: the van crawls the west part, the band walks to the tower (9,600), Chapter D goes on east
+const COLS := 1200                          # 28,800 px: the van crawls the west part, the band walks to the tower (9,600), Chapter D goes on east
 const VAN_X := 2000.0                       # where the van breaks down (the arrival drives it here)
 const ROWS := 15
 const FLOOR_ROW := 9                        # the road's walking line: y 216
@@ -33,8 +38,9 @@ const PLOTS := [["vanbay", -260.0], ["lance", -400.0], ["antenna", -330.0], ["an
 	["cot", 75.0], ["bench", 125.0], ["antenna", 215.0], ["lance", 330.0]]
 ## [kind, x from the Desk] (ScrapPile)
 const PILES := [["scrap2", -1450.0], ["wire", -880.0], ["scrap", -620.0], ["scrap2", 560.0], ["tubes", 840.0],
-	["scrap", 1500.0], ["wire", 2300.0], ["tubes", 3400.0]]
-const FRAGMENTS := [-2100.0, 1750.0, 3000.0]
+	["scrap", 1500.0], ["wire", 2300.0], ["tubes", 3400.0],
+	["scrap2", 7400.0], ["tubes", 10900.0], ["wire", 11600.0], ["scrap", 14300.0]]   # (the salt flats, the wire forest, the drowned town)
+const FRAGMENTS := [-2100.0, 1750.0, 3000.0, 8600.0, 15600.0]
 const RIFT := 1000.0                        # px each side of the Desk
 const SALLY_LINES := ["...kssh... is someone out there? Hello? Can you hear me?",
 	"My booth's wiring is fried. I'm stuck in the loop, love!",

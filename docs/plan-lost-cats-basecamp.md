@@ -156,8 +156,9 @@ their own form (`StaticWater`, the haze bands), so I left them as they are.
 
 - **Map**: `scenes/world/static_map.tscn` (generator
   `tools/scene_edits/2026_12_11_make_static_map.gd`, updated) grows from
-  9,600 to 18,000 px. The tower stays where it was (x 9,360); the new land
-  starts past it. Until Chapter D (Game flag `lost_cats`) the map ends at
+  9,600 to 18,000 px (then to 28,800, 2026-12-13: see "The map's zones"
+  below). The tower stays where it was (x 9,360); the new land starts past
+  it. Until Chapter D (Game flag `lost_cats`) the map ends at
   the tower as before. The arrival, the van, Geordy and the gun in the road
   stay Chapter C's.
 - **Code**: `scripts/basecamp/`:
@@ -203,3 +204,41 @@ their own form (`StaticWater`, the haze bands), so I left them as they are.
    Real Hunt, then it keeps going.
 5. **Geordy** (.docx §11): found later as a special find, or tied to the
    van's full restoration?
+
+## The map's zones (2026-12-13)
+
+The user: more variety, different zones each with its own design, not one
+road underfoot, the water up to the walking surface, far fewer dishes, a
+bigger map. Now the whole map, not only the east, is cut into zones
+(`StaticStrip.zones()`), each with its own ground strip and backdrop:
+
+| Zone | x | Ground | Backdrop |
+|---|---|---|---|
+| the causeway | 0–3,400 | asphalt (the old road) | coral peaks, the one dish group by the van, pylons, poles |
+| poppy marsh | 3,400–6,600 | red cracked clay | floating rocks, a big pylon, leaning wire poles |
+| the eye's shore | 6,600–9,600 | black basalt | the eye in the sea, peaks, the tower |
+| far side | 9,600–11,300 | asphalt | poles, pylons |
+| village | 11,300–14,100 | red cracked clay | old houses on the ridge, the fallen dish (the camp) |
+| dish field | 14,100–16,300 | rust | two dish groups, pylons |
+| the booth | 16,300–18,000 | pink cobbles | one big pylon, poles (Sally) |
+| salt flats | 18,000–21,800 | pale salt crust | wide and empty, a man by his car far off |
+| wire forest | 21,800–25,200 | dark moss | dense wire poles, big pylons |
+| drowned town | 25,200–28,800 | slate cobbles | houses half sunk in the sea, a leaning dish |
+
+- Only the sky, the moon, the far ridges and the high hanging rocks run on
+  under every zone. The dishes went from a copy every 1,600 px (two layers)
+  to five on the whole map (three dish groups, the fallen dish at the camp,
+  one leaning in the drowned town).
+- The ground is fixed to the world (`StaticScenery` `span`); where two
+  zones meet, the eastern one's edge is ragged (2 px rows, ±20 px).
+- The water (`MAP_WATER` 238, was 290 under a stone embankment) starts
+  right under the ground's front edge; the mirror shows that edge, then the
+  band from their feet up (`StaticWater`).
+- New piles (scrap, tubes, wire) and two fragments out east of the booth,
+  so the new zones are worth the walk.
+- The ground strips are cut and recoloured from SpriteCook's existing road,
+  cracked earth and embankment stones (`tools/static_art.py ground`), with
+  ramps from the Static's palette: SpriteCook's connection needed signing
+  in again, so no new drawings were made this round. Zone-specific props
+  (salt crystals, reeds, sunken roofs) are the next art to draw there.
+

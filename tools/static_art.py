@@ -13,6 +13,8 @@ crops, joins and resizes them into what the game loads:
     assets/static/level/  Sync Signal's skies and props (scenes/levels/sync_signal.tscn)
     assets/static/film/   the comic film's panels (scenes/story/static_transition.tscn)
     assets/static/camp/   Chapter D's basecamp: buildings, props, raiders, HUD icons
+    assets/static/map/ground_*.png  the zones' walking strips (StaticZones), cut and
+                          recoloured from SpriteCook's road, cracked earth and stones
 
 To change a piece: generate it again with SpriteCook, put the download in
 src/ under the same name, record its asset id in the manifest and re-run.
@@ -104,7 +106,6 @@ def build_map(rec: dict) -> None:
     save(crop(load("pylon_a")), "map/pylon.png", rec, ["pylon_a"])
     save(crop(load("poles_a")), "map/poles.png", rec, ["poles_a"])
     save(crop(load("gate_a")), "map/tower.png", rec, ["gate_a"])
-    save(load("road_a"), "map/road.png", rec, ["road_a"])
     save(crop(load("fore_a")), "map/fore.png", rec, ["fore_a"])
     eye, shut = same_canvas(crop(load("eye_a")), crop(load("eyeshut_b")))
     save(eye, "map/eye_open.png", rec, ["eye_a"])
@@ -214,13 +215,109 @@ def build_camp(rec: dict) -> None:
         save(strip(load(n), frame, f), "camp/%s.png" % out, rec, [n])
 
 
+# --- the zones' ground (2026-12-13) -----------------------------------------------------------
+# One strip per zone: what the band walks on, seen from the side, the water
+# right under its front edge. 256 px wide (tiles), GROUND_H high, its top at
+# world y 198 (the walking line, 216, is row 18); the front lip at LIP and
+# below. The surfaces are SpriteCook's (the road, the cracked earth, the
+# embankment's stones), squashed into perspective and recoloured with ramps
+# from the Static's palette (docs/art-style.md §3b).
+
+GROUND_H = 44
+LIP = 36                                    # rows 36.. : the front edge (the water starts at 40)
+RAMPS = {
+    # darkest .. lightest
+    "earth": ["#141516", "#352121", "#4a0d0a", "#7c3346", "#87433a", "#cb4a63"],
+    "basalt": ["#141516", "#1b1d1d", "#1f3132", "#223338", "#2a4b49", "#466a6b"],
+    "salt": ["#223338", "#466a6b", "#8ca6a5", "#e69a95", "#dbcfcb"],
+    "moss": ["#141516", "#1b1d1d", "#1f3132", "#223338", "#408155", "#529867"],
+    "clay": ["#141516", "#352121", "#4a0d0a", "#7c3346", "#87433a"],
+    "slate": ["#141516", "#1f3132", "#223338", "#2a6471", "#466a6b", "#8ca6a5"],
+    "rust": ["#141516", "#352121", "#352121", "#4a0d0a", "#87433a", "#96466d"],
+}
+
+
+def _hex(h: str) -> np.ndarray:
+    return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32)
+
+
+def recolour(im: Image.Image, ramp: str, gamma: float = 1.0) -> Image.Image:
+    """Luminance onto a palette ramp, ordered-dithered between its steps."""
+    a = np.asarray(im.convert("RGBA")).astype(np.float32)
+    lum = (0.3 * a[..., 0] + 0.55 * a[..., 1] + 0.15 * a[..., 2]) / 255.0
+    lo, hi = np.percentile(lum[a[..., 3] > 0], [2, 98])
+    t = np.clip((lum - lo) / max(hi - lo, 1e-3), 0, 1) ** gamma
+    cols = np.stack([_hex(c) for c in RAMPS[ramp]])
+    n = len(cols) - 1
+    h, w = t.shape
+    th = np.tile(BAYER, (h // 4 + 1, w // 4 + 1))[:h, :w]
+    idx = np.clip(np.floor(t * n + (th - 0.5) * 0.35 + 0.5), 0, n).astype(int)
+    out = a.copy()
+    out[..., :3] = cols[idx]
+    return Image.fromarray(out.astype(np.uint8))
+
+
+def squash(im: Image.Image, rows: int, back: float = 2.2) -> Image.Image:
+    """A top-down texture laid flat: `rows` rows, the far ones (top) squeezed
+    `back` times as much as the near ones (nearest rows: no blur)."""
+    a = np.asarray(im)
+    k = (np.arange(rows) + 0.5) / rows
+    # source position grows fast at the back, slowly at the front
+    u = (1 - (1 - k) ** back) if back > 1 else k
+    src = np.clip((u * a.shape[0]).astype(int), 0, a.shape[0] - 1)
+    return Image.fromarray(np.ascontiguousarray(a[src]))
+
+
+def lip(surface: Image.Image, dark: float = 0.45) -> Image.Image:
+    """The strip: the surface, then its front edge: a lit rim (light from the
+    top-left), the face darkened, a ragged top so the horizon's sea meets it."""
+    w = surface.width
+    out = np.zeros((GROUND_H, w, 4), np.uint8)
+    s = np.asarray(surface.convert("RGBA"))[:LIP]
+    out[:LIP] = s
+    face = np.asarray(surface.convert("RGBA"))[-(GROUND_H - LIP):].astype(np.float32)
+    face[..., :3] *= dark
+    out[LIP:] = face.astype(np.uint8)
+    rim = out[LIP].astype(np.float32)
+    rim[:3] = rim[:3]
+    out[LIP, :, :3] = np.clip(rim[:, :3] * 1.35 + 18, 0, 255).astype(np.uint8)
+    rng = np.random.default_rng(7)
+    edge = rng.integers(0, 3, w)
+    edge = np.minimum(edge, np.roll(edge, 1) + 1)
+    for x in range(w):
+        out[:edge[x], x, 3] = 0
+    out[..., 3] = np.where(out[..., 3] > 0, 255, 0)
+    return Image.fromarray(out)
+
+
+def build_ground(rec: dict) -> None:
+    road = load("road_a")
+    earth = load("ground_a")
+    stones = road.crop((0, 56, 256, 144))
+    asphalt = road.crop((0, 0, 256, LIP)).copy()
+    asphalt = Image.fromarray(np.concatenate([np.asarray(asphalt), np.asarray(road.crop((0, 42, 256, 50)))]))
+    save(lip(asphalt, 0.8), "map/ground_road.png", rec, ["road_a"])
+    flat = squash(earth.crop((0, 0, 256, 128)), GROUND_H)
+    save(lip(recolour(flat, "clay")), "map/ground_earth.png", rec, ["ground_a"])
+    save(lip(recolour(flat, "basalt", 0.9)), "map/ground_basalt.png", rec, ["ground_a"])
+    save(lip(recolour(flat, "salt", 0.7), 0.6), "map/ground_salt.png", rec, ["ground_a"])
+    save(lip(recolour(squash(earth.crop((0, 128, 256, 256)), GROUND_H), "moss", 1.1)), "map/ground_moss.png", rec, ["ground_a"])
+    cob = squash(stones, GROUND_H, 1.6)
+    save(lip(cob, 0.5), "map/ground_cobbles.png", rec, ["road_a"])
+    save(lip(recolour(cob, "slate"), 0.5), "map/ground_slate.png", rec, ["road_a"])
+    # (no scrap drawn into it: it would read as piles to pick up)
+    rusty = recolour(squash(earth.crop((0, 64, 256, 192)), GROUND_H), "rust", 1.2)
+    save(lip(rusty), "map/ground_rust.png", rec, ["ground_a"])
+
+
 def main() -> None:
-    parts = sys.argv[1:] or ["map", "level", "film", "camp"]
+    parts = sys.argv[1:] or ["map", "level", "film", "camp", "ground"]
     manifest = BASE / "spritecook-assets.json"
     data = json.loads(manifest.read_text())
     out = data.setdefault("outputs", {})
     for part in parts:
-        {"map": build_map, "level": build_level, "film": build_film, "camp": build_camp}[part](out)
+        {"map": build_map, "level": build_level, "film": build_film, "camp": build_camp,
+         "ground": build_ground}[part](out)
     manifest.write_text(json.dumps(data, indent=1) + "\n")
 
 

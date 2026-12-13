@@ -245,16 +245,6 @@
     251
    ]
   },
-  "map/road.png": {
-   "from": [
-    "road_a"
-   ],
-   "sha12": "50f1769d3072",
-   "size": [
-    256,
-    144
-   ]
-  },
   "map/fore.png": {
    "from": [
     "fore_a"
@@ -853,6 +843,86 @@
    "size": [
     288,
     36
+   ]
+  },
+  "map/ground_road.png": {
+   "from": [
+    "road_a"
+   ],
+   "sha12": "133cd94236c2",
+   "size": [
+    256,
+    44
+   ]
+  },
+  "map/ground_earth.png": {
+   "from": [
+    "ground_a"
+   ],
+   "sha12": "943b5308c806",
+   "size": [
+    256,
+    44
+   ]
+  },
+  "map/ground_basalt.png": {
+   "from": [
+    "ground_a"
+   ],
+   "sha12": "6ee8336146a0",
+   "size": [
+    256,
+    44
+   ]
+  },
+  "map/ground_salt.png": {
+   "from": [
+    "ground_a"
+   ],
+   "sha12": "56cbad726197",
+   "size": [
+    256,
+    44
+   ]
+  },
+  "map/ground_moss.png": {
+   "from": [
+    "ground_a"
+   ],
+   "sha12": "c7b216c559ff",
+   "size": [
+    256,
+    44
+   ]
+  },
+  "map/ground_cobbles.png": {
+   "from": [
+    "road_a"
+   ],
+   "sha12": "032c35166281",
+   "size": [
+    256,
+    44
+   ]
+  },
+  "map/ground_slate.png": {
+   "from": [
+    "road_a"
+   ],
+   "sha12": "77b6671bd4e2",
+   "size": [
+    256,
+    44
+   ]
+  },
+  "map/ground_rust.png": {
+   "from": [
+    "ground_a"
+   ],
+   "sha12": "03bb3f04a680",
+   "size": [
+    256,
+    44
    ]
   }
  }

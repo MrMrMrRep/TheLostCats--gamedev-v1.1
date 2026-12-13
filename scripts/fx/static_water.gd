@@ -1,7 +1,7 @@
 @tool
 class_name StaticWater
 extends WorldWater
-## The void sea under the Static map's road: the canal's live mirror
+## The void sea right under the Static map's ground: the canal's live mirror
 ## (shaders/water_reflection.gdshader) in the Static's petrol and ink, always
 ## at night, with the green moon's streak. No day cycle out here.
 
@@ -11,8 +11,9 @@ extends WorldWater
 func _init() -> void:
 	water_color = Color("1f3132")
 	deep_color = Color("141516")
-	street_gap = 76.0                       # the mirror starts at the band's feet (the wall face isn't mirrored)
-	quay_rows = 0.0
+	# the ground's front edge mirrored first, then on from the band's feet
+	quay_rows = 4.0
+	street_gap = StaticSceneryPresets.MAP_WATER - StaticSceneryPresets.MAP_FLOOR
 	wobble = 1.4
 	light_gain = 2.6
 	glints = 0.6
