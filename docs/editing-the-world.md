@@ -235,8 +235,15 @@ which broadcasts) makes `audio/stations/` and `resources/radio/stations.json`.
 | knockout_scrap_loss, night_lost_scrap_loss | 25%, 30% | Losing |
 
 Where things stand (the Desk, plots, piles, rifts, Sally) is in the scene
-(`scenes/world/static_map.tscn`, `Rooms/Road/Camp`); the far scenery's zones
-are `scripts/basecamp/static_strip.gd`.
+(`scenes/world/static_map.tscn`, `Rooms/Road/Camp`). The map's zones are
+`scripts/basecamp/static_strip.gd` (`zones()`): ten of them from x 0 to
+28,800, each `[name, x0, x1, ground, layers]`. The ground is one of
+`assets/static/map/ground_*.png` (made by `python3 -I tools/static_art.py
+ground` from SpriteCook's road, cracked earth and stones); a layer's copies
+are placed at a fixed spot or scattered (`scatter`: min gap, max gap, seed).
+To move a zone's border, change its x0 and the zone before it's x1 together.
+The water's line is `StaticSceneryPresets.MAP_WATER` (238: right under the
+ground's front edge).
 
 ### map_camera_config.tres: the world map camera
 | Value | Now | Meaning |

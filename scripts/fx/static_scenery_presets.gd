@@ -3,8 +3,9 @@ extends RefCounted
 ## The layer lists StaticScenery draws (see its header for the keys), back to
 ## front. The art is SpriteCook's, composed by tools/static_art.py.
 ##   map        the Static overworld (scenes/world/static_map.tscn): a starry
-##              ink sky, the green moon, hanging rocks, teal ridges and coral
-##              peaks in a void sea, the eye, pylons, dishes, poles, the road
+##              ink sky, the green moon, far ridges and rocks over a void sea,
+##              then the zones (StaticStrip: each its own ground and backdrop),
+##              the tower, rocks in the water in front
 ##   r1 .. r5   Sync Signal's rooms (one mood each): a dusk sky, pylons, dish
 ##              arrays, cable poles, a man by his car, a red flower field
 
@@ -12,9 +13,9 @@ const M := "res://assets/static/map/"
 const L := "res://assets/static/level/"
 
 ## Where the Static map's road and water sit (world px; the floor is at FLOOR).
-const MAP_ROAD_TOP := 198.0
+const MAP_ROAD_TOP := 198.0               # the ground strips' top (StaticStrip)
 const MAP_FLOOR := 216.0
-const MAP_WATER := 290.0
+const MAP_WATER := 238.0                   # right under the ground's front edge (it was 290, under a stone wall, till 2026-12-13)
 const MAP_HORIZON := 172.0
 const MAP_TOWER_DOOR := Vector2(62, 222)    # the doorway in tower.png (px)
 const MAP_TOWER_X := 9360.0                 # tower.png's left edge (the map went on east of it in Chapter D)
@@ -61,29 +62,16 @@ static func _map(size: Vector2) -> Array:
 		# the void sea up to the road: still, a lighter line at the horizon
 		{"grad": [Color("2a4b49"), Color("1f3132")], "h": 40.0, "at": Vector2(0, _my(MAP_ROAD_TOP + 10)), "f": Vector2(1, 0)},
 		{"grad": [Color("466a6b"), Color("2a4b49")], "h": 2.0, "at": Vector2(0, _my(MAP_HORIZON - 6)), "f": Vector2(1, 0)},
-		{"tex": M + "hang_a.png", "f": Vector2(0.15, 0), "s": 0.72, "at": Vector2(700, _my(118)), "rep": 1700.0, "bob": Vector2(4, 7.0)},
-		{"tex": M + "eye_open.png", "tex2": M + "eye_shut.png", "f": Vector2(0.2, 0), "s": 0.8, "at": Vector2(1150, _my(MAP_HORIZON + 26)),
-			"rep": 2300.0, "blink": Vector2(7.0, 0.35)},
-		{"tex": M + "peaks2_b.png", "f": Vector2(0.26, 0), "s": 0.8, "at": Vector2(-60, _my(MAP_ROAD_TOP + 4)), "rep": 1900.0},
-		{"tex": M + "peaks_a.png", "f": Vector2(0.3, 0), "at": Vector2(560, _my(MAP_ROAD_TOP + 2)), "rep": 1500.0},
-		{"tex": M + "peaks2_a.png", "f": Vector2(0.34, 0), "s": 0.85, "at": Vector2(1250, _my(MAP_ROAD_TOP + 6)), "rep": 2100.0},
-		{"tex": M + "peaks_b.png", "f": Vector2(0.38, 0), "s": 0.8, "at": Vector2(1900, _my(MAP_ROAD_TOP + 4)), "rep": 2500.0},
-		{"tex": M + "dishes_b.png", "f": Vector2(0.55, 0), "s": 0.8, "at": Vector2(380, _my(MAP_ROAD_TOP + 6)), "rep": 1600.0},
-		{"tex": M + "pylon.png", "f": Vector2(0.6, 0), "s": 0.8, "at": Vector2(140, _my(MAP_ROAD_TOP + 4)), "rep": 900.0,
-			"lights": [[Vector2(46, 2), RED, 2.2]]},
-		{"tex": M + "dishes_a.png", "f": Vector2(0.65, 0), "s": 0.9, "at": Vector2(1100, _my(MAP_ROAD_TOP + 6)), "rep": 1600.0},
-		{"tex": M + "poles.png", "f": Vector2(0.85, 0), "s": 0.8, "at": Vector2(700, _my(MAP_ROAD_TOP + 8)), "rep": 1300.0},
-		{"tex": M + "road.png", "f": Vector2.ONE, "at": Vector2(0, _my(MAP_ROAD_TOP + 144)), "rep": 256.0},
 		{"tex": M + "tower.png", "f": Vector2.ONE, "at": Vector2(MAP_TOWER_X, _my(MAP_FLOOR + 4)),
 			"lights": [[Vector2(52, 2), RED, 1.6], [Vector2(62, 205), TEAL, 3.0]]},
 		{"tex": M + "fore.png", "f": Vector2(1.35, 0), "at": Vector2(0, _my(318 + 145)), "rep": 512.0, "front": true,
 			"mod": Color(0.7, 0.75, 0.78)},
 	]
-	# east of the tower (Chapter D): the zones of StaticStrip, behind the road
-	var road := out.find_custom(func(l: Dictionary) -> bool: return String(l.get("tex", "")).ends_with("road.png"))
-	var strip := StaticStrip.layers(w)
-	for i in strip.size():
-		out.insert(road + i, strip[i])
+	# the zones (StaticStrip): each one's backdrop and ground, before the tower
+	var tower := out.find_custom(func(l: Dictionary) -> bool: return String(l.get("tex", "")).ends_with("tower.png"))
+	var zoned := StaticStrip.layers(w)
+	for i in zoned.size():
+		out.insert(tower + i, zoned[i])
 	return out
 
 

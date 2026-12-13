@@ -11,7 +11,7 @@ extends SceneTree
 ## Run: godot --headless --path . --script res://tests/test_basecamp.gd
 ## Game classes stay untyped (see test_level.gd).
 
-const EXPECTED_CHECKS := 46
+const EXPECTED_CHECKS := 50
 const MAP := "res://scenes/world/static_map.tscn"
 
 var failures := 0
@@ -59,18 +59,35 @@ func _test_strip() -> void:
 	var strip = load("res://scripts/basecamp/static_strip.gd")
 	var z: Array = strip.zones()
 	var joined := true
-	for i in range(1, z.size()):
-		joined = joined and is_equal_approx(z[i][1], z[i - 1][2])
-	_check(is_equal_approx(z[0][1], 9600.0) and is_equal_approx(z[-1][2], 18000.0) and joined,
-		"the strip's zones run on from the tower to the end of the road, no gaps")
+	var grounds := {}
+	for i in z.size():
+		grounds[z[i][3]] = true
+		if i > 0:
+			joined = joined and is_equal_approx(z[i][1], z[i - 1][2]) and z[i][3] != z[i - 1][3]
+	_check(is_equal_approx(z[0][1], 0.0) and is_equal_approx(z[-1][2], 28800.0) and joined and z.size() >= 10,
+		"the zones run the whole map (28,800 px), no gaps, no two grounds alike side by side")
+	_check(grounds.size() >= 7 and grounds.keys().all(func(g): return ResourceLoader.exists("res://assets/static/map/" + g)),
+		"at least seven kinds of ground, all drawn")
 	var presets = load("res://scripts/fx/static_scenery_presets.gd")
 	var short: Array = presets.layers(&"map", Vector2(9600, 360))
-	var long: Array = presets.layers(&"map", Vector2(18000, 360))
+	var long: Array = presets.layers(&"map", Vector2(28800, 360))
+	var spans = func(ls: Array) -> Array: return ls.filter(func(l): return l.has("span"))
+	_check(spans.call(short).size() == 3 and spans.call(short).all(func(l): return l.span.y <= 9600.0)
+		and spans.call(long).size() == z.size() and long.all(func(l): return not String(l.get("tex", "")).ends_with("/road.png")),
+		"each zone brings its own ground (no one road under all of it)")
+	var dishes = long.filter(func(l): return String(l.get("tex", "")).contains("dish"))
+	_check(dishes.size() <= 6 and dishes.all(func(l): return not l.has("scatter") and float(l.get("rep", 0.0)) == 0.0),
+		"the dishes are rare: a handful on the whole map, none repeating")
+	var fs: Array = long.filter(func(l): return l.has("zone")).map(func(l): return l.f.x)
+	var sorted := fs.duplicate()
+	sorted.sort()
+	_check(fs == sorted, "the zones' backdrops draw far before near")
 	var tower = long.filter(func(l): return String(l.get("tex", "")).ends_with("tower.png"))
-	_check(short.all(func(l): return not l.has("zone")) and long.filter(func(l): return l.has("zone")).size() >= 8,
-		"the zones' layers only on a map that goes past the tower")
 	_check(tower.size() == 1 and is_equal_approx(tower[0].at.x, 9360.0), "the tower stays where it was (x 9360)")
-	_check(strip.zone_at(12600.0) == "village" and strip.zone_at(5000.0) == "", "the camp is in the village")
+	_check(strip.zone_at(12600.0) == "village" and strip.zone_at(5000.0) == "poppy marsh" and strip.zone_at(30000.0) == "",
+		"the camp is in the village")
+	_check(presets.MAP_WATER > presets.MAP_FLOOR + 16.0 and presets.MAP_WATER <= strip.GROUND_BOTTOM,
+		"the water comes up to the ground's front edge")
 
 
 ## Chapters A-C: no camp, the road ends at the tower.
@@ -94,7 +111,7 @@ func _test_wake():
 	var m = await _load(&"Wake")
 	var camp = m.find_child("Camp", true, false)
 	var joep = m.band.active
-	_check(camp != null and camp.active and m.find_child("EastWall", true, false) == null and m.rooms()[0].bounds.end.x >= 18000,
+	_check(camp != null and camp.active and m.find_child("EastWall", true, false) == null and m.rooms()[0].bounds.end.x >= 28800,
 		"Chapter D: the camp is on, the road goes on east to 18,000")
 	_check(m.band.members.size() == 1 and joep.profile.id == &"joep" and joep.inventory.has(&"freq_gun"),
 		"Joep alone, with the frequency gun")

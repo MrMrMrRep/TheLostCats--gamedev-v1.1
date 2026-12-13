@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://vym0mrhb4fpv"
-path="res://.godot/imported/road.png-3aa88c58ef9684329dcd905476ebac4e.ctex"
+uid="uid://cwffinc8r82e8"
+path="res://.godot/imported/ground_moss.png-e2a2ee8c8160108eaddd1b469ca79f65.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/static/map/road.png"
-dest_files=["res://.godot/imported/road.png-3aa88c58ef9684329dcd905476ebac4e.ctex"]
+source_file="res://assets/static/map/ground_moss.png"
+dest_files=["res://.godot/imported/ground_moss.png-e2a2ee8c8160108eaddd1b469ca79f65.ctex"]
 
 [params]
 

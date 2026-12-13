@@ -26,12 +26,18 @@ extends Node2D
 ##            strip east of the tower)
 ##   scatter  Vector3(min gap, max gap, seed): with zone, copies a seeded
 ##            random distance apart instead of every `rep` px
+##   span     Vector2(x0, x1): only drawn between these world x (a zone's
+##            ground, f 1). Its west edge is ragged (rows of SEAM_ROW px, each
+##            up to SEAM px either side of x0) and it runs SEAM px past x1, so
+##            the next zone's ground (drawn after it) covers the join
 ##
 ## Parallax is measured from the bottom-left of the view, or with `base_view`
 ## set (the Static map) from the view's middle: then zooming (the pause
 ## menu's zoom, the arrival's close-ups) crops or widens one fixed picture
 ## instead of sliding the layers against the road.
 
+const SEAM := 20.0                          # px a span's ragged west edge reaches either side of its start
+const SEAM_ROW := 2.0                       # px high: one step of that edge
 const VIEW := Vector2(320, 180)             # in the editor: a level's 2x view (the Static map's is 640 x 360)
 
 @export var rect := Rect2(0, 0, 640, 360):
@@ -161,19 +167,44 @@ func _draw_layers(on: CanvasItem, front: bool) -> void:
 						if clip.has_point(lp):
 							_light(on, lp, li[1], li[2], int(spot))
 			continue
-		var k0 := 0
-		var k1 := 0
-		if rep > 0.0:
-			k0 = floori((clip.position.x - x - size.x) / rep) + 1
-			k1 = floori((clip.end.x - x) / rep)
-		for k in range(k0, k1 + 1):
-			var dest := Rect2(x + k * rep, top, size.x, size.y)
-			_blit(on, tex, dest, clip, mod, s, src.position)
-			if l.has("lights"):
-				for li: Array in l["lights"]:
-					var p: Vector2 = dest.position + (Vector2(li[0]) - src.position) * s
-					if clip.has_point(p):
-						_light(on, p, li[1], li[2], k)
+		if l.has("span"):
+			var sp: Vector2 = l["span"]
+			if sp.x - SEAM > clip.end.x or sp.y + SEAM < clip.position.x:
+				continue
+			var body := Rect2(sp.x + SEAM, clip.position.y, sp.y - sp.x, clip.size.y).intersection(clip)
+			if body.size.x > 0.0:
+				_tiles(on, l, tex, x, top, size, rep, body, mod, s, src.position)
+			# the ragged west edge: a row at a time, each starting somewhere else
+			var row := top
+			var i := 0
+			while row < top + size.y:
+				var h := fposmod(sin(sp.x * 0.013 + i * 12.9898) * 43758.5453, 1.0)
+				var x0 := sp.x - SEAM + floorf(h * 2.0 * SEAM)
+				var r := Rect2(x0, row, sp.x + SEAM - x0, SEAM_ROW).intersection(clip)
+				if r.size.x > 0.0 and r.size.y > 0.0:
+					_tiles(on, l, tex, x, top, size, rep, r, mod, s, src.position)
+				row += SEAM_ROW
+				i += 1
+			continue
+		_tiles(on, l, tex, x, top, size, rep, clip, mod, s, src.position)
+
+
+## A layer's copies every `rep` px (or the one), clipped to `clip`.
+func _tiles(on: CanvasItem, l: Dictionary, tex: Texture2D, x: float, top: float, size: Vector2, rep: float,
+		clip: Rect2, mod: Color, s: float, from: Vector2) -> void:
+	var k0 := 0
+	var k1 := 0
+	if rep > 0.0:
+		k0 = floori((clip.position.x - x - size.x) / rep) + 1
+		k1 = floori((clip.end.x - x) / rep)
+	for k in range(k0, k1 + 1):
+		var dest := Rect2(x + k * rep, top, size.x, size.y)
+		_blit(on, tex, dest, clip, mod, s, from)
+		if l.has("lights"):
+			for li: Array in l["lights"]:
+				var p: Vector2 = dest.position + (Vector2(li[0]) - from) * s
+				if clip.has_point(p):
+					_light(on, p, li[1], li[2], k)
 
 
 ## A zone layer's spots: world x where a copy is in the middle of the view.
