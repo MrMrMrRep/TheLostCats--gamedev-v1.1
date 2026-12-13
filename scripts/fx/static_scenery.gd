@@ -19,6 +19,13 @@ extends Node2D
 ##   lights   [[Vector2 texture px, Color, period s], ...]: blinking beacons
 ##   grad     [top Color, bottom Color] with h: a gradient band (no tex)
 ##   src      Rect2: only this part of the texture (the sky's top, above the sky)
+##   zone     Vector2(x0, x1): only where the view's middle is in this world x
+##            range (needs base_view). Each copy is laid out so it is in the
+##            middle of the view when the view's middle is at its spot: a
+##            zone's far layers belong to it (StaticStrip, the Kingdom-style
+##            strip east of the tower)
+##   scatter  Vector3(min gap, max gap, seed): with zone, copies a seeded
+##            random distance apart instead of every `rep` px
 ##
 ## Parallax is measured from the bottom-left of the view, or with `base_view`
 ## set (the Static map) from the view's middle: then zooming (the pause
@@ -141,6 +148,19 @@ func _draw_layers(on: CanvasItem, front: bool) -> void:
 		var top := bottom - size.y
 		var rep: float = l.get("rep", 0.0)
 		var mod: Color = l.get("mod", Color.WHITE)
+		if l.has("zone"):
+			for spot: float in _spots(l):
+				var p := spot - size.x / 2.0 - (spot - rect.position.x - base_view.x / 2.0) * (1.0 - f.x)
+				var zx := p + d.x * (1.0 - f.x) + float(l.get("drift", 0.0)) * _t
+				if zx > clip.end.x or zx + size.x < clip.position.x:
+					continue
+				_blit(on, tex, Rect2(zx, top, size.x, size.y), clip, mod, s, src.position)
+				if l.has("lights"):
+					for li: Array in l["lights"]:
+						var lp: Vector2 = Vector2(zx, top) + (Vector2(li[0]) - src.position) * s
+						if clip.has_point(lp):
+							_light(on, lp, li[1], li[2], int(spot))
+			continue
 		var k0 := 0
 		var k1 := 0
 		if rep > 0.0:
@@ -154,6 +174,33 @@ func _draw_layers(on: CanvasItem, front: bool) -> void:
 					var p: Vector2 = dest.position + (Vector2(li[0]) - src.position) * s
 					if clip.has_point(p):
 						_light(on, p, li[1], li[2], k)
+
+
+## A zone layer's spots: world x where a copy is in the middle of the view.
+## Every `rep` px through the zone, or (scatter) a seeded random distance
+## apart; worked out once.
+func _spots(l: Dictionary) -> Array:
+	if l.has("_spots"):
+		return l["_spots"]
+	var z: Vector2 = l["zone"]
+	var out: Array = []
+	var x := z.x + float(l.get("at", Vector2.ZERO).x)
+	if l.has("scatter"):
+		var sc: Vector3 = l["scatter"]
+		var rng := RandomNumberGenerator.new()
+		rng.seed = int(sc.z)
+		while x <= z.y:
+			out.append(x)
+			x += rng.randf_range(sc.x, sc.y)
+	else:
+		var rep: float = l.get("rep", 0.0)
+		while x <= z.y:
+			out.append(x)
+			if rep <= 0.0:
+				break
+			x += rep
+	l["_spots"] = out
+	return out
 
 
 func _texture(l: Dictionary) -> Texture2D:

@@ -25,6 +25,10 @@ const SMOKE_LIFE := 2.6
 		queue_redraw()
 @export var broken := false                 ## smoke from the bonnet, the lights out
 @export var lights := true                  ## the headlights (off once it has died)
+@export var bonnet_open := false:           ## the bonnet up (Chapter D: someone was fixing it at the camp)
+	set(value):
+		bonnet_open = value
+		queue_redraw()
 
 var speed := 0.0                            # px/s the wheels turn at (the arrival moves it)
 var sputter := 0.0                          # 0..1: the engine coughing
@@ -114,6 +118,14 @@ func _draw() -> void:
 		Color(0.72, 0.74, 0.92))                # the Static's cold light on it
 	if driver or not riders.is_empty():
 		_draw_riders(src.position)
+	if bonnet_open:                         # propped up over the engine, a lamp hung inside
+		var hinge := Vector2(BONNET.x / SCALE - 12.0, -GROUND + 18.0)
+		var lid := PackedVector2Array([hinge, hinge + Vector2(22, -20), hinge + Vector2(26, -16), hinge + Vector2(5, 3)])
+		draw_colored_polygon(lid, StaticPalette.RUST_DARK)
+		draw_polyline(PackedVector2Array([hinge, hinge + Vector2(22, -20)]), StaticPalette.SALMON, 1.0)
+		draw_line(hinge + Vector2(20, 6), hinge + Vector2(22, -17), StaticPalette.SCAN_DARK, 1.0)   # the prop rod
+		draw_rect(Rect2(hinge + Vector2(4, 4), Vector2(22, 5)), StaticPalette.NIGHT)             # the engine bay
+		draw_rect(Rect2(hinge + Vector2(10, 3), Vector2(3, 2)), Color(StaticPalette.WARM, 0.6 + 0.3 * sin(_t * 3.0)))
 	draw_set_transform(Vector2.ZERO)
 	# static crawling over the bodywork
 	for i in 4:

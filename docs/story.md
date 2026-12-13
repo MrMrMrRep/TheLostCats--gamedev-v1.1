@@ -69,6 +69,22 @@ Full page: [`level-sync-signal.md`](level-sync-signal.md).
 (`Story.chapter()` stays at "C" on the map; "D" is the level selection's
 chapter, story flags = `cafe_finished`.)
 
+## The Lost Cats (Chapter D's camp, Phase 1)
+
+Plan and status: [`plan-lost-cats-basecamp.md`](plan-lost-cats-basecamp.md).
+For now it is reached only from the level selection (chapter `D2`); the
+cutscenes that lead into it ("Escalation", "Now what?") come with the
+Chapter C rework.
+
+| Step | Where | What happens | Flags |
+|---|---|---|---|
+| Now what? | the Static map by the tower door (`Camp/Wake`) | Joep wakes alone, 1 HP, the gun in his holster. The door is sealed. The van and Geordy are gone (west at their spot: tyre tracks going east). The road goes on east past the tower. | Game: `lost_cats`, `gun_holder` = joep |
+| The camp | the village at x 12,000–13,000 (`Basecamp`) | Old houses, the van with its bonnet up, a broken Satellite Desk still humming. Day 1: scavenge, build, hold the shield at night, explore east. | `camp_found` (Game; the level selection's "day 1" start sets it as a level flag) |
+| Static Sally | her ON AIR booth, x 17,200 | Rewire her booth's panel (Joep); she moves in once there's a Signal Cot and broadcasts for the shield. | `sally_freed`, `sally_home` |
+
+Before `lost_cats` the camp isn't there: the road ends at the tower as
+before (a wall, the room's bounds).
+
 **Testing**: the title menu's **Level selection** starts any chapter (map or
 level), any soundcheck room, the Static film, the Static map or any Sync Signal room, with the story flags (`TitleScreen.story_flags`)
 and level flags (`Game.level_flags`) it would have by then.

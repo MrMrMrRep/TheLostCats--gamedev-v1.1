@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="BasecampConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/basecamp_config.gd" id="1_camp"]
+
+[resource]
+script = ExtResource("1_camp")

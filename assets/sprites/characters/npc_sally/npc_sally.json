@@ -1,0 +1,194 @@
+{
+ "meta": {
+  "app": "TheLostCats sprite pipeline (tools/spritecook/sally.py)",
+  "image": "npc_sally_sheet.png",
+  "size": {
+   "w": 1536,
+   "h": 192
+  },
+  "cell": [
+   96,
+   96
+  ],
+  "origin": [
+   48,
+   95
+  ],
+  "facing": "right",
+  "member": "npc_sally",
+  "frameTags": [
+   {
+    "name": "idle_breathing",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   },
+   {
+    "name": "walk",
+    "from": 8,
+    "to": 15,
+    "direction": "forward"
+   }
+  ]
+ },
+ "frames": {
+  "idle_breathing_01": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 167
+  },
+  "idle_breathing_02": {
+   "frame": {
+    "x": 96,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 167
+  },
+  "idle_breathing_03": {
+   "frame": {
+    "x": 192,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 167
+  },
+  "idle_breathing_04": {
+   "frame": {
+    "x": 288,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 167
+  },
+  "idle_breathing_05": {
+   "frame": {
+    "x": 384,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 167
+  },
+  "idle_breathing_06": {
+   "frame": {
+    "x": 480,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 167
+  },
+  "idle_breathing_07": {
+   "frame": {
+    "x": 576,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 167
+  },
+  "idle_breathing_08": {
+   "frame": {
+    "x": 672,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 167
+  },
+  "walk_01": {
+   "frame": {
+    "x": 0,
+    "y": 96,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "walk_02": {
+   "frame": {
+    "x": 96,
+    "y": 96,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "walk_03": {
+   "frame": {
+    "x": 192,
+    "y": 96,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "walk_04": {
+   "frame": {
+    "x": 288,
+    "y": 96,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "walk_05": {
+   "frame": {
+    "x": 384,
+    "y": 96,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "walk_06": {
+   "frame": {
+    "x": 480,
+    "y": 96,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "walk_07": {
+   "frame": {
+    "x": 576,
+    "y": 96,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "walk_08": {
+   "frame": {
+    "x": 672,
+    "y": 96,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  }
+ },
+ "animations": {
+  "idle_breathing": {
+   "frames": 8,
+   "fps": 6,
+   "loop": true,
+   "row": 0
+  },
+  "walk": {
+   "frames": 8,
+   "fps": 10,
+   "loop": true,
+   "row": 1
+  }
+ }
+}
