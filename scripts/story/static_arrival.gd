@@ -105,6 +105,8 @@ func _ready() -> void:
 
 
 func _begin() -> void:
+	if Game.get_flag(&"lost_cats"):         # Chapter D: the van's gone (Basecamp)
+		return
 	level = Level.of(self)
 	_van = get_node_or_null(van) as StaticVan
 	_geordie = get_node_or_null(geordie) as LevelNpc

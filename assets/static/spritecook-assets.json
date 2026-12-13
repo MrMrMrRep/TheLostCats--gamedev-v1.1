@@ -70,7 +70,28 @@
   "poles_a": "f9383750-7fab-4ca2-905f-eceec64535b5",
   "moon_a": "f6c5677f-3eb5-493b-8eeb-3fd96106d8b8",
   "film_front": "43857603-ccd1-48ee-9f30-5b28f410a6bc",
-  "film_rip": "509a98cd-a931-4d60-8775-045aa22ed982"
+  "film_rip": "509a98cd-a931-4d60-8775-045aa22ed982",
+  "camp_desk0": "37acbcac-5df2-4e2c-b265-50504948dc04",
+  "camp_desk1": "e1ca05a1-153f-4367-bec1-c218c88a1f5b",
+  "camp_desk2": "989c65c2-05bf-4fb7-bb85-cd6a387e778f",
+  "camp_desk3": "d9853c9e-52f5-459f-8150-07a5babaafc0",
+  "camp_cot": "d0f787fc-6214-4517-ae96-1303325a47ac",
+  "camp_antenna": "6d705044-fdac-43fb-b08b-b81952815192",
+  "camp_bench": "f9cc5bb7-3af7-4f81-8368-eedd859e1435",
+  "camp_lance": "819fe63f-bf57-46dc-a412-f8c274d3b19d",
+  "camp_ruins": "caaf7c31-6466-4112-a718-170b3ed2d9a8",
+  "camp_bigdish": "4c6e1948-471d-4708-8268-0c8e094c5807",
+  "camp_scavenge": "f8ff7e2a-09ae-4a87-b317-e8ae54c535a1",
+  "camp_rift": "aca436b5-d65a-402a-9bff-5c1c8ef50082",
+  "camp_icons": "1936775b-e956-404a-8385-2ea324e6ce0b",
+  "camp_mite": "f4767562-06eb-4931-ad65-a7f4d5c2cdbe",
+  "camp_hunter": "2b890e2d-0e5a-49ab-b34e-ea059c6358c2",
+  "camp_brute": "9e2b30e6-3ed1-4509-98ec-e46509202ccd",
+  "camp_mite_walk": "848f1245-e250-42f1-ab13-50dd78302191",
+  "camp_hunter_hover": "86d163cd-9a68-43c8-9f02-a6b6f17e4c34",
+  "camp_brute_walk": "837d5210-ce70-4b47-a272-e9505ffd8161",
+  "camp_vanbay": "0ca44124-5128-4b3a-9720-2008a981a5d3",
+  "camp_tools": "a64ef583-7ae4-4030-a361-f989da28956c"
  },
  "outputs": {
   "map/sky.png": {
@@ -522,6 +543,316 @@
    "size": [
     1280,
     720
+   ]
+  },
+  "camp/desk0.png": {
+   "from": [
+    "camp_desk0"
+   ],
+   "sha12": "242040876c72",
+   "size": [
+    88,
+    73
+   ]
+  },
+  "camp/desk1.png": {
+   "from": [
+    "camp_desk1"
+   ],
+   "sha12": "e0e27dcceb8b",
+   "size": [
+    68,
+    83
+   ]
+  },
+  "camp/desk2.png": {
+   "from": [
+    "camp_desk2"
+   ],
+   "sha12": "e1b1a3ea7296",
+   "size": [
+    92,
+    85
+   ]
+  },
+  "camp/desk3.png": {
+   "from": [
+    "camp_desk3"
+   ],
+   "sha12": "7b23aed0913b",
+   "size": [
+    98,
+    86
+   ]
+  },
+  "camp/cot.png": {
+   "from": [
+    "camp_cot"
+   ],
+   "sha12": "9948a621b80c",
+   "size": [
+    56,
+    14
+   ]
+  },
+  "camp/bench.png": {
+   "from": [
+    "camp_bench"
+   ],
+   "sha12": "c853f5e76ffb",
+   "size": [
+    59,
+    46
+   ]
+  },
+  "camp/lance.png": {
+   "from": [
+    "camp_lance"
+   ],
+   "sha12": "09f72e00192e",
+   "size": [
+    52,
+    41
+   ]
+  },
+  "camp/bigdish.png": {
+   "from": [
+    "camp_bigdish"
+   ],
+   "sha12": "3d1d43cc936e",
+   "size": [
+    133,
+    86
+   ]
+  },
+  "camp/rift.png": {
+   "from": [
+    "camp_rift"
+   ],
+   "sha12": "6e0ff5c3a107",
+   "size": [
+    36,
+    90
+   ]
+  },
+  "camp/vanbay.png": {
+   "from": [
+    "camp_vanbay"
+   ],
+   "sha12": "97db6488371a",
+   "size": [
+    161,
+    94
+   ]
+  },
+  "camp/tools.png": {
+   "from": [
+    "camp_tools"
+   ],
+   "sha12": "417d05f5e7bd",
+   "size": [
+    68,
+    22
+   ]
+  },
+  "camp/mite.png": {
+   "from": [
+    "camp_mite"
+   ],
+   "sha12": "2051e1f13e74",
+   "size": [
+    16,
+    12
+   ]
+  },
+  "camp/hunter.png": {
+   "from": [
+    "camp_hunter"
+   ],
+   "sha12": "bb7f31e446c8",
+   "size": [
+    20,
+    20
+   ]
+  },
+  "camp/brute.png": {
+   "from": [
+    "camp_brute"
+   ],
+   "sha12": "84d92de80ab5",
+   "size": [
+    28,
+    32
+   ]
+  },
+  "camp/antenna1.png": {
+   "from": [
+    "camp_antenna"
+   ],
+   "sha12": "3ad8f950e0ed",
+   "size": [
+    20,
+    63
+   ]
+  },
+  "camp/antenna2.png": {
+   "from": [
+    "camp_antenna"
+   ],
+   "sha12": "bd1f24b5e9ae",
+   "size": [
+    24,
+    75
+   ]
+  },
+  "camp/antenna3.png": {
+   "from": [
+    "camp_antenna"
+   ],
+   "sha12": "96a39c7630a8",
+   "size": [
+    28,
+    88
+   ]
+  },
+  "camp/ruin_hut.png": {
+   "from": [
+    "camp_ruins"
+   ],
+   "sha12": "38b71259d091",
+   "size": [
+    95,
+    73
+   ]
+  },
+  "camp/ruin_shed.png": {
+   "from": [
+    "camp_ruins"
+   ],
+   "sha12": "6d09236d342a",
+   "size": [
+    97,
+    93
+   ]
+  },
+  "camp/ruin_onair.png": {
+   "from": [
+    "camp_ruins"
+   ],
+   "sha12": "68e6dea552e5",
+   "size": [
+    95,
+    82
+   ]
+  },
+  "camp/pile_scrap.png": {
+   "from": [
+    "camp_scavenge"
+   ],
+   "sha12": "6a3c70946fc8",
+   "size": [
+    65,
+    24
+   ]
+  },
+  "camp/pile_scrap2.png": {
+   "from": [
+    "camp_scavenge"
+   ],
+   "sha12": "84eeb428b937",
+   "size": [
+    55,
+    20
+   ]
+  },
+  "camp/pile_wire.png": {
+   "from": [
+    "camp_scavenge"
+   ],
+   "sha12": "2191131ead51",
+   "size": [
+    40,
+    20
+   ]
+  },
+  "camp/pile_tubes.png": {
+   "from": [
+    "camp_scavenge"
+   ],
+   "sha12": "7055ac0f7795",
+   "size": [
+    38,
+    21
+   ]
+  },
+  "camp/icon_scrap.png": {
+   "from": [
+    "camp_icons"
+   ],
+   "sha12": "6c69a91bd365",
+   "size": [
+    10,
+    12
+   ]
+  },
+  "camp/icon_wire.png": {
+   "from": [
+    "camp_icons"
+   ],
+   "sha12": "63933293c3fb",
+   "size": [
+    10,
+    12
+   ]
+  },
+  "camp/icon_tubes.png": {
+   "from": [
+    "camp_icons"
+   ],
+   "sha12": "11c78bf0f32e",
+   "size": [
+    6,
+    12
+   ]
+  },
+  "camp/icon_fragment.png": {
+   "from": [
+    "camp_icons"
+   ],
+   "sha12": "d07d8c2b3490",
+   "size": [
+    9,
+    12
+   ]
+  },
+  "camp/mite_walk.png": {
+   "from": [
+    "camp_mite_walk"
+   ],
+   "sha12": "54624df5489f",
+   "size": [
+    108,
+    18
+   ]
+  },
+  "camp/hunter_hover.png": {
+   "from": [
+    "camp_hunter_hover"
+   ],
+   "sha12": "eab20d03c3dd",
+   "size": [
+    144,
+    24
+   ]
+  },
+  "camp/brute_walk.png": {
+   "from": [
+    "camp_brute_walk"
+   ],
+   "sha12": "50801f5b0fc9",
+   "size": [
+    288,
+    36
    ]
   }
  }

@@ -17,6 +17,7 @@ const MAP_FLOOR := 216.0
 const MAP_WATER := 290.0
 const MAP_HORIZON := 172.0
 const MAP_TOWER_DOOR := Vector2(62, 222)    # the doorway in tower.png (px)
+const MAP_TOWER_X := 9360.0                 # tower.png's left edge (the map went on east of it in Chapter D)
 const MAP_VIEW := Vector2(640, 360)         # the map's 1x view: its layers are laid out for it (StaticScenery.base_view)
 const MAP_OVERSCAN := 60.0                  # px of sky and sea past the map's top and bottom: the 80% zoom's view (450 high)
 
@@ -73,11 +74,16 @@ static func _map(size: Vector2) -> Array:
 		{"tex": M + "dishes_a.png", "f": Vector2(0.65, 0), "s": 0.9, "at": Vector2(1100, _my(MAP_ROAD_TOP + 6)), "rep": 1600.0},
 		{"tex": M + "poles.png", "f": Vector2(0.85, 0), "s": 0.8, "at": Vector2(700, _my(MAP_ROAD_TOP + 8)), "rep": 1300.0},
 		{"tex": M + "road.png", "f": Vector2.ONE, "at": Vector2(0, _my(MAP_ROAD_TOP + 144)), "rep": 256.0},
-		{"tex": M + "tower.png", "f": Vector2.ONE, "at": Vector2(w - 240, _my(MAP_FLOOR + 4)),
+		{"tex": M + "tower.png", "f": Vector2.ONE, "at": Vector2(MAP_TOWER_X, _my(MAP_FLOOR + 4)),
 			"lights": [[Vector2(52, 2), RED, 1.6], [Vector2(62, 205), TEAL, 3.0]]},
 		{"tex": M + "fore.png", "f": Vector2(1.35, 0), "at": Vector2(0, _my(318 + 145)), "rep": 512.0, "front": true,
 			"mod": Color(0.7, 0.75, 0.78)},
 	]
+	# east of the tower (Chapter D): the zones of StaticStrip, behind the road
+	var road := out.find_custom(func(l: Dictionary) -> bool: return String(l.get("tex", "")).ends_with("road.png"))
+	var strip := StaticStrip.layers(w)
+	for i in strip.size():
+		out.insert(road + i, strip[i])
 	return out
 
 

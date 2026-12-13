@@ -215,6 +215,29 @@ follow it.
 The stations themselves: `tools/make_radio_stations.py` (dial order, names,
 which broadcasts) makes `audio/stations/` and `resources/radio/stations.json`.
 
+### basecamp_config.tres: Chapter D's camp (the Static map, east of the tower)
+| Value | Now | Meaning |
+|---|---|---|
+| day / dusk / night / dawn_seconds | 150 / 20 / 80 / 6 | One day at the camp |
+| day_tint, dusk_tint, night_tint | white, pink, blue | The light over the map (a CanvasModulate) |
+| desk_hp, desk_regen, desk_radius | 80/140/220/350, 1/2/3.5/5.5, 150/300/330/360 | The Satellite Desk's shield per tier (0 broken .. 3 Master Relay): HP, HP/s, px each side |
+| desk_cost, desk_names | 40 scrap; 80 + 25 wire; 120 + 40 + 8 tubes | Upgrading the Desk |
+| building_hp | 120 | Every building's HP in a breach |
+| antenna_hp, antenna_radius, antenna_cost, antenna_needs_desk | +40/90/160, +15/30/50%, ... , 0/2/2 | Antenna Masts per tier |
+| cot_cost, bench_cost, bench_bonus | 25; 30 / 65 + 15; +25% / +50% | Signal Cot; Scavenger Bench (more scrap from piles) |
+| lance_cost, lance_needs_desk, lance_every, lance_range, lance_damage, lance_stun | ..., 3, 1.2 / 0.7 s, 220 / 320 px, 1, 0.5 s | Signal Lance turrets |
+| van_bay_cost, van_bay_shield, fragment_shield, sally_regen | 50 + 10, +30, +25, +1.5/s | The van bay, a Clear Signal Fragment, Sally on air |
+| camp_hp_regen | 0.25 HP/s | Joep inside the shield by day |
+| mite / hunter / brute | hp, speed, shield_dps, building_dps, contact, drops | The night raiders |
+| waves, wave_growth, spawn_gap | 3 nights, +25%, 0.9 s | Who comes when (s into the night, kind, side, count); later nights repeat the last, bigger |
+| scavenge_time, pile_stock, pile_yield, start_res | 0.8 s, 4, ..., 10 scrap | Digging in a pile, hauls per day, what one gives, what's at the camp on day 1 |
+| quiet_night_cut | 4 s | Every raider down: dawn this soon |
+| knockout_scrap_loss, night_lost_scrap_loss | 25%, 30% | Losing |
+
+Where things stand (the Desk, plots, piles, rifts, Sally) is in the scene
+(`scenes/world/static_map.tscn`, `Rooms/Road/Camp`); the far scenery's zones
+are `scripts/basecamp/static_strip.gd`.
+
 ### map_camera_config.tres: the world map camera
 | Value | Now | Meaning |
 |---|---|---|

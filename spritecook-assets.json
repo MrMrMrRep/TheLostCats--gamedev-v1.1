@@ -638,12 +638,12 @@
   },
   "intl_exterior": {
     "asset_id": "0f967739-903e-46d2-b613-011603d061f3",
-    "label": "Hotel-Café International, Warmoesstraat (map landmark lm_international): raw painting cut out and scaled into tools/spritecook/canal_kit_src/intl_a.png",
+    "label": "Hotel-Caf\u00e9 International, Warmoesstraat (map landmark lm_international): raw painting cut out and scaled into tools/spritecook/canal_kit_src/intl_a.png",
     "sha12": "edb051a9cf08"
   },
   "intl_bar": {
     "asset_id": "9eb782d8-ca3b-43bc-bcb3-db99eae99ed3",
-    "label": "The International level, the café: bar, barrels, flags, beer signs, mosaic floor (tools/spritecook/international_src/bar.png, raw painting, 256 colours)",
+    "label": "The International level, the caf\u00e9: bar, barrels, flags, beer signs, mosaic floor (tools/spritecook/international_src/bar.png, raw painting, 256 colours)",
     "sha12": "808c738483fe"
   },
   "intl_stairs": {
@@ -984,5 +984,20 @@
     "asset_id": "7870b0c8-6dcc-4c26-9bea-48770ee38ccf",
     "label": "the hit's burst, 6 frames of 62 px (animate_game_art; frames 1-3 used) -> freq_zap.png (tools/spritecook/freq_gun_src/zap_anim.webp)",
     "sha12": "85bf8413c0dd"
+  },
+  "sally_base": {
+    "asset_id": "f876e19f-26cd-4690-a3c4-a5cb08efcc0d",
+    "label": "Static Sally, 95 px idle frame (Geordie's base repainted: grey bob, striped top, headphones, wrench) (tools/spritecook/sally_src/base.png)",
+    "sha12": "ba1996b86f72"
+  },
+  "sally_idle_breathing": {
+    "asset_id": "cf22ae14-860e-4197-9e5c-701218116d18",
+    "label": "Static Sally idle breathing, 8 x 72 px (tools/spritecook/sally_src/idle_breathing.png)",
+    "sha12": "c819955dbbcf"
+  },
+  "sally_walk": {
+    "asset_id": "8102e734-b93b-4549-816c-3164f10e3c7b",
+    "label": "Static Sally walk, 8 x 72 px (tools/spritecook/sally_src/walk.png)",
+    "sha12": "8be89f640d8f"
   }
 }

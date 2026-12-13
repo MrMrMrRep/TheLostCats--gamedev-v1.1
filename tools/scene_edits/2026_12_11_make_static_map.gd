@@ -9,16 +9,36 @@ extends SceneTree
 ## Geordy stays at the bonnet; the road east past the eye in the sea, the
 ## transmitter tower at the end; its doorway is the way into Sync Signal
 ## (Room 1, by the van: Geordy got it going and drove it round).
+## 2026-12-13: the road goes on east of the tower to 18,000 px for Chapter D
+## (docs/plan-lost-cats-basecamp.md): the camp (Basecamp, `Camp`) round the
+## Satellite Desk at CAMP_X, its plots, piles, rifts, fragments and Static
+## Sally's booth. Before Chapter D the camp frees itself and the east wall at
+## the tower stays (the road ends there, as before).
 ## Run: godot --headless --path . --script res://tools/scene_edits/2026_12_11_make_static_map.gd
 ## It overwrites the map: after that, edit it in the editor.
 
 const PATH := "res://scenes/world/static_map.tscn"
 const T := 24
-const COLS := 400                           # 9600 px: the van crawls the west part, the band walks the rest
+const COLS := 750                           # 18,000 px: the van crawls the west part, the band walks to the tower (9,600), Chapter D goes on east
 const VAN_X := 2000.0                       # where the van breaks down (the arrival drives it here)
 const ROWS := 15
 const FLOOR_ROW := 9                        # the road's walking line: y 216
 const SYNC_SIGNAL := "res://scenes/levels/sync_signal.tscn"
+const TOWER_END := 9600.0                   # the tower's east side: the road ended here before Chapter D
+const CAMP_X := 12600.0                     # the Satellite Desk
+const SALLY_X := 17200.0                    # Static Sally's booth
+const CAMP := "res://assets/static/camp/"
+## [kind, x from the Desk] (BuildPlot): what can be built where
+const PLOTS := [["vanbay", -260.0], ["lance", -400.0], ["antenna", -330.0], ["antenna", -135.0], ["cot", -80.0],
+	["cot", 75.0], ["bench", 125.0], ["antenna", 215.0], ["lance", 330.0]]
+## [kind, x from the Desk] (ScrapPile)
+const PILES := [["scrap2", -1450.0], ["wire", -880.0], ["scrap", -620.0], ["scrap2", 560.0], ["tubes", 840.0],
+	["scrap", 1500.0], ["wire", 2300.0], ["tubes", 3400.0]]
+const FRAGMENTS := [-2100.0, 1750.0, 3000.0]
+const RIFT := 1000.0                        # px each side of the Desk
+const SALLY_LINES := ["...kssh... is someone out there? Hello? Can you hear me?",
+	"My booth's wiring is fried. I'm stuck in the loop, love!",
+	"Rewire that panel and get me out of here. You look like a man who knows his wires."]
 
 var scene: Node2D
 var tm: TileMapLayer
@@ -45,7 +65,7 @@ func _initialize() -> void:
 	for c in COLS:
 		for r in range(FLOOR_ROW, ROWS):
 			tm.set_cell(Vector2i(c, r), 0, Vector2i(12, 0))
-	for r in FLOOR_ROW:                     # the ends: the void (west), the tower's foot (east)
+	for r in FLOOR_ROW:                     # the ends: the void (west), the end of the road (east)
 		tm.set_cell(Vector2i(0, r), 0, Vector2i(12, 0))
 		tm.set_cell(Vector2i(COLS - 1, r), 0, Vector2i(12, 0))
 	var rooms := _add(scene, Node2D.new(), "Rooms")
@@ -66,9 +86,20 @@ func _initialize() -> void:
 	var start := Marker2D.new()
 	start.position = Vector2(VAN_X + 80.0, floor_y)
 	_add(room, start, "Start")
-	var door_x := w - 240.0 + StaticSceneryPresets.MAP_TOWER_DOOR.x
+	var door_x := StaticSceneryPresets.MAP_TOWER_X + StaticSceneryPresets.MAP_TOWER_DOOR.x
 	_obj("res://scripts/levels/door.gd", "TowerDoor", Vector2(door_x, floor_y), Area2D, {"target_scene": SYNC_SIGNAL,
 		"set_flag": &"static_map_walked", "draw_frame": false})
+	# before Chapter D the road ends at the tower (the camp frees this in D)
+	var wall := StaticBody2D.new()
+	wall.collision_layer = 1
+	var ws := CollisionShape2D.new()
+	ws.shape = RectangleShape2D.new()
+	(ws.shape as RectangleShape2D).size = Vector2(T, floor_y + over)
+	ws.position = Vector2(T / 2.0, (floor_y - over) / 2.0)
+	wall.position = Vector2(TOWER_END, 0)
+	_add(room, wall, "EastWall")
+	_add(wall, ws, "Shape")
+	_camp(floor_y, door_x)
 	var water := ColorRect.new()
 	water.set_script(load("res://scripts/fx/static_water.gd"))
 	water.position = Vector2(0, StaticSceneryPresets.MAP_WATER)
@@ -99,13 +130,69 @@ func _initialize() -> void:
 	quit(0 if err == OK else 1)
 
 
-func _obj(script: String, node_name: String, pos: Vector2, type, props := {}) -> Node:
+func _obj(script: String, node_name: String, pos: Vector2, type, props := {}, parent: Node = null) -> Node:
 	var n: Node = type.new()
 	n.set_script(load(script))
 	n.position = pos
 	for k: String in props:
 		n.set(k, props[k])
-	return _add(room, n, node_name)
+	return _add(parent if parent else room, n, node_name)
+
+
+## Chapter D's camp (Basecamp), all of it under Rooms/Road/Camp.
+func _camp(floor_y: float, door_x: float) -> void:
+	var hide: Array[NodePath] = [NodePath("../Van"), NodePath("../Geordie"), NodePath("../FreqGun")]
+	var to_camp: Array[NodePath] = [NodePath("..")]
+	var camp: Node2D = _obj("res://scripts/basecamp/basecamp.gd", "Camp", Vector2.ZERO, Node2D, {
+		"desk": NodePath("Desk"), "west_rift": NodePath("WestRift"), "east_rift": NodePath("EastRift"),
+		"wake": NodePath("Wake"), "camp_start": NodePath("CampStart"), "east_wall": NodePath("../EastWall"),
+		"road": NodePath(".."), "tower_door": NodePath("../TowerDoor"), "sally": NodePath("Sally"),
+		"hide_in_d": hide,
+		"road_end_before": TOWER_END, "found_x": CAMP_X - 520.0})
+	var at := func(dx: float) -> Vector2: return Vector2(CAMP_X + dx, floor_y)
+	for m: Array in [["Wake", Vector2(door_x + 24.0, floor_y)], ["CampStart", at.call(-40.0)]]:
+		var mk := Marker2D.new()
+		mk.position = m[1]
+		_add(camp, mk, m[0])
+	# the village: two old houses, the van with its bonnet up, somebody's tools
+	_sprite(camp, "Hut", "ruin_hut.png", at.call(-500.0))
+	_sprite(camp, "Shed", "ruin_shed.png", at.call(440.0))
+	var n := 0
+	for p: Array in PLOTS:
+		if p[0] == "vanbay":
+			_obj("res://scripts/basecamp/build_plot.gd", "VanBay", at.call(p[1]), Area2D, {"kind": &"vanbay"}, camp)
+			_obj("res://scripts/props/static/static_van.gd", "CampVan", at.call(p[1]), Node2D,
+				{"broken": false, "lights": false, "bonnet_open": true}, camp)
+			_sprite(camp, "Tools", "tools.png", at.call(p[1] + 64.0))
+			continue
+		n += 1
+		_obj("res://scripts/basecamp/build_plot.gd", "Plot%d" % n, at.call(p[1]), Area2D, {"kind": StringName(p[0])}, camp)
+	_obj("res://scripts/basecamp/build_plot.gd", "Desk", at.call(0.0), Area2D, {"kind": &"desk"}, camp)
+	for i in PILES.size():
+		_obj("res://scripts/basecamp/scrap_pile.gd", "Pile%d" % (i + 1), at.call(PILES[i][1]), Area2D,
+			{"kind": StringName(PILES[i][0])}, camp)
+	for i in FRAGMENTS.size():
+		_obj("res://scripts/basecamp/clear_fragment.gd", "Fragment%d" % (i + 1), at.call(FRAGMENTS[i]), Node2D, {}, camp)
+	_obj("res://scripts/basecamp/static_rift.gd", "WestRift", at.call(-RIFT), Node2D, {}, camp)
+	_obj("res://scripts/basecamp/static_rift.gd", "EastRift", at.call(RIFT), Node2D, {}, camp)
+	# Static Sally, stuck in her booth: Joep rewires its panel (the camp is the target)
+	var booth := Vector2(SALLY_X, floor_y)
+	_sprite(camp, "Booth", "ruin_onair.png", booth)
+	_obj("res://scripts/story/level_npc.gd", "Sally", booth + Vector2(-12, 0), Area2D, {"speaker": "Static Sally",
+		"frames": load("res://assets/sprites/characters/npc_sally/npc_sally_frames.tres"), "face_left": true,
+		"lines": PackedStringArray(SALLY_LINES)}, camp)
+	_obj("res://scripts/props/static/signal_hack_panel.gd", "SallyPanel", booth + Vector2(-70, 0), Area2D, {
+		"puzzle": load("res://resources/minigames/rewire_puzzles/sally_booth.tres"), "targets": to_camp,
+		"effect_text": "Sally's free!", "mandatory": true}, camp)
+
+
+## A still prop standing on the road at `pos` (its bottom at the floor).
+func _sprite(parent: Node, node_name: String, file: String, pos: Vector2) -> Sprite2D:
+	var sp := Sprite2D.new()
+	sp.texture = load(CAMP + file)
+	sp.position = pos
+	sp.offset = Vector2(0, -sp.texture.get_size().y / 2.0 + 2.0)
+	return _add(parent, sp, node_name)
 
 
 func _add(parent: Node, node: Node, node_name: String) -> Node:

@@ -24,8 +24,10 @@ const CHAPTER_FLAGS := {
 		&"van_loaded": true, &"storage_unlocked": true, &"quest_geoff": "searching"},
 	"C": {&"geoff_found": true, &"quest_geoff": "done", &"quest_cafe": "active"},
 	"D": {&"cafe_finished": true},
+	# The Lost Cats (Chapter D's camp): Sync Signal's escalation is over, Joep is alone with the gun
+	"D2": {&"static_map_arrived": true, &"static_map_walked": true, &"lost_cats": true, &"gun_holder": &"joep"},
 }
-const CHAPTER_ORDER := ["A", "A2", "B", "C", "D"]
+const CHAPTER_ORDER := ["A", "A2", "B", "C", "D", "D2"]
 ## Level selection (for testing): label, scene, spawn node, chapter (story
 ## flags up to and including it), level flags to start with.
 const LEVELS := [
@@ -52,6 +54,8 @@ const LEVELS := [
 	["Sync Signal R3: echo sync", SYNC_SIGNAL, &"C3", "D", {}],
 	["Sync Signal R4: phase gauntlet", SYNC_SIGNAL, &"FromR3", "D", {}],
 	["Sync Signal R5: master sync", SYNC_SIGNAL, &"C5", "D", {}],
+	["The Lost Cats: Joep wakes (map)", STATIC_MAP, &"Wake", "D2", {}],
+	["The Lost Cats: the camp, day 1", STATIC_MAP, &"CampStart", "D2", {&"camp_found": true}],
 	["The base", BASE, &"BaseEntry", "C", {}],
 	["The practice hall", PRACTICE, &"", "", {}],
 ]
