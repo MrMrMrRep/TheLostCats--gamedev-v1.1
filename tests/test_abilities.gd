@@ -507,7 +507,7 @@ func _run_and_jump(m, jumps: Array, end_x: float, max_frames: int) -> bool:
 			hold -= 1
 			if hold == 0:
 				Input.action_release("jump")
-		if not todo.is_empty() and m.global_position.x >= todo[0] and m.is_on_floor():
+		if not todo.is_empty() and m.global_position.x >= todo[0] and m.is_on_floor() and hold == 0:
 			todo.pop_front()
 			Input.action_press("jump")
 			hold = 20
