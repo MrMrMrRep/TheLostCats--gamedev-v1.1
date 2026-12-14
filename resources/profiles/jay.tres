@@ -26,3 +26,5 @@ jump_height_tiles = 2.15
 time_to_apex = 0.16
 ceiling_correction_px = 6
 ledge_correction_px = 6
+coyote_time = 0.12
+jump_buffer = 0.15

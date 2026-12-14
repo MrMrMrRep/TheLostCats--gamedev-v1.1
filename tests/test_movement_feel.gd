@@ -8,7 +8,7 @@ const ACTIONS := ["move_left", "move_right", "move_down", "jump"]
 
 var failures := 0
 var checks := 0
-const EXPECTED_CHECKS := 27          # a crashed check must not look like a pass
+const EXPECTED_CHECKS := 28          # a crashed check must not look like a pass
 var player   # BandMember (untyped: see test_band.gd)
 var profiles := {}
 
@@ -81,6 +81,10 @@ func _test_coyote_time() -> void:
 			_check(jumped, "coyote: jump %d frames (%.0f ms) after leaving the ledge works" % [late, late * 16.7])
 		else:
 			_check(not jumped, "coyote: jump %d frames (%.0f ms) late does not fire" % [late, late * 16.7])
+	# 0.1 vs 0.12 s is under one frame apart at 60 fps, so the exact tuned
+	# values are checked on the resource; the two runs above prove the timer works.
+	_check(profiles.nikki.coyote_time >= 0.12 and profiles.nikki.jump_buffer >= 0.15,
+		"profiles carry coyote %.2f s and buffer %.2f s" % [profiles.nikki.coyote_time, profiles.nikki.jump_buffer])
 
 
 func _test_jump_buffer() -> void:
