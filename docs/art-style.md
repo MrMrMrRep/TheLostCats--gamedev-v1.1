@@ -80,7 +80,7 @@ This replaces today's layout (street at y 288 with a thin canal strip).
 Zones blend over ~400 px (layers 4–6 crossfade by camera x), so driving out of town feels like a journey.
 
 ## 7. Characters on this background (for the sprite work)
-- The band at map scale: **~32 px tall** (houses are ~3.5–4 characters tall), feet on the street line
+- The band at map scale: **27 px tall** (houses are ~3.5–4 characters tall), feet on the street line
 - Same rules: no pure black (outline with the darkest shade of each colour), light from the top-left, stay inside this palette's family. Skin/clothes ramps of 3–4 shades
 - See §8 for the technical handoff
 

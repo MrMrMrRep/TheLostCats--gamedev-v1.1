@@ -1,6 +1,6 @@
 # The Lost Cats — Project Plan & Status
 
-_Snapshot 2026-10-28, `main` at `03a59f8` (122 commits); Phase A (§6) done the same day. Written from the repo: the docs in `docs/`, the code, the configs and the GitHub state. It sits above [`v1-plan.md`](v1-plan.md) (the milestone checklist), [`gdd-review.md`](gdd-review.md) (design decisions), [`art-style.md`](art-style.md) / [`city-layout.md`](city-layout.md) (look) and [`editing-the-world.md`](editing-the-world.md) (how to edit)._
+_Re-baselined 2026-12-14, `main` at `de9948c`; the plan spans October–December (Phase A (§6) done 2026-10-28). Written from the repo: the docs in `docs/`, the code, the configs and the GitHub state. It sits above [`v1-plan.md`](v1-plan.md) (the milestone checklist), [`gdd-review.md`](gdd-review.md) (design decisions), [`art-style.md`](art-style.md) / [`city-layout.md`](city-layout.md) (look) and [`editing-the-world.md`](editing-the-world.md) (how to edit)._
 
 ---
 
@@ -52,7 +52,7 @@ Full version: `docs/art-style.md`, `docs/city-layout.md`.
 | Area | What's used |
 |---|---|
 | Engine | **Summer Engine 0.7.3** (a Godot 4.7 fork) on macOS. On Linux / cloud agents: official **Godot 4.7.2** (Summer has no Linux build; see `.summer/AGENTS.md`) |
-| Language | GDScript only (the `[dotnet]` section in `project.godot` is a leftover) |
+| Language | GDScript only (the `[dotnet]` section in `project.godot` was a leftover, removed 2026-12-14) |
 | Renderer | Forward+ (desktop); web export runs on Compatibility/WebGL2 |
 | Display | 640×360 viewport, integer scaling, nearest filter, pixel snap |
 | Autoloads | `Game` (state, quest flags), `SceneRouter` (doors + fades), `Audio` (crossfade, SFX), `Pause`, `TouchPad` (on-screen gamepad for phones) |
@@ -75,7 +75,7 @@ Not relevant (can be removed to cut noise): `fps-shooter`, `card-game`, `tower-d
 
 **Claude Code skills** (`.claude/skills/`): the relevant ones above are linked from `.agents/skills/`, plus three project skills: `lostcats-tests` (run/write the headless tests), `lostcats-web-deploy` (Pages build), `lostcats-playtest` (the M11 procedure).
 
-**Cloud sessions**: `.claude/hooks/session-start.sh` installs Godot 4.7.2 (checksum-verified) as `godot` / `Summer` and imports the project. It still has to be registered in `.claude/settings.json` (see §6, Phase A).
+**Cloud sessions**: `.claude/hooks/session-start.sh` installs Godot 4.7.2 (checksum-verified) as `godot` / `Summer` and imports the project. It is registered in `.claude/settings.json` (with allow rules for `godot`, `Summer` and `tools/run_tests.sh`; see §6, Phase A).
 
 ---
 
@@ -91,7 +91,7 @@ Not relevant (can be removed to cut noise): `fps-shooter`, `card-game`, `tower-d
 | M3 Celeste controller + stamina | ✅ | hands-on feel check still open |
 | M4 Band / party system | ✅ | hands-on check still open |
 | M5 Level framework | ✅ | |
-| M6 Abilities | ✅ → reworked as M6b | skill set v2 (2026-10-28): run, crouch, wall-slide, punch for all + special/instrument per member ([`skills.md`](skills.md)) |
+| M6 Abilities | ✅ → reworked as M6b | skill set v3 (2026-12-11): one speed (no run), ropes for everyone, two buttons (A/B) plus each member's own skill ([`skills.md`](skills.md)) |
 | M7 Items & inventory | ✅ | |
 | M8 World map | ✅ (well beyond scope) | 18k+ px city, traffic, day/night, radio, airport. **Rebuilt** (2026-10-28/29) from the SpriteCook kit, the whole town 6400–18706 plus the airport: hotels, park and theatre, old town, red light district (De Wallen, with its night life), canal belt, flats, industry, the band's storage; side streets run into the street ([`city-layout.md`](city-layout.md) §8–10) |
 | M9 Slice level "Café De Kat" | ✅ | `scenes/levels/venue_puzzle.tscn`: BackEntrance, Storage, Bar, Backstage, Finale; Gwinny hidden NPC; end screen |
@@ -126,10 +126,10 @@ Performance pass 2 (2026-12-11, the Soundcheck): 220–300 ms frames (3–4 FPS)
 
 ### Code and tests
 
-- ~23k lines of GDScript in `scripts/` + `tests/` (122 scripts in `scripts/`), 4 shaders.
-- 13 headless test scripts (`tests/`): baseline, movement feel, band, level, critical path, abilities, items, world, controls, base, venue puzzle, the International, touch pad. Each counts its checks so a crash can't pass.
+- ~46.8k lines of GDScript in `scripts/` + `tests/` (239 scripts in `scripts/`), 8 shaders.
+- 19 headless test scripts (`tests/`): baseline movement, movement feel, band, level, critical path, abilities, items, world, controls, base, basecamp, soundcheck, the International, story, touch pad, sync signal, signal rewire, radio, frequency gun. Most count their checks (`EXPECTED_CHECKS`) so a crash can't pass.
 - Static check: all 238 `res://` references in scripts, scenes and resources point at files that exist.
-- **All 12 tests pass** on Godot 4.7.2 (2026-10-28, `tools/run_tests.sh`, ~10 min): abilities 69 checks (skill set v2), band 24, base 8, baseline 14, controls 29, critical path 20, items 23, level 40, movement feel 26, touch pad, venue puzzle 14, world 75 (incl. the district kit, the street floor and the red light district).
+- `EXPECTED_CHECKS` per test (17 of the 19 declare it; touch pad and critical path do not): abilities 52, base 9, controls 39, world 132, soundcheck 42, story 79, sync signal 128.
 - The Web export works headless and boots in Chromium without console errors.
 
 ### Deployment
@@ -152,7 +152,7 @@ Performance pass 2 (2026-12-11, the Soundcheck): 220–300 ms frames (3–4 FPS)
 6. **Stand-in assets**: `assets/sprites/characters/_temp/` (old Germ/Nikki/Geoff sheets) are no longer used by the game, but `tools/make_bike_riders.py` still reads them, so they stay. The `public/assets/amwoods/` knight is still the stand-in for NPCs (bouncer); Geordy has his own sheet (2026-12-10).
 7. **Machine-specific files committed**: ✅ `.claude/launch.json` removed (stale `/private/tmp/...` paths). `.vscode/settings.json` (`/Users/jaya/...`) kept so the owner's editor setup isn't deleted on pull.
 8. **Generator scripts and one-off edits pile up in `tools/`** (`style_mock*.gd`, `scene_edits/2026_10_*`, the retired `build_world_map.gd`). Fine as history, but they should be marked or moved to `tools/archive/`.
-9. ✅ _removed_ — **Leftover `[dotnet]` section** in `project.godot` (review §5 said to drop it).
+9. ✅ _removed 2026-12-14_ — **Leftover `[dotnet]` section** in `project.godot` (review §5 said to drop it).
 10. ✅ _generated by the web workflow; `"dev"` in the repo_ — **Build stamp is hand-edited**: `scripts/ui/title_screen.gd:19` `const BUILT := "28/10  00:17"`, changed in nearly every commit message. Should be generated at export time.
 
 ### Medium: docs out of date
@@ -164,25 +164,25 @@ Performance pass 2 (2026-12-11, the Soundcheck): 220–300 ms frames (3–4 FPS)
 
 ### Low / later
 16. **No save system**: "remembered" (van position, packages, quest) only lives in memory; a reload starts over. Fine for a slice, needed before more levels.
-17. **Placeholder audio** (generated chiptunes, ~1.6 MB of WAV); web build would benefit from OGG.
+17. **Placeholder in-level SFX/music** (generated chiptunes, ~1.6 MB of WAV); the map radio is recorded now (226 Ogg pieces, 53 MB in `audio/stations/`, four live stations), so only the levels' SFX and music are still placeholders.
 18. **Open design questions**: road trip as semi-cutscene or driven; junctions; police at night; Nikki's cable bridge and Joep's traps (cut from v1); five-character switching fatigue (review §3.3).
 19. **Real-people risk** (review §6): agree with the band on likenesses and the drinking/joint jokes before any public release; age rating for stores.
-20. **The later Static levels** aren't built (the Static map is one road, van to tower, and in Chapter D on east to the camp): after Sync Signal the band is back on the city map. Two wiring minigames exist side by side: `HackPuzzle` (the storage keypad, the city) and `SignalRewireMinigame` (the Static); merge them if a third use comes up.
+20. **The later Static levels** are no longer missing: the Static map now runs east of the tower to 28,800 px (ten zones plus the basecamp, Chapter D; [`plan-lost-cats-basecamp.md`](plan-lost-cats-basecamp.md)), and after Sync Signal the band is back on the city map. Two wiring minigames exist side by side: `HackPuzzle` (the storage keypad, the city) and `SignalRewireMinigame` (the Static); merge them if a third use comes up.
 
 ---
 
 ## 6. Plan: next steps
 
 ### Phase A — Stabilise ✅ (2026-10-28)
-1. ✅ **CI**: `.github/workflows/tests.yml` runs `tools/run_tests.sh` on every push and PR (Godot 4.7.2 via `tools/install_godot.sh`, cached).
+1. ✅ **CI**: `.github/workflows/tests.yml` runs `tools/run_tests.sh` on push to `main`, on pull requests and on manual dispatch (not on every branch push; Godot 4.7.2 via `tools/install_godot.sh`, cached).
 2. ✅ **Deploy**: `.github/workflows/web.yml` on `main`: tests → stamp `const BUILT` with the commit time → Web export → commit to `gh-pages`. Pages keeps serving that branch, so no Pages setting changes.
-3. ✅ **Repo clean-up**: bundles, export zip and `v3res.tgz` removed; `.gitignore` covers `/build/`, `/*.zip`, `*.bundle`; `[dotnet]` dropped; stale `.claude/launch.json` removed. History rewrite to shrink the pack: optional, not done.
+3. ✅ **Repo clean-up**: bundles, export zip and `v3res.tgz` removed; `.gitignore` covers `/build/`, `/*.zip`, `*.bundle`; `[dotnet]` section removed (2026-12-14); stale `.claude/launch.json` removed. History rewrite to shrink the pack: optional, not done.
 4. ✅ **Docs**: M10 ticked, stale numbers/paths fixed, `CLAUDE.md` + README, merged `AGENTS.md`.
 5. ✅ **Agent setup**: cloud SessionStart hook installs Godot; skills for all phases exposed in `.claude/skills/` (+3 project skills).
-6. ⏳ **Owner to do**: register the hook and allow rules in `.claude/settings.json` (an agent may not write that file), merge this work into `main`, and check the first Web build run.
+6. ✅ **Hook registered**: the SessionStart hook and allow rules are in `.claude/settings.json`. ⏳ **Owner to do**: merge this work into `main`, and check the first Web build run.
 
 ### Phase B — Finish v1 = M11 (1–2 weeks)
-5. Freeze new map art for now. Play the slice end to end: title → map → Geordy → Café De Kat → venue puzzle → finale → Geordy.
+5. Freeze new map art for now. Play the slice end to end: title → map → Geordy → storage (A) → International (B) → Café De Kat / Soundcheck (C) → Static film → Static map → Sync Signal (D) → back on the map ("Tour day 1 complete!"); the basecamp (D2) is level-selection only.
 6. Measure against the targets: map leg 1–3 min, level 8–15 min, rooms 1.5–3 min, deaths R1 0–1 / R2–3 1–3 / R4+finale 2–5; each ability needed at least once.
 7. Tune only in `.tres` files. Do the open hands-on feel checks from M3/M4.
 8. 2–3 outside players via the web link (phones too: touch pad). Write `docs/v1-playtest-notes.md`.

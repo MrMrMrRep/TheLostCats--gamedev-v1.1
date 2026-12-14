@@ -27,7 +27,7 @@ The top folders are **depth layers**. Things lower in the list are drawn
 |---|---|
 | Sky | The sky and clouds (code only, fills the screen in the game) |
 | Background | Far scenery that moves slower than the street: skyline, polder, turbines, windmills |
-| Bridges | Bridges and side streets with a view down the canal |
+| Bridges | Retired empty folder: the side openings were removed (2026-12-10) |
 | Buildings | Canal houses (CityBlock), hotels, church, market, flats, mall, storage, airport… |
 | Road | The motorway ramp (Highway), the street you walk on (Street) and its invisible floor |
 | StreetLife | Lamps, benches, bins, bikes along the street, in stretches |
@@ -72,7 +72,7 @@ Useful settings in the Inspector:
 | Kit landmark (KitLandmark) | `piece` (lm_theatre, lm_mall, lm_band_storage…, or a gap seen straight on: the steegjes `gap_alley`, `gap_bell`, `gap_hofje`, `gap_warehouse`, the pocket park `gap_park` and the lane `gap_lane`, where a block starts, with that block moved to its right edge; see city-layout §18–§21), `sign_text` on its board, `repeat`, `on_pavement` (off by the motorway) |
 | Quay steps (QuaySteps) | `steps`, `run` (tread depth), `landing` (art px); y 288, before `QuayTrees` and `Water`, where no houseboat is moored; the elms keep off them (city-layout §19) |
 | Big buildings (WorldBuilding) | `kind` (mall, church, hotel, flats, airport…), `sign_text`, `seed_value` |
-| Bridge | `width`, `kind` (bridge or side street), `landmark` (the Pontsteiger view) |
+| Bridge | `width`, `kind`, `landmark` (the Pontsteiger view); the side-street kind is retired (2026-12-10) |
 | Canopy (tree clump) | `width`, `seed_value` |
 | StreetLife stretch | `kind` (district style), `length`, `keep_clear` (gaps for doors) |
 | Viaduct / grass bank | `kind`, `length`, `top` |
@@ -352,10 +352,11 @@ do: [`skills.md`](skills.md).
 
 ---
 
-## 9. The base (the band's storage)
+## 9. The base (the studio)
 
-`scenes/levels/base.tscn`: one room, entered through the storage gate on the
-map (after Joep's hack). The whole band hangs out here.
+`scenes/levels/base.tscn`: one room, the studio, entered through the studio
+door on the map (`Places/CanalBelt/StudioDoor`, targeting this scene). The
+whole band hangs out here.
 
 - **Party board** ("TOUR", on the wall): E opens *Who goes out?*. Press 1–5
   or click to choose who comes along, then E. Only the chosen members show up
