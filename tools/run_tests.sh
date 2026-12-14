@@ -9,11 +9,31 @@
 set -uo pipefail
 
 cd "$(dirname "$0")/.."
-GODOT="${GODOT:-$(command -v godot || command -v Summer)}"
-if [ -z "$GODOT" ]; then
+if [ -z "${GODOT:-}" ]; then
+  # Prefer a real Godot binary: `Summer` on PATH may be the Summer Engine CLI
+  # (npm), not the engine, so only take it when it reports a Godot version.
+  for c in godot Summer; do
+    p="$(command -v "$c" 2>/dev/null)" || continue
+    case "$("$p" --version 2>/dev/null | tail -1)" in
+      *Godot*|*godot*|[0-9]*.stable*) GODOT="$p"; break ;;
+    esac
+  done
+fi
+if [ -z "${GODOT:-}" ]; then
+  # macOS: the editor apps.
+  for p in "/Applications/Godot.app/Contents/MacOS/Godot" \
+           "/Applications/Summer.app/Contents/MacOS/Summer"; do
+    [ -x "$p" ] && GODOT="$p" && break
+  done
+fi
+if [ -z "${GODOT:-}" ]; then
   echo "No Godot binary: install Godot 4.7.2 or set GODOT=..." >&2
   exit 2
 fi
+# macOS has no `timeout`; run bare when neither timeout nor gtimeout exists.
+if command -v timeout >/dev/null 2>&1; then TIMEOUT="timeout 600"
+elif command -v gtimeout >/dev/null 2>&1; then TIMEOUT="gtimeout 600"
+else TIMEOUT=""; fi
 SLOW=(test_world)                         # the whole map: minutes, not seconds
 
 # Import when anything changed since the last import: new scripts (class
@@ -63,7 +83,7 @@ trap 'rm -rf "$dir"' EXIT
 
 run_one() {
   local t="$1"
-  timeout 600 "$GODOT" --headless --disable-crash-handler --path . --script "res://tests/$t.gd" >"$dir/$t.log" 2>&1
+  $TIMEOUT "$GODOT" --headless --disable-crash-handler --path . --script "res://tests/$t.gd" >"$dir/$t.log" 2>&1
   echo $? >"$dir/$t.code"
 }
 
@@ -73,7 +93,8 @@ for t in "${tests[@]}"; do
   run_one "$t" &
   running=$((running + 1))
   if [ $running -ge "$jobs" ]; then
-    wait -n
+    # bash 3.2 (macOS) has no `wait -n`; fall back to waiting for all.
+    wait -n 2>/dev/null || wait
     running=$((running - 1))
   fi
 done

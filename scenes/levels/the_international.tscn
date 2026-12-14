@@ -1,34 +1,31 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://c5lcaw24kuib5"]
 
-[ext_resource type="Script" path="res://scripts/levels/level.gd" id="1_yhsgj"]
-[ext_resource type="Script" path="res://scripts/levels/painted_room_art.gd" id="2_kfuru"]
-[ext_resource type="Texture2D" path="res://assets/sprites/levels/international/bar.png" id="3_te8ly"]
-[ext_resource type="Texture2D" path="res://assets/sprites/levels/international/stairs.png" id="4_wu2ue"]
-[ext_resource type="Texture2D" path="res://assets/sprites/levels/international/corridor.png" id="5_ytyw6"]
-[ext_resource type="Texture2D" path="res://assets/sprites/levels/international/attic.png" id="6_ru31q"]
-[ext_resource type="TileSet" path="res://resources/tiles/amwoods_tileset.tres" id="7_mtpfh"]
-[ext_resource type="Script" path="res://scripts/levels/room.gd" id="8_47who"]
-[ext_resource type="Script" path="res://scripts/venue/venue_block.gd" id="9_j0c23"]
-[ext_resource type="Script" path="res://scripts/venue/venue_sign.gd" id="10_8xbn3"]
-[ext_resource type="Script" path="res://scripts/venue/sleeping_member.gd" id="11_i1yh8"]
-[ext_resource type="Script" path="res://scripts/venue/finale_exit.gd" id="12_l51a4"]
-[ext_resource type="Script" path="res://scripts/props/item_pickup.gd" id="13_3it7s"]
+[ext_resource type="Script" uid="uid://bjpp0gxpl4g5d" path="res://scripts/levels/level.gd" id="1_yhsgj"]
+[ext_resource type="Script" uid="uid://c1in1fyahfsvu" path="res://scripts/levels/painted_room_art.gd" id="2_kfuru"]
+[ext_resource type="Texture2D" uid="uid://bttrq0iq621bi" path="res://assets/sprites/levels/international/bar.png" id="3_te8ly"]
+[ext_resource type="Texture2D" uid="uid://d2x2ax8vb6okh" path="res://assets/sprites/levels/international/stairs.png" id="4_wu2ue"]
+[ext_resource type="Texture2D" uid="uid://yu178v3hb5s1" path="res://assets/sprites/levels/international/corridor.png" id="5_ytyw6"]
+[ext_resource type="Texture2D" uid="uid://ckpt2hnfwyx7" path="res://assets/sprites/levels/international/attic.png" id="6_ru31q"]
+[ext_resource type="TileSet" uid="uid://q6tppnguf7t6" path="res://resources/tiles/amwoods_tileset.tres" id="7_mtpfh"]
+[ext_resource type="Script" uid="uid://bl1xgkusb6cea" path="res://scripts/levels/room.gd" id="8_47who"]
+[ext_resource type="Script" uid="uid://cml6licidt2ma" path="res://scripts/venue/venue_block.gd" id="9_j0c23"]
+[ext_resource type="Script" uid="uid://buqavkv2fwclk" path="res://scripts/venue/venue_sign.gd" id="10_8xbn3"]
+[ext_resource type="Script" uid="uid://6ys8q6kalp0c" path="res://scripts/venue/sleeping_member.gd" id="11_i1yh8"]
+[ext_resource type="Script" uid="uid://d3828dtw4q33x" path="res://scripts/venue/finale_exit.gd" id="12_l51a4"]
+[ext_resource type="Script" uid="uid://stjqwq4q2c4u" path="res://scripts/props/item_pickup.gd" id="13_3it7s"]
 [ext_resource type="Resource" path="res://resources/items/hotel_key.tres" id="14_msmg0"]
-[ext_resource type="Script" path="res://scripts/enemies/rat.gd" id="15_0o4wx"]
-[ext_resource type="Script" path="res://scripts/levels/door.gd" id="16_jgra6"]
-[ext_resource type="Script" path="res://scripts/props/breakable.gd" id="17_idt5e"]
-[ext_resource type="Script" path="res://scripts/props/security_camera.gd" id="18_v4aob"]
-[ext_resource type="Script" path="res://scripts/props/wall_plug.gd" id="19_vxs1r"]
-[ext_resource type="Script" path="res://scripts/props/gate.gd" id="20_vnfa8"]
-[ext_resource type="Script" path="res://scripts/props/soundcheck/poke_target.gd" id="21_yhsgj"]
+[ext_resource type="Script" uid="uid://ctysci6wuriky" path="res://scripts/enemies/rat.gd" id="15_0o4wx"]
+[ext_resource type="Script" uid="uid://ce1t2h7bs0yn8" path="res://scripts/levels/door.gd" id="16_jgra6"]
+[ext_resource type="Script" uid="uid://0xgkt2o370cg" path="res://scripts/props/breakable.gd" id="17_idt5e"]
+[ext_resource type="Script" uid="uid://bvda8ygh2d4e7" path="res://scripts/props/security_camera.gd" id="18_v4aob"]
+[ext_resource type="Script" uid="uid://djcn0qg41imk7" path="res://scripts/props/wall_plug.gd" id="19_vxs1r"]
+[ext_resource type="Script" uid="uid://bp67y55oy36sk" path="res://scripts/props/gate.gd" id="20_vnfa8"]
+[ext_resource type="Script" uid="uid://bn52b1lhe3vho" path="res://scripts/props/soundcheck/poke_target.gd" id="21_yhsgj"]
 [ext_resource type="Resource" path="res://resources/items/flip_flop.tres" id="22_8iawh"]
-[ext_resource type="Script" path="res://scripts/props/flight_case.gd" id="23_nki5v"]
-[ext_resource type="PackedScene" path="res://scenes/characters/band.tscn" id="24_m3evi"]
-[ext_resource type="Script" path="res://scripts/characters/band.gd" id="25_24ltj"]
-[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="26_uio3r"]
-[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="27_mn482"]
-[ext_resource type="PackedScene" path="res://scenes/ui/debug_overlay.tscn" id="28_35duu"]
-[ext_resource type="Script" path="res://scripts/ui/debug_overlay.gd" id="29_xcd83"]
+[ext_resource type="Script" uid="uid://bils0xfyrwfo" path="res://scripts/props/flight_case.gd" id="23_nki5v"]
+[ext_resource type="PackedScene" uid="uid://5kg36m4l2u54" path="res://scenes/characters/band.tscn" id="24_m3evi"]
+[ext_resource type="PackedScene" uid="uid://716uph60xpmh" path="res://scenes/ui/hud.tscn" id="26_uio3r"]
+[ext_resource type="PackedScene" uid="uid://1hjoq3evq167" path="res://scenes/ui/debug_overlay.tscn" id="28_35duu"]
 
 [node name="TheInternational" type="Node2D" unique_id=1062555008]
 script = ExtResource("1_yhsgj")
@@ -40,23 +37,27 @@ music = &"level_tense"
 [node name="Backdrops" type="Node2D" parent="." unique_id=1431965310]
 
 [node name="BarWall" type="Node2D" parent="Backdrops" unique_id=206553907]
+texture_filter = 1
 script = ExtResource("2_kfuru")
 texture = ExtResource("3_te8ly")
 lights = PackedVector3Array(95, 93, 22, 208, 93, 22, 20, 111, 15, 294, 122, 15, 460, 127, 15, 518, 100, 14)
 
 [node name="StairsWall" type="Node2D" parent="Backdrops" unique_id=1546455722]
+texture_filter = 1
 position = Vector2(1200, 0)
 script = ExtResource("2_kfuru")
 texture = ExtResource("4_wu2ue")
 lights = PackedVector3Array(287, 55, 26, 287, 97, 15)
 
 [node name="CorridorWall" type="Node2D" parent="Backdrops" unique_id=2112035287]
+texture_filter = 1
 position = Vector2(2400, 0)
 script = ExtResource("2_kfuru")
 texture = ExtResource("5_ytyw6")
 lights = PackedVector3Array(22, 143, 16, 298, 143, 16, 451, 145, 16)
 
 [node name="AtticWall" type="Node2D" parent="Backdrops" unique_id=1888776149]
+texture_filter = 1
 position = Vector2(3600, 0)
 script = ExtResource("2_kfuru")
 texture = ExtResource("6_ru31q")
@@ -113,6 +114,9 @@ take_item = true
 
 [node name="Exit" type="Area2D" parent="Rooms/Bar" unique_id=1480349637]
 position = Vector2(462, 288)
+collision_layer = 32
+collision_mask = 4
+monitorable = false
 script = ExtResource("12_l51a4")
 sleeper = NodePath("../Geoff")
 target_scene = "res://scenes/world/world_map.tscn"
@@ -133,19 +137,31 @@ style = 5
 
 [node name="HotelKey" type="Area2D" parent="Rooms/Bar" unique_id=697398001]
 position = Vector2(468, 288)
+collision_layer = 0
+collision_mask = 4
+monitorable = false
 script = ExtResource("13_3it7s")
 item = ExtResource("14_msmg0")
 
 [node name="Pint" type="Area2D" parent="Rooms/Bar" unique_id=62539050]
 position = Vector2(156, 216)
+collision_layer = 0
+collision_mask = 4
+monitorable = false
 script = ExtResource("13_3it7s")
 
 [node name="Rat" type="CharacterBody2D" parent="Rooms/Bar" unique_id=236351081]
 position = Vector2(456, 288)
+collision_layer = 8
+collision_mask = 3
+floor_snap_length = 4.0
 script = ExtResource("15_0o4wx")
 
 [node name="ToStairs" type="Area2D" parent="Rooms/Bar" unique_id=559234421]
 position = Vector2(516, 288)
+collision_layer = 32
+collision_mask = 4
+monitorable = false
 script = ExtResource("16_jgra6")
 target_door = NodePath("../../Stairs/FromBar")
 locked = true
@@ -153,6 +169,7 @@ key_id = &"hotel_key"
 
 [node name="KeyCabinet" type="StaticBody2D" parent="Rooms/Bar" unique_id=166713883]
 position = Vector2(468, 288)
+collision_mask = 0
 script = ExtResource("17_idt5e")
 substance = 0
 size = Vector2(30, 40)
@@ -181,6 +198,9 @@ style = 4
 
 [node name="FromBar" type="Area2D" parent="Rooms/Stairs" unique_id=2092700665]
 position = Vector2(1260, 288)
+collision_layer = 32
+collision_mask = 4
+monitorable = false
 script = ExtResource("16_jgra6")
 target_door = NodePath("../../Bar/ToStairs")
 
@@ -194,6 +214,9 @@ other), or Joep boosts Jay's slap (K)."
 
 [node name="Rat" type="CharacterBody2D" parent="Rooms/Stairs" unique_id=1161310843]
 position = Vector2(1320, 288)
+collision_layer = 8
+collision_mask = 3
+floor_snap_length = 4.0
 script = ExtResource("15_0o4wx")
 
 [node name="Stair" type="StaticBody2D" parent="Rooms/Stairs" unique_id=2042703903]
@@ -215,12 +238,16 @@ style = 5
 
 [node name="Luggage" type="StaticBody2D" parent="Rooms/Stairs" unique_id=1649344644]
 position = Vector2(1644, 192)
+collision_mask = 0
 script = ExtResource("17_idt5e")
 substance = 4
 size = Vector2(24, 96)
 
 [node name="ToCorridor" type="Area2D" parent="Rooms/Stairs" unique_id=1280561753]
 position = Vector2(1716, 192)
+collision_layer = 32
+collision_mask = 4
+monitorable = false
 script = ExtResource("16_jgra6")
 target_door = NodePath("../../Corridor/FromStairs")
 
@@ -248,6 +275,9 @@ style = 4
 
 [node name="FromStairs" type="Area2D" parent="Rooms/Corridor" unique_id=389480772]
 position = Vector2(2460, 288)
+collision_layer = 32
+collision_mask = 4
+monitorable = false
 script = ExtResource("16_jgra6")
 target_door = NodePath("../../Stairs/ToCorridor")
 
@@ -280,12 +310,16 @@ style = 5
 
 [node name="FireDoor" type="StaticBody2D" parent="Rooms/Corridor" unique_id=1068988281]
 position = Vector2(2748, 288)
+collision_mask = 0
 script = ExtResource("20_vnfa8")
 size = Vector2(24, 120)
 solid = false
 
 [node name="Rat" type="CharacterBody2D" parent="Rooms/Corridor" unique_id=1196360948]
 position = Vector2(2640, 288)
+collision_layer = 8
+collision_mask = 3
+floor_snap_length = 4.0
 script = ExtResource("15_0o4wx")
 start_dir = -1.0
 
@@ -303,11 +337,15 @@ style = 4
 
 [node name="LiftGate" type="StaticBody2D" parent="Rooms/Corridor" unique_id=143011088]
 position = Vector2(2892, 288)
+collision_mask = 0
 script = ExtResource("20_vnfa8")
 size = Vector2(24, 120)
 
 [node name="ToAttic" type="Area2D" parent="Rooms/Corridor" unique_id=1290421374]
 position = Vector2(2928, 288)
+collision_layer = 32
+collision_mask = 4
+monitorable = false
 script = ExtResource("16_jgra6")
 target_door = NodePath("../../Attic/FromLift")
 
@@ -340,6 +378,9 @@ style = 4
 
 [node name="FromLift" type="Area2D" parent="Rooms/Attic" unique_id=1680276019]
 position = Vector2(3660, 288)
+collision_layer = 32
+collision_mask = 4
+monitorable = false
 script = ExtResource("16_jgra6")
 target_door = NodePath("../../Corridor/ToAttic")
 
@@ -359,26 +400,35 @@ style = 4
 
 [node name="FlipFlop" type="Area2D" parent="Rooms/Attic" unique_id=1913890459]
 position = Vector2(4080, 216)
+collision_layer = 0
+collision_mask = 4
+monitorable = false
 script = ExtResource("13_3it7s")
 item = ExtResource("22_8iawh")
 
 [node name="Suitcase" type="CharacterBody2D" parent="Rooms/Attic" unique_id=942361989]
 position = Vector2(3816, 288)
+collision_layer = 65
+collision_mask = 3
+floor_snap_length = 4.0
 script = ExtResource("23_nki5v")
 
 [node name="Rat" type="CharacterBody2D" parent="Rooms/Attic" unique_id=865465294]
 position = Vector2(3960, 288)
+collision_layer = 8
+collision_mask = 3
+floor_snap_length = 4.0
 script = ExtResource("15_0o4wx")
 
 [node name="Pint" type="Area2D" parent="Rooms/Attic" unique_id=416356569]
 position = Vector2(3864, 288)
+collision_layer = 0
+collision_mask = 4
+monitorable = false
 script = ExtResource("13_3it7s")
 
-[node name="Band" type="Node2D" parent="." unique_id=1097071013 instance=ExtResource("24_m3evi")]
-script = ExtResource("25_24ltj")
+[node name="Band" parent="." unique_id=1097071013 instance=ExtResource("24_m3evi")]
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1866626290 instance=ExtResource("26_uio3r")]
-script = ExtResource("27_mn482")
+[node name="HUD" parent="." unique_id=1866626290 instance=ExtResource("26_uio3r")]
 
-[node name="DebugOverlay" type="CanvasLayer" parent="." unique_id=34814218 instance=ExtResource("28_35duu")]
-script = ExtResource("29_xcd83")
+[node name="DebugOverlay" parent="." unique_id=34814218 instance=ExtResource("28_35duu")]

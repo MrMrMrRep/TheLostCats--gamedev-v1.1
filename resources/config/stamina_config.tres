@@ -29,9 +29,9 @@ regen_rate = 20.0
 [resource]
 script = ExtResource("2_18ifm")
 members = Dictionary[StringName, ExtResource("1_efvci")]({
+&"geoff": SubResource("Resource_geoff"),
 &"germ": SubResource("Resource_n34qa"),
 &"jay": SubResource("Resource_4etyg"),
 &"joep": SubResource("Resource_u2n7e"),
-&"nikki": SubResource("Resource_syif1"),
-&"geoff": SubResource("Resource_geoff")
+&"nikki": SubResource("Resource_syif1")
 })
