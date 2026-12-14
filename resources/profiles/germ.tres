@@ -23,3 +23,5 @@ sprite_data = "res://assets/sprites/characters/drums_germ/drums_germ.json"
 run_speed_tiles = 6.1875
 jump_height_tiles = 2.5
 time_to_apex = 0.216
+ceiling_correction_px = 6
+ledge_correction_px = 6

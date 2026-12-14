@@ -127,7 +127,7 @@ Drain rates: climb 25/s, wall-jump 15 each, hover 45/s (about 2.2 s of hover), s
 | The Germ | 2 | 1 | ground-pound |
 | Geoff | 2 | 1 | — |
 
-Shared: same gravity for everyone (time to apex scales with √height: 0.357 s at 3.3 tiles, 0.224 s at 1.3), fall gravity 1.8×, coyote 0.1 s, buffer 0.12 s, jump cut 0.45, apex hang 0.5× when |vy| < 60 px/s with jump held, ceiling corner correction 4 px, ledge correction 3 px, fall 18 tiles/s (26 holding down). Implemented in `resources/profiles/*.tres`.
+Shared: same gravity for everyone (time to apex scales with √height: 0.357 s at 3.3 tiles, 0.224 s at 1.3), fall gravity 1.8×, coyote 0.1 s, buffer 0.12 s, jump cut 0.45, apex hang 0.5× when |vy| < 60 px/s with jump held, ceiling corner correction 6 px, ledge correction 6 px, fall 18 tiles/s (26 holding down). Implemented in `resources/profiles/*.tres`.
 
 ## 5. Technical and art notes from the asset pack
 

@@ -29,3 +29,5 @@ can_wall_jump = true
 air_jumps = 1
 air_jump_tiles = 2.6
 wall_jump_tiles = 2.5
+ceiling_correction_px = 6
+ledge_correction_px = 6
