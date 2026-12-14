@@ -33,3 +33,4 @@ ceiling_correction_px = 6
 ledge_correction_px = 6
 coyote_time = 0.12
 jump_buffer = 0.15
+accel_time = 0.06
