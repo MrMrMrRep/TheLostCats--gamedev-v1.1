@@ -165,7 +165,7 @@ static func light_at(pos: Vector2) -> Color:
 		return Color.WHITE
 	if _buckets_dirty:
 		_rebuild_buckets()
-	var add := Color(0, 0, 0)
+	var add := Color(0, 0, 0, 0)       # no light yet: an accumulator, never drawn (only r/g/b are read)
 	var b := int(floorf(pos.x / BUCKET))
 	for k in [b - 1, b, b + 1]:
 		for l: Array in _buckets.get(k, []):
