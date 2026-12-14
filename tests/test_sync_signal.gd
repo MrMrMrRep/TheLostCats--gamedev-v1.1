@@ -12,7 +12,7 @@ extends SceneTree
 ## Run: godot --headless --path . --script res://tests/test_sync_signal.gd
 ## Game classes stay untyped (see test_level.gd).
 
-const EXPECTED_CHECKS := 128
+const EXPECTED_CHECKS := 129
 const LEVEL := "res://scenes/levels/sync_signal.tscn"
 const FILM := "res://scenes/story/static_transition.tscn"
 const MAP := "res://scenes/world/static_map.tscn"
@@ -74,6 +74,14 @@ func _test_start() -> void:
 	_check(lv.room_of_member(lv.band.active).name == "SplitFrequency", "the band starts in Split Frequency")
 	var rooms := ["SplitFrequency", "CarrierLock", "EchoSync", "PhaseGauntlet", "MasterSync"]
 	_check(rooms.all(func(n): return lv.has_node("Rooms/" + n)), "five rooms, in order")
+	var cp_script = load("res://scripts/levels/checkpoint.gd")
+	var flagged := {}
+	for n in lv.find_children("*", "Area2D", true, false):
+		if n.get_script() == cp_script:
+			var r = lv.room_at(n.global_position)
+			if r:
+				flagged[r.name] = true
+	_check(flagged.size() == rooms.size(), "a checkpoint in every room, Phase Gauntlet included (%d)" % flagged.size())
 	_check(lv.showstopper_charges == 1, "Geoff has his Showstopper")
 	_check(lv.find_child("Geordie", true, false) == null and lv.find_child("Van", true, false) == null,
 		"no Geordy, no van: they stayed behind on the map")

@@ -674,6 +674,10 @@ position = Vector2(5736, 216)
 script = ExtResource("5_u6wqh")
 size = Vector2(384, 24)
 
+[node name="C4" type="Area2D" parent="Rooms/PhaseGauntlet" unique_id=1948103275]
+position = Vector2(5760, 216)
+script = ExtResource("21_ok3e6")
+
 [node name="Ledge43_8" type="StaticBody2D" parent="Rooms/PhaseGauntlet" unique_id=2044378972]
 position = Vector2(6120, 216)
 script = ExtResource("12_5qle6")
