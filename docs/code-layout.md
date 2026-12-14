@@ -82,5 +82,6 @@ instead. Revisit only if a folder stops having one clear meaning.
 
 - `tools/check_refs.py` - every `res://` path referenced from scripts, scenes
   and resources must exist.
-- `tools/check_palette.py` - colour literals against the art palette.
+- `tools/check_palette.py` - colour literals against the art palette, and
+  opaque pure black in code and the shipped character sheets.
 - `tools/run_tests.sh` - the headless test suite.
