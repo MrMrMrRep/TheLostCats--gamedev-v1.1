@@ -33,10 +33,6 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="keep_height"
 window/stretch/scale_mode="integer"
 
-[dotnet]
-
-project/assembly_name="TheLostCats -gamedev-v1.1"
-
 [input]
 
 move_left={
@@ -212,4 +208,4 @@ environment/defaults/default_clear_color=Color(0.16862746, 0.14117648, 0.2, 1)
 
 [summer]
 
-version="0.8.8"
+version="0.7.3"
