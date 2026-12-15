@@ -21,6 +21,7 @@ static var sun_uv := Vector2(-1, -1)        # the sun's screen position (0..1), 
 
 var _gradient: _Gradient
 var _stars: _Stars
+var _glow: _Glow
 var _sun: _Disc
 var _moon: _Disc
 var _high: _CloudBand
@@ -37,6 +38,8 @@ func _ready() -> void:
 	_moon = _Disc.new()
 	_moon.moon = true
 	add_child(_moon)
+	_glow = _Glow.new()                     # the warm halo, under the sun disc
+	add_child(_glow)
 	_sun = _Disc.new()
 	add_child(_sun)
 	_high = _CloudBand.new()                # high, thin and pale: depth above the other two
@@ -62,6 +65,8 @@ func set_time(hour: float, colours: Array[Color], night: float, cloud_tint: Colo
 	var w := ScreenFit.width(_gradient)
 	_sun.position = Vector2(lerpf(w - 40.0, 40.0, t), 200.0 - sin(clampf(t, 0.0, 1.0) * PI) * 170.0).round()
 	_sun.warm = 1.0 - sin(clampf(t, 0.0, 1.0) * PI)
+	_glow.position = _sun.position
+	_glow.warmth = _sun.warm if _sun.visible else 0.0
 	var m := fposmod(hour - 19.0, 24.0) / 12.0
 	_moon.visible = m < 1.0 and night > 0.01
 	_moon.position = Vector2(lerpf(w - 40.0, 40.0, m), 210.0 - sin(m * PI) * 160.0).round()
@@ -186,6 +191,48 @@ class _Gradient:
 					draw_texture(_prev, Vector2(x, 0))
 				draw_texture(_tex, Vector2(x, 0), Color(1, 1, 1, a if blend else 1.0))
 				x += WorldSky.VIEW.x
+
+
+## A soft dithered halo around the sun at dawn and dusk: warm palette colours,
+## baked once into a small texture and faded in as the sun nears the horizon
+## (no extra pass, one 240x240 texture and one draw call).
+class _Glow:
+	extends Node2D
+
+	const R := 120
+	const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+
+	var _tex: ImageTexture
+
+	var warmth := 0.0:
+		set(value):
+			if absf(value - warmth) <= 0.02:
+				return
+			warmth = value
+			modulate = Color(1, 1, 1, smoothstep(0.25, 0.95, value) * 0.8)
+			visible = value > 0.15
+
+	func _ready() -> void:
+		var img := Image.create(R * 2, R * 2, false, Image.FORMAT_RGBA8)
+		img.fill(Color(0, 0, 0, 0))
+		for y in R * 2:
+			for x in R * 2:
+				var dx := (x - R + 0.5) / R
+				var dy := (y - R + 0.5) / R
+				var d := sqrt(dx * dx + dy * dy)
+				if d >= 1.0:
+					continue
+				var t := 1.0 - d                                     # 1 at the centre
+				var b: float = (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16.0
+				if b > t * 1.6:
+					continue                                         # dithered rim
+				var c := WorldPalette.O3 if t > 0.66 else (WorldPalette.O2 if t > 0.36 else WorldPalette.B4)
+				img.set_pixel(x, y, Color(c.r, c.g, c.b, minf(t * 1.3, 1.0) * 0.5))
+		_tex = ImageTexture.create_from_image(img)
+		visible = false
+
+	func _draw() -> void:
+		draw_texture(_tex, Vector2(-R, -R))
 
 
 ## The sun (banded, with a dithered halo; warmer near the horizon) or the moon.
