@@ -18,6 +18,10 @@ const GROUND_EVERY := Vector2(5.0, 11.0)    # seconds between pigeon groups on t
 const GROUND_MAX := 3                       # groups at a time
 const GROUND_Y := 290.0                     # world y of the pavement (the street line is 288)
 const SCARE := 38.0                         # world px: the band this close, up they go
+const WATER_Y := 324.0                      # the canal's waterline (the street line is 288)
+const WATER_EVERY := Vector2(6.0, 13.0)     # seconds between attempts to put a bird on the water
+const WATER_MAX := 3                        # water birds at a time
+const WATER_SCARE := 96.0                  # world px: the band this close, the water birds take off
 const GULL := Color(0.93, 0.93, 0.9)
 const GULL_WING := Color(0.72, 0.75, 0.8)
 const PIGEON := Color(0.55, 0.57, 0.64)
@@ -29,14 +33,17 @@ var focus_x := NAN                          # the band leader's x (pigeons on th
 
 var _flocks: Array = []                     # {kind, pos, vel, birds: [offset, phase]}
 var _ground: Array = []                     # {x, birds: [[dx, phase, flip]], up: time since take-off or -1}
+var _water: Array = []                      # {kind ("heron"/"gull"), x, y, phase, up: time since take-off or -1, dir}
 var _timer := 1.0
 var _ground_timer := 2.0
+var _water_timer := 5.0
 var _rng := RandomNumberGenerator.new()
 var _t := 0.0
 
 
 func _ready() -> void:
 	_rng.randomize()
+	z_index = 4                             # the water birds stand in front of the canal, not behind it
 
 
 func _process(delta: float) -> void:
@@ -62,6 +69,7 @@ func _process(delta: float) -> void:
 			f.pos.y += sin(_t * 0.7 + f.vel.x) * 3.0 * delta
 	_flocks = _flocks.filter(func(f): return absf(f.pos.x - center.x) < view.x)
 	_update_ground(delta, center, view)
+	_update_water(delta, center, view)
 	queue_redraw()
 
 
@@ -111,6 +119,31 @@ func _update_ground(delta: float, center: Vector2, view: Vector2) -> void:
 	_ground.append({"x": x, "birds": birds, "up": -1.0, "dir": 1.0})
 
 
+## A heron (or a gull) standing on the canal: it pecks or paddles, and flies off
+## when the band comes close, then another turns up further on.
+func _update_water(delta: float, center: Vector2, view: Vector2) -> void:
+	for w in _water:
+		if w.up >= 0.0:
+			w.up += delta
+		elif not is_nan(focus_x) and absf(focus_x - w.x) < WATER_SCARE:
+			w.up = 0.0
+			w.dir = signf(w.x - focus_x) if w.x != focus_x else 1.0
+	_water = _water.filter(func(w): return w.up < 3.0 and absf(w.x - center.x) < view.x * 1.2)
+	_water_timer -= delta
+	if _water_timer > 0.0 or _water.size() >= WATER_MAX or is_nan(focus_x):
+		return
+	_water_timer = _rng.randf_range(WATER_EVERY.x, WATER_EVERY.y)
+	var side := 1.0 if _rng.randf() < 0.5 else -1.0
+	var x := focus_x + side * _rng.randf_range(view.x * 0.2, view.x * 0.5)
+	if absf(x - focus_x) < WATER_SCARE * 1.5:
+		return
+	var heron := _rng.randf() < 0.3
+	_water.append({"kind": &"heron" if heron else &"gull", "x": x,
+		"y": WATER_Y + (7.0 if heron else _rng.randf_range(12.0, 44.0)),
+		"phase": _rng.randf() * 10.0, "up": -1.0, "dir": 1.0})
+
+
+
 func _draw() -> void:
 	var c := WorldPalette.NAVY.lerp(WorldPalette.HAZE, 0.25)
 	for f in _flocks:
@@ -132,6 +165,18 @@ func _draw() -> void:
 				var k: float = g.up
 				var p := Vector2(x + g.dir * k * (40.0 + b[0] * 2.0), GROUND_Y - 4.0 - k * k * 26.0 - k * 20.0).round()
 				_far_bird(p, int(_t * 12.0 + b[1]) % 2 == 0, PIGEON.darkened(0.2))
+	for w in _water:
+		var p := Vector2(roundf(w.x), roundf(w.y))
+		if w.up < 0.0:
+			if w.kind == &"heron":
+				_heron(p, w.phase)
+			else:
+				_swimming_gull(p, w.phase)
+		else:                               # up and away from the water
+			var k: float = w.up
+			var fp := (p + Vector2(w.dir * k * 40.0, -k * 26.0 - k * k * 18.0)).round()
+			_flying_water_bird(fp, int(_t * (8.0 if w.kind == &"heron" else 12.0) + w.phase) % 2 == 0,
+				w.kind == &"heron")
 
 
 ## A small far bird: two frames of a wing beat.
@@ -170,3 +215,51 @@ func _pigeon(p: Vector2, phase: float, flip: bool) -> void:
 	draw_rect(Rect2(p.x + s, p.y - 3, 1, 1), PIGEON_NECK)
 	draw_rect(Rect2(p.x - 1, p.y - 1, 1, 1), Color(0.75, 0.45, 0.4))  # legs
 	draw_rect(Rect2(p.x + 1, p.y - 1, 1, 1), Color(0.75, 0.45, 0.4))
+
+
+## A heron at the water's edge, fishing: long legs, a hunched body, an S neck
+## and a dagger beak that dips for a fish now and then.
+func _heron(p: Vector2, phase: float) -> void:
+	var c := WorldPalette
+	var dip := fposmod(_t * 0.5 + phase, 1.0) < 0.2
+	draw_rect(Rect2(p.x - 2, p.y - 6, 1, 6), c.O2)                  # legs
+	draw_rect(Rect2(p.x + 1, p.y - 6, 1, 6), c.O1)
+	draw_rect(Rect2(p.x - 6, p.y - 11, 8, 4), c.T3)                 # body
+	draw_rect(Rect2(p.x - 6, p.y - 12, 7, 1), c.T4)                 # lit back
+	draw_rect(Rect2(p.x - 7, p.y - 10, 2, 2), c.T2)                 # tail
+	draw_rect(Rect2(p.x + 1, p.y - 14, 1, 4), c.W5)                 # neck, up from the shoulders
+	draw_rect(Rect2(p.x + 2, p.y - 15, 1, 3), c.W5)
+	var h := Vector2(p.x + 2, p.y - 16) if not dip else Vector2(p.x + 4, p.y - 12)
+	draw_rect(Rect2(h.x, h.y, 2, 2), c.W5)                          # head
+	draw_rect(Rect2(h.x + 2, h.y + 1, 3 if not dip else 2, 1), c.O2)  # beak
+	if dip:
+		draw_rect(Rect2(h.x + 4, h.y + 2, 1, 1), c.T5)              # a ring where it hits the water
+
+
+## A gull sitting on the water, bobbing and paddling.
+func _swimming_gull(p: Vector2, phase: float) -> void:
+	var q := Vector2(p.x, p.y + roundf(sin(_t * 1.6 + phase) * 0.8))
+	draw_rect(Rect2(q.x - 3, q.y - 2, 6, 2), GULL)                  # body
+	draw_rect(Rect2(q.x - 3, q.y - 1, 6, 1), GULL_WING)             # the waterline's shade
+	draw_rect(Rect2(q.x - 4, q.y - 4, 1, 2), GULL_WING)             # folded wing tip
+	draw_rect(Rect2(q.x + 2, q.y - 4, 2, 2), GULL)                  # head
+	draw_rect(Rect2(q.x + 4, q.y - 3, 1, 1), WorldPalette.O2)       # beak
+	draw_rect(Rect2(q.x - 2, q.y, 5, 1), Color(WorldPalette.T2, 0.35))   # its reflection
+
+
+## A water bird rising off the water: a flapping silhouette, larger for the
+## heron, which trails its long legs.
+func _flying_water_bird(p: Vector2, up: bool, heron: bool) -> void:
+	var c := WorldPalette.T2 if heron else PIGEON.darkened(0.2)
+	var span := 6 if heron else 4
+	if up:
+		for s in [-1, 1]:
+			draw_line(p, p + Vector2(s * span, -2), c, 1.0)
+			draw_rect(Rect2(p.x + s * span - (1 if s < 0 else 0), p.y - 3, 1, 1), c)
+		draw_rect(Rect2(p.x, p.y - 1, 3, 1), c)
+	else:
+		draw_rect(Rect2(p.x - span, p.y, span * 2 + 1, 1), c)
+		draw_rect(Rect2(p.x, p.y + 1, 1, 1), c)
+	if heron:
+		draw_rect(Rect2(p.x - 2, p.y + 1, 1, 2), WorldPalette.O2)   # the legs trail
+		draw_rect(Rect2(p.x, p.y + 1, 1, 2), WorldPalette.O2)
