@@ -6,7 +6,7 @@ extends Interactable
 
 @export_file("*.tscn") var target_scene := ""
 @export var target_spawn: StringName = &"Start"
-@export var closed_text := "Closed for now."
+@export var closed_text := "Closed. Try later."
 @export var sign_text := ""
 @export var width := 22.0
 @export var draw_door := true               ## off where the house art has its own door (the canal kit's door houses)

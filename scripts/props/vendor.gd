@@ -28,13 +28,13 @@ func set_highlighted(on: bool) -> void:
 func interact(member: BandMember, _level: Node) -> void:
 	var p := price_for(member)
 	if Game.coins < p:
-		say("%s is %d coins. You've got %d." % [item.display_name, p, Game.coins])
+		say("%s: %d coins. You've got %d." % [item.display_name, p, Game.coins])
 		return
 	if not member.add_item(item):
 		return
 	Game.add_coins(-p)
 	Audio.sfx(&"coin")
-	say("Cheers, Geoff! Mate's rates: %d." % p if member.profile.id == &"geoff" else "That's %d." % p)
+	say("Geoff! Mate's rates: %d." % p if member.profile.id == &"geoff" else "That's %d. Cheers." % p)
 
 
 func _draw() -> void:
