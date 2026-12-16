@@ -21,12 +21,12 @@ func interact(member: BandMember, level: Node) -> void:
 		return
 	var i := member.inventory.index_of(item_id)
 	if i < 0:
-		say("The main fuse is missing. Loading bay?")
+		say("Main fuse is missing. Loading bay?")
 		return
 	member.inventory.remove_at(i)
 	installed = true
 	Audio.sfx(&"switch")
-	say("Fuse in. Now the breaker.")
+	say("Fuse in. Breaker next.")
 	if level is Level:
 		level.set_flag(sets_flag)
 	queue_redraw()

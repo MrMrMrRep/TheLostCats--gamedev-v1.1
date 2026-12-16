@@ -14,6 +14,6 @@ func interact(member: BandMember, level: Node) -> void:
 		return
 	var group: Array = level.door_group(member)
 	if group.size() < level.band.members.size():
-		say("Everyone together first")
+		say("Everyone together first.")
 		return
 	super(member, level)

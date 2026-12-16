@@ -61,11 +61,11 @@ func interact(member: BandMember, level: Node) -> void:
 		var key := member.inventory.take(key_id) if key_id != &"" else null
 		if key == null:
 			if hack_lock:
-				say("Electronic lock. A hacker could open it.")
+				say("Electronic lock. Joep could crack it.")
 			elif charm_lock:
-				say("STAFF ONLY. Someone with charm, maybe?")
+				say("STAFF ONLY. Charm might work.")
 			else:
-				say("Locked: needs the %s" % _key_name())
+				say("Needs the %s." % _key_name())
 			return
 		unlock_with(key)
 	if set_flag != &"":
@@ -77,7 +77,7 @@ func interact(member: BandMember, level: Node) -> void:
 func unlock_with(_key: ItemData) -> void:
 	locked = false
 	_start_locked = false
-	say("Unlocked")
+	say("*click* Unlocked")
 
 
 ## Joep's hack on an electronic lock.
