@@ -12,7 +12,7 @@ extends SceneTree
 ## Run: godot --headless --path . --script res://tests/test_sync_signal.gd
 ## Game classes stay untyped (see test_level.gd).
 
-const EXPECTED_CHECKS := 129
+const EXPECTED_CHECKS := 132
 const LEVEL := "res://scenes/levels/sync_signal.tscn"
 const FILM := "res://scenes/story/static_transition.tscn"
 const MAP := "res://scenes/world/static_map.tscn"
@@ -432,6 +432,21 @@ func _test_static_map() -> void:
 	_check(_is(m.find_child("Water", true, false), "static_water.gd"), "the Static sea mirrors the sky")
 	var sc = m.find_child("Scenery", true, false)
 	_check(_is(sc, "static_scenery.gd") and sc.preset == "map" and sc.layers().size() >= 15, "the Static scenery: its own sky, moon, peaks and road")
+	var life = m.find_child("StaticLife", true, false)
+	_check(_is(life, "static_life.gd"), "the Static map has procedural life and ground detail")
+	var kinds := {}
+	var by_zone := {}
+	if life != null:
+		for p in life._props:
+			kinds[p["kind"]] = true
+			by_zone[StaticStrip.zone_at(float(p["x"]))] = true
+	var named := ["mote", "crack", "reed", "firefly", "glint", "salt", "gull", "heron", "smoke", "debris", "ripple"]
+	var have := 0
+	for k in named:
+		if kinds.has(k):
+			have += 1
+	_check(have == named.size(), "every kind of Static life is drawn (%d/%d)" % [have, named.size()])
+	_check(by_zone.size() >= 10, "life scatters across all ten zones (%d)" % by_zone.size())
 	_check(m.band.camera.zoom.is_equal_approx(Vector2.ONE), "the map is seen at map scale (1x)")
 	m.queue_free()
 	await _frames(2)

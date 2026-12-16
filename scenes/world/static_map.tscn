@@ -30,6 +30,7 @@
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="28_0ixxr"]
 [ext_resource type="PackedScene" path="res://scenes/ui/debug_overlay.tscn" id="29_nn16x"]
 [ext_resource type="Script" path="res://scripts/ui/debug_overlay.gd" id="30_ekawp"]
+[ext_resource type="Script" path="res://scripts/fx/static_life.gd" id="31_life6"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_l7gwg"]
 size = Vector2(24, 276)
@@ -50,6 +51,9 @@ rect = Rect2(0, 0, 28800, 360)
 preset = &"map"
 base_view = Vector2(640, 360)
 overscan = Vector2(60, 60)
+
+[node name="StaticLife" type="Node2D" parent="."]
+script = ExtResource("31_life6")
 
 [node name="Ground" type="TileMapLayer" parent="." unique_id=788515927]
 visible = false
