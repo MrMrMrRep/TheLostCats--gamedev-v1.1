@@ -211,7 +211,7 @@ func _script() -> void:
 	await _wait(0.7)
 	_say(_nikki, "Jay!!")
 	await _wait(0.8)
-	_say(_jay, "What is up guys!")
+	_say(_jay, "What's up, guys!")
 	await _wait_until(func() -> bool: return _arrived(_jay))
 	# Locks the bike by the gate.
 	if _jay:
@@ -290,7 +290,7 @@ func _script() -> void:
 	_light_up(_germ)
 	_geordie_smokes()
 	await _wait(1.6)
-	_say_geordie("Anyone seen or heard anything from Geoff?")
+	_say_geordie("Anyone heard from Geoff?")
 	await _wait(2.4)
 	_say(_joep, "Nope.")
 	await _wait(0.3)
@@ -357,9 +357,9 @@ func _finish() -> void:
 	map.apply_view()
 	# The mission.
 	await map.dialogue.play("Geordy", [
-		"We gotta get going! The gear first: it's all up in the storage.",
-		"Then we pick up Geoff. I talked with him this morning, he was at the International.",
-		"Come here a sec, I've got the gate code for you.",
+		"Let's move! Gear first: it's all up in the storage.",
+		"Then Geoff. He was at the International this morning.",
+		"Come here: gate code.",
 	])
 	Game.set_flag(&"intro_seen")
 	Game.set_flag(&"intro_pending", false)
