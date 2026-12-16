@@ -80,7 +80,7 @@ All traffic uses these sizes, so on the highway at 0.5× zoom the cars are as bi
 
 - **Canal houses** (`city_block.gd`) at sprite density with brick/plaster textures (`pixel_art.gd`), outline + light, sash windows with lintels/sills/curtains/flower boxes/lit rooms (and the odd cat), step/neck/bell/spout/cornice/mansard tops with hoist beams and chimneys, doors with stoops and fanlights, shop fronts with signboards, display windows, gooseneck lamps, awnings, A-boards, café terraces. Three styles: canal belt, old town (narrow, more shops/bars), ring (wider, flat cornices, balconies)
 - **Street life** (`street_life.gd`) per district: elms, canal lamps, Amsterdammertjes, bike racks, benches, bins, planters, meters, tall lamps, flags; doors and bridges kept clear
-- **Pedestrians** (`pedestrians.gd`) at band scale on both sides of the street (far side behind the band, slightly smaller/hazier; quay side in front), window-shopping pauses, bags, backpacks, dogs; busier in the old town
+- **Pedestrians** (`pedestrians.gd`) at band scale on both sides of the street (far side behind the band, slightly smaller/hazier; quay side in front), window-shopping pauses, bags, backpacks, dogs; kids have their own hats, hair styles, scarves, toys and sizes; busier in the old town
 - **Traffic** (`traffic.gd`) at real scale (car 62×22, van 76×32, truck 150×42, bus 170×40, bike + rider); old town + canal belt car-free (bikes only); parked cars along the ring, industry and airport road; our van drawn at 0.75 (81×34)
 - **Houseboats** on the canal, with their own reflection
 - **Airport** at the far east past the storage: two airport hotels, terminal, control tower, airfield with a parked plane and take-offs every ~40 s
@@ -323,9 +323,13 @@ storage zone's `parked_cars` off).
   the pavement with a shadow, terraces `TERRACE_FRONT` (6).
 - **Passers-by** (`PeopleKit`, cut by `tools/spritecook/people_kit.py` from
   `tools/spritecook/people_src/`, ids `people_*` in `spritecook-assets.json`):
-  eight 8-frame walk cycles at band size (50-56 art px), never the same look
-  twice in a row; kids and the dog are still drawn. **Cyclists**: eight riders
-  (64 art px) by the bike's seed in `WorldTraffic._bike`.
+  eleven 8-frame walk cycles at band size (50-56 art px), never the same look
+  twice in a row; the last three are SpriteCook reskins of existing walks
+  (a woman in an orange beanie, one in a cream trench coat, a man with a
+  satchel). Kids are drawn in code with their own hats, hair, scarves, toys
+  and sizes; when it rains about seven in ten carry an umbrella (drawn in
+  code, `UMBRELLA_SHARE`). **Cyclists**: eight riders (64 art px) by the
+  bike's seed in `WorldTraffic._bike`.
 - **Birds** (`WorldBirds`): geese in V flocks over the polder, gulls
   everywhere, pigeon flocks low over the roofs in town, and small groups of
   pigeons pecking on the pavement that fly up when the band gets within

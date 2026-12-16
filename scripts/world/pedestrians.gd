@@ -2,8 +2,9 @@
 class_name WorldPedestrians
 extends Node2D
 ## People walking along the street, at band scale (an adult is ~27 world px,
-## like Joep; kids ~19). Adults are the SpriteCook passers-by (PeopleKit: eight
-## walk cycles, no two the same in a row); kids and the odd dog are drawn here. Kept around the
+## like Joep; kids ~19). Adults are the SpriteCook passers-by (PeopleKit:
+## eleven walk cycles, no two the same in a row); kids and the odd dog are
+## drawn here. Kept around the
 ## camera only. Two sides of the street, for depth:
 ##   BACK   the pavement by the facades: behind the band, 0.94 size, a touch hazy
 ##   FRONT  the quay side: in front of the band (they walk past/through us);
@@ -19,6 +20,15 @@ const SKIN := [WorldPalette.W3, WorldPalette.B4, WorldPalette.B3, WorldPalette.W
 const HAIR := [WorldPalette.T0, WorldPalette.W0, WorldPalette.W2, WorldPalette.B1, WorldPalette.G4, WorldPalette.T0]
 const SHIRTS := [WorldPalette.B2, WorldPalette.T1, WorldPalette.W5, WorldPalette.G0, WorldPalette.O2, WorldPalette.P0, WorldPalette.W0, WorldPalette.B3, WorldPalette.R2]
 const PANTS := [WorldPalette.T0, WorldPalette.W0, WorldPalette.P0, WorldPalette.T0, WorldPalette.R2]
+## Kids' own things (drawn in code): 0 none, 1 a cap, 2 a beanie, 3 a bow, 4 a bucket hat.
+const HAT_SHARE := 0.55
+const HAT_COLS := [WorldPalette.B2, WorldPalette.O2, WorldPalette.T3, WorldPalette.G2, WorldPalette.P0, WorldPalette.W5]
+const SCARF_SHARE := 0.35
+const SCARF_COLS := [WorldPalette.O1, WorldPalette.B2, WorldPalette.T3, WorldPalette.G2, WorldPalette.P0]
+const TOY_SHARE := 0.3                       ## of the kids: 1 a balloon, 2 an ice cream
+## In the rain a share of the people carry an umbrella (drawn over them).
+const UMBRELLA_SHARE := 0.7
+const UMBRELLA_COLS := [WorldPalette.B2, WorldPalette.T3, WorldPalette.O1, WorldPalette.G2, WorldPalette.P0, WorldPalette.W5]
 
 @export var side := Side.BACK
 var busy: Array[Vector3] = []               # (x0, x1, people per screen width), from the zones
@@ -104,7 +114,17 @@ func _spawn(view: Vector2) -> void:
 		"phase": _rng.randf() * 10.0, "pause": 0.0, "kid": kid, "dog": dog,
 		"skin": SKIN[_rng.randi_range(0, SKIN.size() - 1)], "hair": HAIR[_rng.randi_range(0, HAIR.size() - 1)],
 		"shirt": SHIRTS[_rng.randi_range(0, SHIRTS.size() - 1)], "pants": PANTS[_rng.randi_range(0, PANTS.size() - 1)],
-		"long_hair": _rng.randf() < 0.4, "extra": _rng.randi_range(0, 5), "sprite": "" if kid else _pick_sprite(),
+		"extra": _rng.randi_range(0, 5), "sprite": "" if kid else _pick_sprite(),
+		# kids: their own look, so no two read alike (all drawn in _person)
+		"kid_scale": _rng.randf_range(0.85, 1.12) if kid else 1.0,
+		"hair_len": _rng.randi_range(0, 3),
+		"hat": _rng.randi_range(0, 4) if kid and _rng.randf() < HAT_SHARE else 0,
+		"hat_col": HAT_COLS[_rng.randi_range(0, HAT_COLS.size() - 1)],
+		"scarf": _rng.randi_range(0, SCARF_COLS.size() - 1) if kid and _rng.randf() < SCARF_SHARE else -1,
+		"toy": _rng.randi_range(1, 2) if kid and _rng.randf() < TOY_SHARE else 0,
+		"skip": kid and _rng.randf() < 0.22,
+		"umbrella": _rng.randf() < UMBRELLA_SHARE,
+		"umb_col": _rng.randi_range(0, UMBRELLA_COLS.size() - 1),
 	})
 
 
@@ -124,7 +144,8 @@ func _draw() -> void:
 	var y: float = SIDE_Y[side]
 	var s := (0.94 if back else 1.0) * 0.5
 	for p in _people:
-		var k: float = 0.7 if p.kid else 1.0
+		var k: float = 0.7 * float(p.kid_scale) if p.kid else 1.0
+		var hop := -absf(sin(p.phase * 0.35)) * 3.0 if p.skip and p.pause <= 0.0 else 0.0
 		var lit := NightGlow.light_at(global_position + Vector2(p.x, y))
 		SoftShadow.ellipse(self, Vector2(p.x, y + 0.5), 14.0 * k)
 		if p.sprite != "":
@@ -132,7 +153,7 @@ func _draw() -> void:
 			draw_set_transform(Vector2(fx, y), 0.0, Vector2(p.dir * 0.5, 0.5))
 			_walker(p, back, lit)
 		else:
-			draw_set_transform(Vector2(p.x, y), 0.0, Vector2(p.dir * s * k, s * k))
+			draw_set_transform(Vector2(p.x, y + hop), 0.0, Vector2(p.dir * s * k, s * k))
 			_person(p, back, lit)
 	draw_set_transform(Vector2.ZERO)
 
@@ -151,6 +172,8 @@ func _walker(p: Dictionary, back: bool, lit: Color) -> void:
 		Rect2(Vector2(f * size.x, 0.0), size), tint)
 	if int(p.dog) > 0:                      # a dog on the lead (or two)
 		_dog(p, lit, back)
+	if _in_rain(p):
+		_umbrella(p, -size.y - 7.0, back, lit)
 
 
 ## The dog beside its walker, in art px, facing right: it trots while they
@@ -212,12 +235,23 @@ func _person(p: Dictionary, back: bool, lit := Color.WHITE) -> void:
 	draw_rect(Rect2(-6, -44, 3, 21), shirt.lightened(0.15))
 	draw_line(Vector2(0, -42), Vector2(-swing * 0.7, -26), shirt, 4.0)
 	draw_rect(Rect2(-swing * 0.7 - 2, -27, 4, 4), skin)
-	# head and hair
+	# head and hair (four styles: short, long, a bun, a ponytail)
 	draw_rect(Rect2(-6, -56, 12, 12), o)
 	draw_rect(Rect2(-5, -55, 10, 10), skin)
 	draw_rect(Rect2(2, -52, 2, 2), o)                     # eye
 	draw_rect(Rect2(-6, -57, 12, 4), hair)
-	draw_rect(Rect2(-6, -55, 3, 4 if not p.long_hair else 12), hair)
+	var hl := int(p.hair_len)
+	draw_rect(Rect2(-6, -55, 3, 12 if hl == 1 else 4), hair)
+	if hl == 2:                                          # a bun
+		draw_rect(Rect2(-10, -59, 5, 5), o)
+		draw_rect(Rect2(-9, -58, 3, 3), hair)
+	elif hl == 3:                                        # a ponytail, swinging as they walk
+		draw_rect(Rect2(-10, -53 + roundf(sin(p.phase * 0.35) * 1.5), 3, 8), hair)
+	_hat(p, o, haze, lit)
+	if int(p.scarf) >= 0:                                 # a scarf at the neck, its tail behind
+		var sc: Color = (SCARF_COLS[int(p.scarf)] as Color).lerp(WorldPalette.HAZE, haze) * lit
+		draw_rect(Rect2(-6, -46, 12, 3), sc)
+		draw_rect(Rect2(-8, -46, 3, 9), sc.darkened(0.15))
 	# one small story each
 	match int(p.extra):
 		0:                                  # shopping bag
@@ -234,3 +268,82 @@ func _person(p: Dictionary, back: bool, lit := Color.WHITE) -> void:
 			draw_rect(Rect2(dx, -5, 2, 5), o); draw_rect(Rect2(dx + 9, -5, 2, 5), o)
 		_:
 			pass
+	_toy(p, o, haze, lit, swing)
+	if _in_rain(p):
+		_umbrella(p, -63.0, back, lit)
+
+
+## A kid's hat over the hair: 1 a cap (brim forward), 2 a beanie, 3 a bow,
+## 4 a bucket hat; 0 is none.
+func _hat(p: Dictionary, o: Color, haze: float, lit: Color) -> void:
+	var c: Color = (p.hat_col as Color).lerp(WorldPalette.HAZE, haze) * lit
+	match int(p.hat):
+		1:
+			draw_rect(Rect2(-6, -60, 12, 4), o)
+			draw_rect(Rect2(-5, -59, 10, 2), c)
+			draw_rect(Rect2(5, -58, 5, 2), o)
+			draw_rect(Rect2(5, -58, 4, 1), c.darkened(0.2))
+		2:
+			draw_rect(Rect2(-6, -61, 12, 5), o)
+			draw_rect(Rect2(-5, -60, 10, 3), c)
+			draw_rect(Rect2(-5, -57, 10, 2), c.darkened(0.15))
+		3:
+			draw_rect(Rect2(-3, -60, 7, 3), o)
+			draw_rect(Rect2(-2, -59, 2, 1), c)
+			draw_rect(Rect2(1, -59, 2, 1), c)
+		4:
+			draw_rect(Rect2(-8, -59, 16, 2), o)
+			draw_rect(Rect2(-7, -59, 14, 1), c)
+			draw_rect(Rect2(-5, -62, 10, 3), o)
+			draw_rect(Rect2(-4, -61, 8, 2), c)
+
+
+## A kid's toy: 1 a balloon bobbing on its string, 2 an ice cream in the near
+## hand; 0 is none.
+func _toy(p: Dictionary, o: Color, haze: float, lit: Color, swing: float) -> void:
+	var hx := -swing * 0.7 - 2.0             # the near hand
+	match int(p.toy):
+		1:
+			var by := -66.0 + sin(p.phase * 0.5) * 2.0
+			draw_line(Vector2(hx, -27), Vector2(hx, by + 5.0), o, 1.0)
+			var c: Color = (WorldPalette.B2 as Color).lerp(WorldPalette.HAZE, haze) * lit
+			WorldPalette.disc(self, hx, by, 5, o)
+			WorldPalette.disc(self, hx, by, 4, c)
+			draw_rect(Rect2(hx - 2, by - 3, 2, 2), c.lightened(0.25))
+		2:
+			var cone: Color = (WorldPalette.W2 as Color).lerp(WorldPalette.HAZE, haze) * lit
+			draw_rect(Rect2(hx - 1, -28, 4, 2), cone)
+			draw_rect(Rect2(hx, -26, 2, 4), cone)
+			var scoop: Color = (WorldPalette.B4 as Color).lerp(WorldPalette.HAZE, haze) * lit
+			WorldPalette.disc(self, hx + 1, -30, 3, o)
+			WorldPalette.disc(self, hx + 1, -30, 2, scoop)
+
+
+## Whether this person's umbrella is out: they carry one and it rains now.
+func _in_rain(p: Dictionary) -> bool:
+	return p.umbrella and WorldWeather.rain_now > 0.25
+
+
+## Their umbrella's colour, in the palette (tests read this too).
+func umbrella_colour(p: Dictionary) -> Color:
+	return UMBRELLA_COLS[int(p.umb_col)]
+
+
+## An umbrella over a walker in the rain (art px, facing right): a domed
+## canopy, its ribs, the shaft down to the near hand and a drip off the rim.
+## `top`: the canopy's centre row.
+func _umbrella(p: Dictionary, top: float, back: bool, lit: Color) -> void:
+	var haze := 0.12 if back else 0.0
+	var o := PixelArt.OUTLINE * lit
+	var c: Color = umbrella_colour(p).lerp(WorldPalette.HAZE, haze) * lit
+	var hand := Vector2(1, -26)
+	draw_line(hand, Vector2(1, top + 2.0), o, 1.0)
+	for row in 3:                          # the dome, widest at the rim
+		var half: float = [5.0, 10.0, 13.0][row]
+		var ry := top - 4.0 + row * 2.0
+		draw_rect(Rect2(-half - 1.0, ry, half * 2.0 + 2.0, 2.0), o)
+		draw_rect(Rect2(-half, ry, half * 2.0, 1.0), c if row < 2 else c.darkened(0.12))
+	draw_rect(Rect2(-14.0, top, 28.0, 1.0), o)                  # the rim
+	draw_rect(Rect2(-6.0, top, 1.0, 2.0), o)                    # ribs
+	draw_rect(Rect2(6.0, top, 1.0, 2.0), o)
+	draw_rect(Rect2(-15.0, top + 1.0, 1.0, 3.0), Color(WorldPalette.T5, 0.8))   # a drip

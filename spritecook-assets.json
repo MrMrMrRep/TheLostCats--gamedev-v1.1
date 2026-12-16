@@ -796,6 +796,11 @@
     "label": "terrace patrons on their own chairs (gemini-nano-banana-2.1) (tools/spritecook/props_src/patrons_b.png)",
     "sha12": "bca9b9a69e30"
   },
+  "people_walk_beanie": {
+    "asset_id": "90a5f69e-d7fb-4e29-b788-6fa855533a1b",
+    "label": "passer-by walk: young woman, orange beanie, teal coat (reskin of people_walk_beard) (tools/spritecook/people_src/walk_beanie.png)",
+    "sha12": "053adfbd07dc"
+  },
   "people_walk_beard": {
     "asset_id": "9f3cffd3-2339-4611-ae0c-318cd0aee993",
     "label": "passer-by walk: bearded man, coffee (base 2bc265d3, platformer walk) (tools/spritecook/people_src/walk_beard.png)",
@@ -816,6 +821,11 @@
     "label": "passer-by walk: yellow raincoat, tulips (base 519fde29, platformer walk) (tools/spritecook/people_src/walk_rain.png)",
     "sha12": "c9a5cfc030e0"
   },
+  "people_walk_satchel": {
+    "asset_id": "9e1628ec-c07b-42f5-b2f4-bf83b627d3fc",
+    "label": "passer-by walk: man, camel coat, green scarf, satchel (reskin of people_walk_coat_bag) (tools/spritecook/people_src/walk_satchel.png)",
+    "sha12": "1dd99cac6fc2"
+  },
   "people_walk_suit": {
     "asset_id": "ffd972b5-58e4-40a4-acfb-79c4ae848339",
     "label": "passer-by walk: businessman, briefcase (base 9e6e9324, platformer walk) (tools/spritecook/people_src/walk_suit.png)",
@@ -830,6 +840,11 @@
     "asset_id": "20b4a03e-df6a-4319-9ac3-4ef06fd6d61e",
     "label": "passer-by walk: woman, camel coat, tote (base 7bea95c1, platformer walk) (tools/spritecook/people_src/walk_tote.png)",
     "sha12": "7db4b29c407d"
+  },
+  "people_walk_trench": {
+    "asset_id": "1153cfa5-8712-46d0-9895-653578cab904",
+    "label": "passer-by walk: woman, cream trench coat, red scarf (reskin of people_walk_suit) (tools/spritecook/people_src/walk_trench.png)",
+    "sha12": "ea06130cc1a6"
   },
   "people_walk_tourist": {
     "asset_id": "6403f011-bf40-4b00-a8d7-d17aec404ef2",

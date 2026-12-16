@@ -14,6 +14,9 @@ const WALKERS := {
 	"teen": [preload("res://assets/sprites/world/people/walk_teen.png"), Vector2i(29, 55)],
 	"tote": [preload("res://assets/sprites/world/people/walk_tote.png"), Vector2i(24, 54)],
 	"tourist": [preload("res://assets/sprites/world/people/walk_tourist.png"), Vector2i(29, 52)],
+	"beanie": [preload("res://assets/sprites/world/people/walk_beanie.png"), Vector2i(26, 54)],
+	"trench": [preload("res://assets/sprites/world/people/walk_trench.png"), Vector2i(24, 55)],
+	"satchel": [preload("res://assets/sprites/world/people/walk_satchel.png"), Vector2i(28, 55)],
 }
 const CYCLISTS := {
 	"grey": preload("res://assets/sprites/world/people/bike_grey.png"),
