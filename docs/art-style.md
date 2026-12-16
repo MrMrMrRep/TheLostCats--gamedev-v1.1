@@ -174,6 +174,10 @@ Benchmark: a bright pixel street (clear azure sky, white clouds, hazy high-rises
 | Zoom | the pause menu (Zoom in / out), `+` / `-` | `Game.view_zoom`: 55%, 70%, 85%, 100%, 115%, 130%, 145% on top of the camera's own, on the map and in the levels. Zoomed out the map's view tilts: the far layers rise (`WorldParallax.tilt`, up to `WorldMap.TILT_LIFT`), so we look over the roofs and further away, and more water shows |
 | Sky changes | `WorldSky._Gradient` | When the sky's palette colours change (dawn, dusk) the new sky blends in over 2.5 s instead of jumping |
 
+## Water birds (2026-12-15)
+
+`WorldBirds` (`scripts/world/birds.gd`) now also puts life on the canal itself: a heron stands at the water's edge, hunched, and dips for a fish now and then; gulls sit on the water, bobbing. Both take off (up and away, flapping) when the band comes within `WATER_SCARE` (96) world px, and another turns up further along after a while. Drawn in code in the palette at the world's scale, at z 4 so they stand in front of the water but never in front of the band's feet. Numbers: the constants at the top of `birds.gd`.
+
 ## Refinement pass (2026-12-10)
 
 - **People** are SpriteCook sprites now (walkers and cyclists, `PeopleKit`),

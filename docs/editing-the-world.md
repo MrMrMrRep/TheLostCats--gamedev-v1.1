@@ -159,7 +159,9 @@ Made by code every frame, so you can't place them one by one:
 - **Sky and clouds:** always fill the screen.
 - **Walkers and traffic:** where and how many comes from the Zones and the
   traffic/people config files.
-- **Birds:** fly over outside town (TownWest/TownEast).
+- **Birds:** fly over outside town (TownWest/TownEast); herons and gulls also
+  stand on the canal water and fly off when the band comes near (the
+  constants at the top of `scripts/world/birds.gd`).
 - **Water reflection:** the water strips reflect what's above them.
 - **The row behind each kit row:** another mix of the same district, darker,
   peeking over the lower houses (`seed_value` changes it too).
