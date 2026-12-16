@@ -6,6 +6,7 @@
 #   tools/run_tests.sh test_world      the ones named
 # JOBS sets how many run at once (default: CPU count, at most 4).
 # GODOT overrides the binary (default: godot, then Summer).
+# TEST_TIMEOUT sets the per-test time limit in seconds (default: 600).
 set -uo pipefail
 
 cd "$(dirname "$0")/.."
@@ -30,10 +31,16 @@ if [ -z "${GODOT:-}" ]; then
   echo "No Godot binary: install Godot 4.7.2 or set GODOT=..." >&2
   exit 2
 fi
-# macOS has no `timeout`; run bare when neither timeout nor gtimeout exists.
-if command -v timeout >/dev/null 2>&1; then TIMEOUT="timeout 600"
-elif command -v gtimeout >/dev/null 2>&1; then TIMEOUT="gtimeout 600"
-else TIMEOUT=""; fi
+# Per-test time limit in seconds.
+TEST_TIMEOUT="${TEST_TIMEOUT:-600}"
+case "$TEST_TIMEOUT" in
+  *[!0-9.]*|*.*.*) echo "TEST_TIMEOUT must be a number of seconds (got '$TEST_TIMEOUT')" >&2; exit 2 ;;
+esac
+# Linux/CI has coreutils `timeout`; stock macOS has neither it nor `gtimeout`,
+# so run_one watches the clock itself there.
+if command -v timeout >/dev/null 2>&1; then TIMEOUT=(timeout "$TEST_TIMEOUT")
+elif command -v gtimeout >/dev/null 2>&1; then TIMEOUT=(gtimeout "$TEST_TIMEOUT")
+else TIMEOUT=(); fi
 SLOW=(test_world)                         # the whole map: minutes, not seconds
 
 # Import when anything changed since the last import: new scripts (class
@@ -81,10 +88,52 @@ jobs="${JOBS:-$(nproc 2>/dev/null || echo 2)}"
 dir="$(mktemp -d)"
 trap 'rm -rf "$dir"' EXIT
 
+# Stop a process and everything it started. The test is not a process-group
+# leader here (job control is off in scripts), so walk the tree; when it does
+# lead a group, kill the whole group at once.
+kill_tree() {
+  local sig="$1" pid="$2" child pgid
+  pgid="$(ps -o pgid= -p "$pid" 2>/dev/null | tr -d ' ')"
+  if [ -n "$pgid" ] && [ "$pgid" = "$pid" ]; then
+    kill -"$sig" -"$pid" 2>/dev/null
+    return
+  fi
+  for child in $(pgrep -P "$pid" 2>/dev/null); do kill_tree "$sig" "$child"; done
+  kill -"$sig" "$pid" 2>/dev/null
+}
+
 run_one() {
-  local t="$1"
-  $TIMEOUT "$GODOT" --headless --disable-crash-handler --path . --script "res://tests/$t.gd" >"$dir/$t.log" 2>&1
-  echo $? >"$dir/$t.code"
+  local t="$1" pid code watchdog
+  if [ "${#TIMEOUT[@]}" -gt 0 ]; then
+    "${TIMEOUT[@]}" "$GODOT" --headless --disable-crash-handler --path . --script "res://tests/$t.gd" >"$dir/$t.log" 2>&1
+    echo $? >"$dir/$t.code"
+    return
+  fi
+  # No `timeout`: run the test in the background, and a watchdog that kills it
+  # when the bound fires. The marker is written before the kill, so a timeout
+  # can be told apart from a crash.
+  "$GODOT" --headless --disable-crash-handler --path . --script "res://tests/$t.gd" >"$dir/$t.log" 2>&1 &
+  pid=$!
+  (
+    child=""
+    trap 'kill "$child" 2>/dev/null; exit 0' TERM
+    sleep "$TEST_TIMEOUT" &
+    child=$!
+    wait "$child" || exit 0
+    : >"$dir/$t.timeout"
+    kill_tree TERM "$pid"
+    sleep 2 &
+    child=$!
+    wait "$child"
+    kill_tree KILL "$pid"
+  ) &
+  watchdog=$!
+  wait "$pid" 2>/dev/null; code=$?
+  kill "$watchdog" 2>/dev/null
+  wait "$watchdog" 2>/dev/null
+  # 124 is what `timeout` reports when the bound fires; keep it the same here.
+  if [ -f "$dir/$t.timeout" ] && [ "$code" -ne 0 ]; then code=124; fi
+  echo "$code" >"$dir/$t.code"
 }
 
 start=$SECONDS
@@ -105,7 +154,11 @@ for t in "${tests[@]}"; do
   code="$(cat "$dir/$t.code" 2>/dev/null || echo 1)"
   log="$dir/$t.log"
   # Tests exit 1 on a failed check; most also print "FAILURES: n".
-  if [ "$code" -eq 0 ] && ! grep -qE "FAILURES: [1-9]" "$log"; then
+  if [ "$code" -eq 124 ] && [ -f "$dir/$t.timeout" ]; then
+    echo "FAIL  $t (timeout: no result within ${TEST_TIMEOUT}s)"
+    grep -E "FAIL|SCRIPT ERROR|FAILURES" "$log" | head -40
+    failed+=("$t")
+  elif [ "$code" -eq 0 ] && ! grep -qE "FAILURES: [1-9]" "$log"; then
     echo "PASS  $t ($(grep -cE '^ +(ok|PASS) ' "$log") checks)"
   else
     echo "FAIL  $t (exit $code)"
