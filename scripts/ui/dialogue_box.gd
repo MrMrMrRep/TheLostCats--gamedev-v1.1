@@ -7,6 +7,12 @@ extends CanvasLayer
 signal finished
 
 const CHARS_PER_SECOND := 45.0
+## A breath after punctuation, in seconds: the typewriter's pacing. A full
+## stop lands, a question waits, a comma barely lifts.
+const BEAT_AFTER := {
+	",": 0.05, ";": 0.07, ":": 0.06, ".": 0.10, "!": 0.14, "?": 0.14, "…": 0.22,
+}
+const DONE_HOLD := 0.15                     # the arrow waits a moment after the last letter
 const ADVANCE_ACTIONS := ["interact", "jump", "action_a"]
 
 var is_open := false
@@ -14,6 +20,8 @@ var is_open := false
 var _lines: Array[String] = []
 var _index := 0
 var _shown := 0.0
+var _pause := 0.0                           # the breath after punctuation
+var _hold := 0.0                            # since the line finished
 var _opened_frame := -1                     # the E that opened it must not advance it
 var _panel: Panel
 var _name_label: Label
@@ -87,9 +95,14 @@ func _process(delta: float) -> void:
 		return
 	var line := _lines[_index]
 	if _shown < line.length():
-		_shown = minf(_shown + CHARS_PER_SECOND * delta, line.length())
-		_text_label.visible_characters = int(_shown)
-	_next.visible = _shown >= line.length()
+		if _pause > 0.0:
+			_pause = maxf(_pause - delta, 0.0)   # a beat: the letters wait
+		else:
+			_type(delta, line)
+		_next.visible = false
+	else:
+		_hold += delta
+		_next.visible = _hold >= DONE_HOLD
 	if _next.visible:
 		var bob := roundf(absf(sin(Time.get_ticks_msec() / 160.0)) * 2.0)
 		if bob != _arrow.bob:
@@ -106,9 +119,21 @@ func _process(delta: float) -> void:
 			_close()
 
 
+## One frame of typing: reveal the letters, then take the beat after any
+## punctuation just revealed.
+func _type(delta: float, line: String) -> void:
+	var before := int(_shown)
+	_shown = minf(_shown + CHARS_PER_SECOND * delta, line.length())
+	_text_label.visible_characters = int(_shown)
+	for i in range(before, int(_shown)):
+		_pause = maxf(_pause, BEAT_AFTER.get(line[i], 0.0))
+
+
 func _show_line() -> void:
 	Audio.sfx(&"talk", 0.15)
 	_shown = 0.0
+	_pause = 0.0
+	_hold = 0.0
 	_text_label.text = _lines[_index]
 	_text_label.visible_characters = 0
 
