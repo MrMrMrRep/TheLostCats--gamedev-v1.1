@@ -7,7 +7,9 @@ extends Node2D
 ##   few wing beats, more of them over the canal,
 ## - pigeons: scrappy flocks low over the roofs in town, and little groups
 ##   pecking on the pavement ahead of the band that fly up when it comes
-##   close (`focus_x`: the band leader's x, set by the WorldMap).
+##   close (`focus_x`: the band leader's x, set by the WorldMap),
+## - gulls standing on the quay coping, pecking and preening, and gulls and a
+##   heron on the canal water (they fly off when the band comes near).
 ## The numbers are the constants below.
 
 enum Kind { GEESE, GULLS, PIGEONS }
@@ -19,6 +21,7 @@ const GROUND_MAX := 3                       # groups at a time
 const GROUND_Y := 290.0                     # world y of the pavement (the street line is 288)
 const SCARE := 38.0                         # world px: the band this close, up they go
 const WATER_Y := 324.0                      # the canal's waterline (the street line is 288)
+const QUAY_Y := 311.0                       # the quay coping, where the gulls stand (street.gd KIT_COPING)
 const WATER_EVERY := Vector2(6.0, 13.0)     # seconds between attempts to put a bird on the water
 const WATER_MAX := 3                        # water birds at a time
 const WATER_SCARE := 96.0                  # world px: the band this close, the water birds take off
@@ -30,10 +33,11 @@ const PIGEON_NECK := Color(0.36, 0.55, 0.5)
 
 var active := false                         # outside town: geese
 var focus_x := NAN                          # the band leader's x (pigeons on the pavement)
+var quay := Vector2(-INF, INF)               # the canal's world x range: quay gulls only stand on its coping
 
 var _flocks: Array = []                     # {kind, pos, vel, birds: [offset, phase]}
 var _ground: Array = []                     # {x, birds: [[dx, phase, flip]], up: time since take-off or -1}
-var _water: Array = []                      # {kind ("heron"/"gull"), x, y, phase, up: time since take-off or -1, dir}
+var _water: Array = []                      # {kind ("heron"/"gull"/"quay"), x, y, phase, up: time since take-off or -1, dir}
 var _timer := 1.0
 var _ground_timer := 2.0
 var _water_timer := 5.0
@@ -44,6 +48,9 @@ var _t := 0.0
 func _ready() -> void:
 	_rng.randomize()
 	z_index = 4                             # the water birds stand in front of the canal, not behind it
+	var canal := get_parent().get_node_or_null("Water/Canal") as ColorRect
+	if canal:
+		quay = Vector2(canal.global_position.x, canal.global_position.x + canal.size.x)
 
 
 func _process(delta: float) -> void:
@@ -137,9 +144,11 @@ func _update_water(delta: float, center: Vector2, view: Vector2) -> void:
 	var x := focus_x + side * _rng.randf_range(view.x * 0.2, view.x * 0.5)
 	if absf(x - focus_x) < WATER_SCARE * 1.5:
 		return
-	var heron := _rng.randf() < 0.3
-	_water.append({"kind": &"heron" if heron else &"gull", "x": x,
-		"y": WATER_Y + (7.0 if heron else _rng.randf_range(12.0, 44.0)),
+	var r := _rng.randf()
+	var on_quay := r >= 0.3 and r < 0.6 and x >= quay.x and x <= quay.y
+	var kind: StringName = &"heron" if r < 0.3 else (&"quay" if on_quay else &"gull")
+	var y := WATER_Y + 7.0 if kind == &"heron" else (QUAY_Y if kind == &"quay" else WATER_Y + _rng.randf_range(12.0, 44.0))
+	_water.append({"kind": kind, "x": x, "y": y,
 		"phase": _rng.randf() * 10.0, "up": -1.0, "dir": 1.0})
 
 
@@ -170,6 +179,8 @@ func _draw() -> void:
 		if w.up < 0.0:
 			if w.kind == &"heron":
 				_heron(p, w.phase)
+			elif w.kind == &"quay":
+				_quay_gull(p, w.phase)
 			else:
 				_swimming_gull(p, w.phase)
 		else:                               # up and away from the water
@@ -234,6 +245,26 @@ func _heron(p: Vector2, phase: float) -> void:
 	draw_rect(Rect2(h.x + 2, h.y + 1, 3 if not dip else 2, 1), c.O2)  # beak
 	if dip:
 		draw_rect(Rect2(h.x + 4, h.y + 2, 1, 1), c.T5)              # a ring where it hits the water
+
+
+## A gull standing on the quay coping, preening, now and then dipping for
+## something between the stones.
+func _quay_gull(p: Vector2, phase: float) -> void:
+	var q := Vector2(p.x, p.y + roundf(sin(_t * 1.4 + phase) * 0.5))
+	var peck := fposmod(_t * 0.45 + phase, 1.0) < 0.22
+	draw_rect(Rect2(q.x - 4, q.y - 5, 8, 4), GULL)                 # body
+	draw_rect(Rect2(q.x - 4, q.y - 2, 8, 1), GULL_WING)            # its shade
+	draw_rect(Rect2(q.x - 5, q.y - 7, 3, 3), GULL_WING)            # folded wing
+	draw_rect(Rect2(q.x - 1, q.y - 1, 1, 1), WorldPalette.O2)      # legs
+	draw_rect(Rect2(q.x + 2, q.y - 1, 1, 1), WorldPalette.O1)
+	if peck:
+		draw_rect(Rect2(q.x + 3, q.y - 3, 2, 2), GULL)             # head down
+		draw_rect(Rect2(q.x + 5, q.y - 2, 2, 1), WorldPalette.O2)  # beak
+	else:
+		draw_rect(Rect2(q.x + 3, q.y - 10, 3, 4), GULL)            # head up
+		draw_rect(Rect2(q.x + 3, q.y - 11, 2, 1), GULL_WING)
+		draw_rect(Rect2(q.x + 6, q.y - 9, 2, 1), WorldPalette.O2)  # beak
+		draw_rect(Rect2(q.x + 4, q.y - 9, 1, 1), WorldPalette.T0)  # eye
 
 
 ## A gull sitting on the water, bobbing and paddling.

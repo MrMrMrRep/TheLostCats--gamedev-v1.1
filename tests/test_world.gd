@@ -6,7 +6,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 136
+const EXPECTED_CHECKS := 137
 const GY := 288.0
 const WALK_SPEED := 180.0                   # Joep, px/s
 const ACTIONS := ["move_left", "move_right", "jump", "interact"]
@@ -39,6 +39,7 @@ func _run() -> void:
 	await _test_zoom_walking()
 	await _test_day_night()
 	await _test_graphics()
+	_test_birds()
 	await _test_band_line()
 	await _test_road_block()
 	await _test_geordie_quest()
@@ -613,6 +614,30 @@ func _test_zoom_walking() -> void:
 	_check(absf(sprint_speed - 2.0 * walk_speed) < 6.0, "Shift: sprinting is twice the walk (%.0f vs %.0f px/s)" % [sprint_speed, walk_speed])
 	await _place_leader(_place("Start").global_position.x)
 	await _frames(60)
+
+
+## The birds (birds.gd): quay gulls stand on the coping and fly off as the band nears.
+func _test_birds() -> void:
+	var birds = map.get_node("Birds")
+	var keep_focus: float = birds.focus_x
+	var keep: Array = birds._water.duplicate()
+	birds.focus_x = 12000.0
+	var quay: Dictionary = {}
+	for i in 60:                                     # the kinds are random: try until a quay gull turns up
+		birds._water.clear()
+		birds._water_timer = 0.0
+		birds._update_water(0.016, Vector2(12000, 0), Vector2(800, 400))
+		if not birds._water.is_empty() and birds._water[0].kind == &"quay":
+			quay = birds._water[0]
+			break
+	var ok: bool = not quay.is_empty() and quay.y == birds.QUAY_Y
+	if ok:
+		birds.focus_x = quay.x + 10.0
+		birds._update_water(0.016, Vector2(12000, 0), Vector2(800, 400))
+		ok = quay.up >= 0.0
+	_check(ok, "gulls stand on the quay coping (y %s) and fly off when the band comes" % [quay.get("y", "?")])
+	birds._water = keep
+	birds.focus_x = keep_focus
 
 
 func _test_band_line() -> void:
