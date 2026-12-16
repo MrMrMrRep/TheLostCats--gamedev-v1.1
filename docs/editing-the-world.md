@@ -168,6 +168,9 @@ Made by code every frame, so you can't place them one by one:
   are to the red light district; they keep clear of doors and NPCs, so
   moving a WorldDoor or an NPC moves them out of the way. Numbers: the
   constants at the top of `scripts/world/city_life.gd`.
+- **Floating plants (WaterPlants):** lily pads, duckweed, drifting leaves on
+  the canal and reeds along the ditches, seeded along the water strips; set
+  `seed_value` or `spacing` on the `WorldWaterPlants` node to change them.
 
 ---
 

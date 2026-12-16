@@ -851,6 +851,26 @@
     "label": "big old lime tree, the near tree by the west road (gemini-nano-banana-2.1) (tools/spritecook/props_src/big_tree.png)",
     "sha12": "4851995aed82"
   },
+  "water_lily": {
+    "asset_id": "76326c2b-7c72-4220-90e5-d79cbd095c79",
+    "label": "floating lily pads with a pale flower, 48x24 art px (pixel-engine-image-v1) (tools/spritecook/water_plants_src/lily.png) -> assets/sprites/world/scenery/water_lily.png",
+    "sha12": "5978cfcf808b"
+  },
+  "water_duckweed": {
+    "asset_id": "6caa6890-f119-45a2-ad15-878388fc3423",
+    "label": "a mat of duckweed, 64x16 art px (pixel-engine-image-v1) (tools/spritecook/water_plants_src/duckweed.png) -> assets/sprites/world/scenery/water_duckweed.png",
+    "sha12": "f40d2c63f460"
+  },
+  "water_leaves": {
+    "asset_id": "fc88d217-47e5-4561-905d-315db41937d5",
+    "label": "drifting leaves and a feather, 40x19 art px (pixel-engine-image-v1) (tools/spritecook/water_plants_src/leaves.png) -> assets/sprites/world/scenery/water_leaves.png",
+    "sha12": "8a537226994f"
+  },
+  "water_reeds": {
+    "asset_id": "bfa910ca-baf3-4fbf-af4d-ceb3cb233a42",
+    "label": "a clump of cattail reeds, 36x64 art px (pixel-engine-image-v1) (tools/spritecook/water_plants_src/reeds.png) -> assets/sprites/world/scenery/water_reeds.png",
+    "sha12": "35463cb63779"
+  },
   "canal2_steeg_alley": {
     "asset_id": "716f3db5-6713-4772-9bad-b4a343e713bf",
     "label": "Steeg seen straight on: a set-back brick house with a stepped gable, bins and a bike (gemini-nano-banana-2.1, ref fac_d1) (tools/spritecook/canal_kit_src/steeg_alley.png)",

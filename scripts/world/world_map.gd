@@ -112,6 +112,11 @@ func _ready() -> void:
 	add_child(canal)
 	var front: Node = get_node_or_null("Houseboats")   # over the moored boats: it sails further out, nearer to us
 	move_child(canal, (front if front else $Water).get_index() + 1)
+	var plants := WorldWaterPlants.new()   # lily pads, duckweed, drifting leaves, reeds on the water
+	plants.name = "WaterPlants"
+	plants.water = $Water
+	add_child(plants)
+	move_child(plants, $Water.get_index() + 1)
 	var details := WorldStreetDetails.new() # chimney smoke, flags, curtains, pigeons on the roofs
 	details.name = "StreetDetails"
 	details.map = self

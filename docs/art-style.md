@@ -70,6 +70,8 @@ This replaces today's layout (street at y 288 with a thin canal strip).
 | 9 | **Canal water**: live reflection of the play layer (screen-reading shader: mirror + rolling ripples + drifting glints + light streaks). Drawn after the road (z 4), so the van, the traffic and the quay trees are mirrored too; like a photo of a canal: the quay wall's face first, then straight on to the band, the cars and the houses' feet (the road and the pavement are flat and never show in a mirror at water level), then the houses, the sky (2026-12-10, 2026-12-11) | 1.0 | Priority item |
 | 10 | Foreground (reeds, a boat bow, a lamppost) | 1.3, darker | Sparse, never blocks the band |
 
+**Life on the water (2026-12-14)**: `WorldWaterPlants` (`scripts/world/water_plants.gd`) floats lily pads with the odd flower, mats of duckweed and drifting leaves on the canal, and clumps of cattail reeds along the polder ditches. One small SpriteCook texture per kind (`assets/sprites/world/scenery/water_*.png`, cut by `tools/spritecook/water_plants.py`; the asset ids are in `spritecook-assets.json`), drawn at the world's art density just under the waterline and shaded with depth, seeded and sparse (110–280 world px apart), only near the camera (`ViewWindow`), behind the houseboats and boats. It fills the empty water in front of the quay.
+
 ## 6. Zones along the map
 | Zone | Where | Back layers (4–6) | Play layer | Water |
 |---|---|---|---|---|
