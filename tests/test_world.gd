@@ -6,7 +6,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 132
+const EXPECTED_CHECKS := 135
 const GY := 288.0
 const WALK_SPEED := 180.0                   # Joep, px/s
 const ACTIONS := ["move_left", "move_right", "jump", "interact"]
@@ -32,6 +32,7 @@ func _run() -> void:
 	_test_canal_kit()
 	_test_red_light()
 	_test_city_life()
+	_test_cats()
 	_test_lanes()
 	_test_refine()
 	await _test_zoom_walking()
@@ -478,6 +479,30 @@ func _test_city_life() -> void:
 	var posters: int = life.ads.filter(func(a): return not a[2]).size()
 	_check(out >= 2 and far == 0 and posters >= 4 and life.ads.size() - posters >= 2,
 		"neon on the centre's bars too (%d, none far out), %d posters on the walls, %d billboards on the roofs" % [out, posters, life.ads.size() - posters])
+
+
+## The street cats (cats.gd): in the town only, and they react to the band.
+func _test_cats() -> void:
+	var back = map.get_node_or_null("Cats")
+	var front = map.get_node_or_null("CatsFront")
+	_check(back != null and front != null and back._cats.size() >= 20 and front._cats.size() < back._cats.size(),
+		"cats on both sides of the pavement (%d at the facades, %d on the quay side)"
+			% [back._cats.size() if back else 0, front._cats.size() if front else 0])
+	var zones: Array = map.get_node("Zones").get_children()
+	var in_town := func(x: float) -> bool:
+		return zones.any(func(z): return x >= z.span().x and x <= z.span().y)
+	var out: Array = back._cats.filter(func(c): return not in_town.call(c.x))
+	_check(out.is_empty(), "every cat sits in the town, none out in the polder %s"
+		% [out.map(func(c): return "%.0f" % c.x)])
+	var cat: Dictionary = back._cats[0]
+	back.focus_x = cat.x + 20.0
+	back._process(0.016)
+	var looked: bool = cat.look
+	back.focus_x = cat.x + 2.0
+	back._process(0.016)
+	_check(looked and cat.pose == back.Pose.WALK and cat.dir < 0.0,
+		"a cat watches the band from 20 px away and walks off when it comes to 2")
+	back.focus_x = NAN
 
 
 func _test_day_night() -> void:

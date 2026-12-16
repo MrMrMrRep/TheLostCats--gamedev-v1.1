@@ -178,6 +178,10 @@ Benchmark: a bright pixel street (clear azure sky, white clouds, hazy high-rises
 
 `WorldBirds` (`scripts/world/birds.gd`) now also puts life on the canal itself: a heron stands at the water's edge, hunched, and dips for a fish now and then; gulls sit on the water, bobbing. Both take off (up and away, flapping) when the band comes within `WATER_SCARE` (96) world px, and another turns up further along after a while. Drawn in code in the palette at the world's scale, at z 4 so they stand in front of the water but never in front of the band's feet. Numbers: the constants at the top of `birds.gd`.
 
+## Street cats (2026-12-16)
+
+`WorldCats` (`scripts/world/cats.gd`), two instances on the map (`Cats` behind the band, `CatsFront` on the quay side), puts cats along the town's pavement: they sit, wash, nap and patrol a little stretch, drawn in code in the 32 colours at the band's density. They stop and watch the band from `LOOK` (40) world px and slink off when it comes within `SCAT` (16); at night their eyes catch the light. Only the ones near the camera are drawn (`ViewWindow`, 30 Hz). Numbers: the constants at the top of `cats.gd`.
+
 ## Refinement pass (2026-12-10)
 
 - **People** are SpriteCook sprites now (walkers and cyclists, `PeopleKit`),

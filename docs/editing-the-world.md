@@ -173,6 +173,9 @@ Made by code every frame, so you can't place them one by one:
 - **Floating plants (WaterPlants):** lily pads, duckweed, drifting leaves on
   the canal and reeds along the ditches, seeded along the water strips; set
   `seed_value` or `spacing` on the `WorldWaterPlants` node to change them.
+- **Street cats (Cats, CatsFront):** sit, wash, nap and walk along the town's
+  pavement, watching the band and slinking off when it comes close
+  (`scripts/world/cats.gd`; the constants at its top).
 
 ---
 
