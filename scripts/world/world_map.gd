@@ -86,6 +86,7 @@ var _jam_playing := false
 @onready var hud: MapHud = $MapHud
 @onready var dialogue: DialogueBox = $DialogueBox
 @onready var birds: WorldBirds = get_node_or_null("Birds")
+var cats: Array[WorldCats] = []             # street cats, both sides of the pavement
 
 
 static func of(node: Node) -> WorldMap:
@@ -127,6 +128,17 @@ func _ready() -> void:
 	city.position = Vector2(0, GROUND_Y)
 	add_child(city)
 	move_child(city, details.get_index() + 1)
+	for s in [WorldCats.Side.BACK, WorldCats.Side.FRONT]:
+		var c := WorldCats.new()            # cats on the pavement: behind the band, and on the quay side
+		c.name = "Cats" if s == WorldCats.Side.BACK else "CatsFront"
+		c.side = s
+		c.position = Vector2(0, GROUND_Y)
+		add_child(c)
+		if s == WorldCats.Side.BACK:
+			move_child(c, band.get_index())
+		else:
+			move_child(c, get_node("PeopleFront").get_index() + 1)
+		cats.append(c)
 	Audio.music(&"map_calm")
 	_read_markers()
 	zoom = cam_cfg.zoom_walk
@@ -415,6 +427,8 @@ func _update_zoom(delta: float) -> void:
 	if birds:
 		birds.active = not in_town(x)
 		birds.focus_x = x
+	for cat in cats:
+		cat.focus_x = x
 
 
 ## The zoom glides to _zoom_goal every drawn frame (not on the physics tick, so

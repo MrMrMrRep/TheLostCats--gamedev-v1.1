@@ -6,7 +6,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 132
+const EXPECTED_CHECKS := 137
 const GY := 288.0
 const WALK_SPEED := 180.0                   # Joep, px/s
 const ACTIONS := ["move_left", "move_right", "jump", "interact"]
@@ -32,11 +32,14 @@ func _run() -> void:
 	_test_canal_kit()
 	_test_red_light()
 	_test_city_life()
+	_test_cats()
+	_test_dogs()
 	_test_lanes()
 	_test_refine()
 	await _test_zoom_walking()
 	await _test_day_night()
 	await _test_graphics()
+	_test_birds()
 	await _test_band_line()
 	await _test_road_block()
 	await _test_geordie_quest()
@@ -480,6 +483,47 @@ func _test_city_life() -> void:
 		"neon on the centre's bars too (%d, none far out), %d posters on the walls, %d billboards on the roofs" % [out, posters, life.ads.size() - posters])
 
 
+## The street cats (cats.gd): in the town only, and they react to the band.
+func _test_cats() -> void:
+	var back = map.get_node_or_null("Cats")
+	var front = map.get_node_or_null("CatsFront")
+	_check(back != null and front != null and back._cats.size() >= 20 and front._cats.size() < back._cats.size(),
+		"cats on both sides of the pavement (%d at the facades, %d on the quay side)"
+			% [back._cats.size() if back else 0, front._cats.size() if front else 0])
+	var zones: Array = map.get_node("Zones").get_children()
+	var in_town := func(x: float) -> bool:
+		return zones.any(func(z): return x >= z.span().x and x <= z.span().y)
+	var out: Array = back._cats.filter(func(c): return not in_town.call(c.x))
+	_check(out.is_empty(), "every cat sits in the town, none out in the polder %s"
+		% [out.map(func(c): return "%.0f" % c.x)])
+	var cat: Dictionary = back._cats[0]
+	back.focus_x = cat.x + 20.0
+	back._process(0.016)
+	var looked: bool = cat.look
+	back.focus_x = cat.x + 2.0
+	back._process(0.016)
+	_check(looked and cat.pose == back.Pose.WALK and cat.dir < 0.0,
+		"a cat watches the band from 20 px away and walks off when it comes to 2")
+	back.focus_x = NAN
+
+
+## Dogs on the pavement (pedestrians.gd): some walkers walk one, never a kid.
+func _test_dogs() -> void:
+	var people = map.get_node("PeopleBack")
+	var keep: int = people._people.size()
+	var state: int = people._rng.state
+	var dogs: Array = []
+	for i in 30:                                     # seeded rng: the same 30 every run
+		people._spawn(Vector2(10000.0, 10600.0))
+		var p: Dictionary = people._people[-1]
+		if int(p.dog) > 0:
+			dogs.append(p)
+	people._people.resize(keep)
+	people._rng.state = state
+	_check(dogs.size() >= 2 and dogs.all(func(p): return not p.kid and int(p.dog) >= 1 and int(p.dog) <= 3),
+		"%d of 30 walkers walk a dog, never a kid" % dogs.size())
+
+
 func _test_day_night() -> void:
 	var day = map.day
 	_check(absf(game.time_of_day - 8.0) < 1.0, "a new day starts around 08:00 (%s)" % day.clock_text())
@@ -570,6 +614,30 @@ func _test_zoom_walking() -> void:
 	_check(absf(sprint_speed - 2.0 * walk_speed) < 6.0, "Shift: sprinting is twice the walk (%.0f vs %.0f px/s)" % [sprint_speed, walk_speed])
 	await _place_leader(_place("Start").global_position.x)
 	await _frames(60)
+
+
+## The birds (birds.gd): quay gulls stand on the coping and fly off as the band nears.
+func _test_birds() -> void:
+	var birds = map.get_node("Birds")
+	var keep_focus: float = birds.focus_x
+	var keep: Array = birds._water.duplicate()
+	birds.focus_x = 12000.0
+	var quay: Dictionary = {}
+	for i in 60:                                     # the kinds are random: try until a quay gull turns up
+		birds._water.clear()
+		birds._water_timer = 0.0
+		birds._update_water(0.016, Vector2(12000, 0), Vector2(800, 400))
+		if not birds._water.is_empty() and birds._water[0].kind == &"quay":
+			quay = birds._water[0]
+			break
+	var ok: bool = not quay.is_empty() and quay.y == birds.QUAY_Y
+	if ok:
+		birds.focus_x = quay.x + 10.0
+		birds._update_water(0.016, Vector2(12000, 0), Vector2(800, 400))
+		ok = quay.up >= 0.0
+	_check(ok, "gulls stand on the quay coping (y %s) and fly off when the band comes" % [quay.get("y", "?")])
+	birds._water = keep
+	birds.focus_x = keep_focus
 
 
 func _test_band_line() -> void:
