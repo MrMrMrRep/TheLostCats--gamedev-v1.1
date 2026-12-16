@@ -89,7 +89,7 @@ func can_interact(_member: BandMember) -> bool:
 func interact(member: BandMember, _level: Node) -> void:
 	if kind == Kind.HACK_PANEL:
 		if not (member.ability and member.ability.can_hack):
-			say("Needs a hacker... Joep?")
+			say("Needs a hacker. Joep?")
 			return
 		if member.ability.has_method(&"start_hack"):
 			member.ability.start_hack(self)  # the 1 s channel

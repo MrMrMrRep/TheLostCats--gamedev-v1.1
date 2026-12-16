@@ -26,8 +26,8 @@ const SIGN_COLOURS := {
 const PEOPLE: Array[StringName] = [&"nl_hoodie", &"nl_leather", &"nl_coat", &"nl_cap", &"nl_tourist"]
 const SMOKERS := [true, true, false, true, false]         # per PEOPLE: a cigarette in hand
 const SELLERS := [true, false, true, false, false]        # per PEOPLE: may offer the band something
-const OFFERS := ["Psst... want something?", "Hey man, need anything?", "You looking for something?",
-	"Psst! Good stuff, cheap...", "Want to buy? Best in town.", "Hey... special price for you."]
+const OFFERS := ["Psst... want something?", "Hey, need anything?", "Looking for something?",
+	"Psst! Good stuff. Cheap.", "Best in town. Trust me.", "Special price. Just for you."]
 const NIGHT_FROM := 0.35                    # the night people come out (WorldDayCycle.night_now)
 const PEOPLE_EVERY := Vector2(70, 130)      # world px between two of them
 const SIGN_SHARE := 0.55                    # share of the Wallen houses with a neon sign

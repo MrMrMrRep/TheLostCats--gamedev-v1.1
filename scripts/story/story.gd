@@ -83,7 +83,7 @@ static func boarded_van(with_geoff: bool) -> String:
 	if q == "searching" and Game.get_flag(&"geoff_found") and with_geoff:
 		Game.set_flag(&"quest_geoff", "done")
 		Game.set_flag(&"quest_cafe", "active")
-		return "To Café De Kat: the first gig!"
+		return "Café De Kat: first gig!"
 	return ""
 
 

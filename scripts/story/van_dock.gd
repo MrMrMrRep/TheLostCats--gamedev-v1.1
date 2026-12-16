@@ -71,13 +71,13 @@ func talk(member: BandMember, level: Node, npc: Interactable) -> bool:
 	if not Story.all_loaded():
 		var n := Story.loaded_count()
 		if n == 0:
-			npc.say("Instruments are up in unit 13. One each, into the back here.", 3.0)
+			npc.say("Instruments are up in unit 13. One each, in the back.", 3.0)
 		else:
 			npc.say("%d down, %d to go! One each, lads." % [n, Story.INSTRUMENTS.size() - n], 2.6)
 		return true
 	var group: Array = level.door_group(member)
 	if group.size() < level.band.members.size():
-		npc.say("That's the lot! Get everyone over here.", 2.6)
+		npc.say("That's the lot! Everyone over here.", 2.6)
 		return true
 	_leaving = true
 	npc.say("That's everything! Everybody in the van!", 2.0)

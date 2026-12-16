@@ -103,40 +103,40 @@ func lines() -> Array[String]:
 			return _gear_lines()
 		"B":
 			if Game.get_flag(&"geoff_found"):
-				return ["You got him! Flip-flop and all. Into the van, then: Café De Kat!"]
+				return ["You got him! Flip-flop and all. Into the van: Café De Kat!"]
 			return [
-				"Geoff's at the International: west, on the Warmoesstraat, by the red lights.",
-				"There's a P right by it. Park the van, go in and drag him out!",
+				"Geoff's at the International: west, Warmoesstraat, by the red lights.",
+				"P right by it. Park, go in, drag him out!",
 			]
 	if Game.get_flag(&"sync_signal_finished"):
 		return [
-			"We're back. Café De Kat, same kerb, same parking ticket. Was any of that real?",
-			"That van radio stays OFF from now on. Sleep, legends. Tomorrow we do it all again.",
+			"We're back. Same kerb, same parking ticket. Was any of that real?",
+			"That radio stays OFF. Sleep, legends. Tomorrow, again.",
 		]
 	if Game.get_flag(&"cafe_finished"):
 		return [
-			"You played Café De Kat?! The whole street is talking about it.",
-			"Tour day 1: done. Get some sleep, legends. Tomorrow we do it all again.",
+			"You played Café De Kat?! The whole street's talking.",
+			"Tour day 1: done. Sleep, legends. Tomorrow, again.",
 		]
-	return ["Café De Kat is west of here, in the centre past the studio. Soundcheck's soon. Go on, go!"]
+	return ["Café De Kat: west, in the centre past the studio. Soundcheck's soon. Go!"]
 
 
 ## Chapter A (Story): the gear first: the gate code, the keypad, the van.
 func _gear_lines() -> Array[String]:
 	if not Game.get_flag(&"gate_code"):
 		return [
-			"Right! The gear first: our instruments are upstairs in our unit, number 13. One each, down into the van.",
+			"Right! Gear first: our instruments, unit 13, upstairs. One each, down into the van.",
 			"Gate code's 4-0-2-5. Mind you, that keypad's been playing up all week...",
-			"If it won't take the code, Joep can hack it. Select him and press E at the keypad.",
-			"Then we pick up Geoff. He's got his mic with him, at least.",
+			"Won't take it? Joep hacks it. Select him, E at the keypad.",
+			"Then we grab Geoff. He's got his mic, at least.",
 		]
 	if not Game.get_flag(&"storage_gate_open"):
-		return ["Keypad being difficult? Joep, work your magic. E at the keypad."]
+		return ["Keypad playing dumb? Joep, work your magic. E at it."]
 	if not Game.get_flag(&"van_loaded"):
 		return ["Instruments, unit 13, one each, into the van. I'll be in the yard. Go go go!"]
 	return [
 		"Van's loaded! Everybody in.",
-		"Next stop: the International, to pick up Geoff. West, by the red lights. There's a P right by it.",
+		"Next stop: the International. Geoff's there. West, by the red lights: park at the P.",
 	]
 
 

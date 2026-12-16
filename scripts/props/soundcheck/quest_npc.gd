@@ -47,7 +47,7 @@ func interact(member: BandMember, level: Node) -> void:
 					g.inventory.resize(g.inventory.size + 1)
 				say("%d cases! Your singer gets my spare bum bag: +1 slot." % n)
 			else:
-				say("I've lost six flight cases in this dump. Find five? (%d/6)" % n)
+				say("Six flight cases lost in this dump. Find five? (%d/6)" % n)
 		"engineer":
 			var a: int = int(lv.flags.get(&"amps", 0)) if lv else 0
 			if done:
@@ -57,9 +57,9 @@ func interact(member: BandMember, level: Node) -> void:
 					done = true
 					if lv:
 						lv.set_flag(&"quest_engineer")
-					say("All three! Here's a boost token, works for anyone.")
+					say("All three! Boost token, works for anyone.")
 			else:
-				say("Calibrate my three amps? Joep or Nikki, you've got ears. (%d/3)" % a)
+				say("Three amps need ears. Joep? Nikki? (%d/3)" % a)
 		"promoter":
 			var i := member.inventory.index_of(&"clipboard")
 			if done:
@@ -69,9 +69,9 @@ func interact(member: BandMember, level: Node) -> void:
 				done = true
 				if lv:
 					lv.set_flag(&"vip")
-				say("My guest list! Use the VIP balcony on the stage, it drops right onto the truss.")
+				say("My guest list! The VIP balcony on stage: it drops right onto the truss.")
 			else:
-				say("Someone nicked my clipboard. Green rooms, I bet. Dressing room A.")
+				say("Someone nicked my clipboard. Green rooms. Dressing room A.")
 		"merch":
 			_merch(member, lv)
 		"driver":
@@ -85,7 +85,7 @@ func interact(member: BandMember, level: Node) -> void:
 					lv.set_flag(&"quest_driver")
 					for m in lv.band.members:
 						m.health.heal(m.health.max_hp)
-				say("My lucky pick! Everyone gets a heal, and I'll run you to the Hub any time.")
+				say("My lucky pick! Everyone heals. Hub lift, any time.")
 			else:
 				say(lines[_line % lines.size()])
 				_line += 1
@@ -105,14 +105,14 @@ func _merch(member: BandMember, lv: Level) -> void:
 		return
 	var stock := [[BEER, 3], [WINE, 6], [PIZZA, 6]]
 	if _shop >= 3:
-		say("Bring me 30 coins for a tour shirt. (%d)" % Game.coins)
+		say("30 coins: tour shirt. You've got %d." % Game.coins)
 		_shop = 0
 		return
 	var pick: Array = stock[_shop]
 	_shop += 1
 	var price := Game.price(pick[1], member.profile.id)
 	if Game.coins < price:
-		say("%s: %d coins. Talk again for the next thing." % [pick[0].display_name, price])
+		say("%s: %d coins. Talk again for the next." % [pick[0].display_name, price])
 		return
 	if member.add_item(pick[0]):
 		Game.add_coins(-price)

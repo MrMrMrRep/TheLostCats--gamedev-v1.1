@@ -1093,7 +1093,7 @@ func use_keypad(gate: StorageGate) -> void:
 	if leader.profile.id != &"joep":
 		gate.say("4025... ERROR")
 		var joep_here := party.any(func(m: BandMember) -> bool: return m.profile.id == &"joep")
-		leader.show_text("It's broken. Joep can hack it (Tab)" if joep_here else "It's broken. Bring Joep (party: the studio)")
+		leader.show_text("Broken. Joep can hack it (Tab)" if joep_here else "Broken. Bring Joep (party: the studio)")
 		return
 	talking = true
 	if _highlighted:
