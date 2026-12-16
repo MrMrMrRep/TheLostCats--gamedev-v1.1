@@ -96,9 +96,12 @@ func _spawn(view: Vector2) -> void:
 		return
 	var cfg := PeopleConfig.current()
 	var kid := _rng.randf() < cfg.kids
+	var dog := 0
+	if not kid and _rng.randf() < cfg.dogs:   # a dog on the lead (now and then two)
+		dog = _rng.randi_range(1, 3)
 	_people.append({
 		"x": x, "dir": dir, "speed": _rng.randf_range(cfg.walk_speed.x, cfg.walk_speed.y) * (cfg.kid_speed if kid else 1.0),
-		"phase": _rng.randf() * 10.0, "pause": 0.0, "kid": kid,
+		"phase": _rng.randf() * 10.0, "pause": 0.0, "kid": kid, "dog": dog,
 		"skin": SKIN[_rng.randi_range(0, SKIN.size() - 1)], "hair": HAIR[_rng.randi_range(0, HAIR.size() - 1)],
 		"shirt": SHIRTS[_rng.randi_range(0, SHIRTS.size() - 1)], "pants": PANTS[_rng.randi_range(0, PANTS.size() - 1)],
 		"long_hair": _rng.randf() < 0.4, "extra": _rng.randi_range(0, 5), "sprite": "" if kid else _pick_sprite(),
@@ -146,19 +149,44 @@ func _walker(p: Dictionary, back: bool, lit: Color) -> void:
 		tint = Color(lit.r * 0.93 + 0.03, lit.g * 0.93 + 0.035, lit.b * 0.93 + 0.05)   # ~12% towards the haze
 	draw_texture_rect_region(tex, Rect2(Vector2(-roundf(size.x / 2.0), -size.y), size),
 		Rect2(Vector2(f * size.x, 0.0), size), tint)
-	if int(p.extra) == 3:                   # now and then a dog on a lead
-		var o := PixelArt.OUTLINE * lit
-		var dog: Color = WorldPalette.W1 * lit
-		var dx := 20.0
-		var trot := 1.0 if (int(p.phase / STRIDE) % 4) < 2 and p.pause <= 0.0 else 0.0
-		draw_line(Vector2(6, -24), Vector2(dx + 12, -15), o, 1.0)
-		draw_rect(Rect2(dx - 1, -13, 16, 8), o)
-		draw_rect(Rect2(dx, -12, 14, 6), dog)
-		draw_rect(Rect2(dx + 10, -17, 7, 7), o)
-		draw_rect(Rect2(dx + 11, -16, 5, 5), dog)
-		draw_rect(Rect2(dx + 16, -14, 2, 2), o)  # nose
-		draw_rect(Rect2(dx - 3, -13, 3, 2), dog)  # tail
-		draw_rect(Rect2(dx + trot, -6, 2, 6), o); draw_rect(Rect2(dx + 11 - trot, -6, 2, 6), o)
+	if int(p.dog) > 0:                      # a dog on the lead (or two)
+		_dog(p, lit, back)
+
+
+## The dog beside its walker, in art px, facing right: it trots while they
+## walk and sits while they stop at a window. `p.dog` picks its coat and size
+## (1 white, 2 black big, 3 brown, 4 ginger); 2 means two dogs.
+func _dog(p: Dictionary, lit: Color, back: bool) -> void:
+	var haze := 0.12 if back else 0.0
+	var o := PixelArt.OUTLINE * lit
+	var coat: Color = [WorldPalette.W5, WorldPalette.T0, WorldPalette.W1, WorldPalette.O1][(int(p.dog) - 1) % 4]
+	coat = coat.lerp(WorldPalette.HAZE, haze) * lit
+	var big := int(p.dog) % 2 == 0
+	var sitting: bool = p.pause > 0.0
+	var trot := 1.0 if not sitting and (int(p.phase / STRIDE) % 4) < 2 else 0.0
+	var wag := 0.0 if sitting else float(int(p.phase / STRIDE) % 2)
+	for n in (2 if int(p.dog) == 2 else 1):  # two dogs now and then
+		var dx := 20.0 + n * (18.0 if big else 14.0)
+		var bh := 8.0 if big else 6.0       # body height
+		var bl := 16.0 if big else 12.0     # body length
+		var head := Vector2(dx + bl - 2.0, -bh - (5.0 if big else 4.0))
+		draw_line(Vector2(6, -24 - n * 3), head + Vector2(2, 2), o, 1.0)   # the lead, hand to collar
+		draw_rect(Rect2(dx - 1, -bh, bl + 2, bh + 1), o)                    # body, outlined
+		draw_rect(Rect2(dx, -bh + 1, bl, bh - 1), coat)
+		draw_rect(Rect2(dx, -bh + 1, bl, 1), coat.lightened(0.15))          # lit back
+		if sitting:                                                        # on its haunches, tail wagging
+			draw_rect(Rect2(dx + bl - 4.0, -bh - 5.0, 7, 7), o)
+			draw_rect(Rect2(dx + bl - 3.0, -bh - 4.0, 5, 5), coat)
+			draw_rect(Rect2(dx + bl + 2.0, -bh - 2.0, 2, 2), o)            # nose
+			draw_rect(Rect2(dx - 3.0, -2.0 + wag, 3, 2), coat)              # tail
+		else:
+			draw_rect(Rect2(head.x - 1, head.y - 1, 9, 8), o)               # head
+			draw_rect(Rect2(head.x, head.y, 7, 6), coat)
+			draw_rect(Rect2(head.x + 6, head.y + 2, 2, 2), o)               # nose
+			draw_rect(Rect2(head.x + 1, head.y - 2, 2, 2), coat)            # ears
+			draw_rect(Rect2(dx - 4.0, -bh - 1.0 + wag, 4, 2), coat)         # tail up
+			draw_rect(Rect2(dx + trot, -4, 2, 4), o)                        # legs
+			draw_rect(Rect2(dx + bl - 3.0 - trot, -4, 2, 4), o)
 
 
 ## A walking person in art px, ~54 tall, facing right, feet on y 0.

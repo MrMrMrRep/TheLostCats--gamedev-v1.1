@@ -6,7 +6,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 135
+const EXPECTED_CHECKS := 136
 const GY := 288.0
 const WALK_SPEED := 180.0                   # Joep, px/s
 const ACTIONS := ["move_left", "move_right", "jump", "interact"]
@@ -33,6 +33,7 @@ func _run() -> void:
 	_test_red_light()
 	_test_city_life()
 	_test_cats()
+	_test_dogs()
 	_test_lanes()
 	_test_refine()
 	await _test_zoom_walking()
@@ -503,6 +504,23 @@ func _test_cats() -> void:
 	_check(looked and cat.pose == back.Pose.WALK and cat.dir < 0.0,
 		"a cat watches the band from 20 px away and walks off when it comes to 2")
 	back.focus_x = NAN
+
+
+## Dogs on the pavement (pedestrians.gd): some walkers walk one, never a kid.
+func _test_dogs() -> void:
+	var people = map.get_node("PeopleBack")
+	var keep: int = people._people.size()
+	var state: int = people._rng.state
+	var dogs: Array = []
+	for i in 30:                                     # seeded rng: the same 30 every run
+		people._spawn(Vector2(10000.0, 10600.0))
+		var p: Dictionary = people._people[-1]
+		if int(p.dog) > 0:
+			dogs.append(p)
+	people._people.resize(keep)
+	people._rng.state = state
+	_check(dogs.size() >= 2 and dogs.all(func(p): return not p.kid and int(p.dog) >= 1 and int(p.dog) <= 3),
+		"%d of 30 walkers walk a dog, never a kid" % dogs.size())
 
 
 func _test_day_night() -> void:

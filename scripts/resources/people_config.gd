@@ -11,6 +11,7 @@ const PATH := "res://resources/config/people_config.tres"
 @export var walk_speed := Vector2(16, 28)   ## px/s, random in range
 @export_range(0.0, 1.0) var kids := 0.12    ## share of kids
 @export var kid_speed := 0.8                ## kids walk this fraction of the speed
+@export_range(0.0, 1.0) var dogs := 0.1     ## share of grown walkers with a dog on the lead
 @export var stop_chance := 0.04             ## chance per second someone stops to look in a window
 @export var stop_length := Vector2(1.0, 3.5)  ## seconds a stop lasts
 
