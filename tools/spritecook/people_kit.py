@@ -28,7 +28,8 @@ NAVY = (0x1e, 0x24, 0x33)
 FRAMES = 8
 
 # walker: height in art px (feet to the top of the head / hat)
-WALKERS = {"beard": 55, "coat_bag": 54, "old": 52, "rain": 50, "suit": 56, "teen": 55, "tote": 54, "tourist": 52}
+WALKERS = {"beard": 55, "coat_bag": 54, "old": 52, "rain": 50, "suit": 56, "teen": 55, "tote": 54, "tourist": 52,
+           "beanie": 54, "trench": 55, "satchel": 55}
 # cyclist sheets, left to right: names; the whole rider + bike is this high
 CYCLISTS = {
     "cyclists_a": (["grey", "flowers", "courier", "headscarf"], 64),

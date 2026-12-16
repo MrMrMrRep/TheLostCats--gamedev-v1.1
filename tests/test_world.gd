@@ -6,7 +6,7 @@ extends SceneTree
 ## Game classes stay untyped: naming them here would compile them before the
 ## autoloads exist in --script mode.
 
-const EXPECTED_CHECKS := 137
+const EXPECTED_CHECKS := 139
 const GY := 288.0
 const WALK_SPEED := 180.0                   # Joep, px/s
 const ACTIONS := ["move_left", "move_right", "jump", "interact"]
@@ -34,6 +34,8 @@ func _run() -> void:
 	_test_city_life()
 	_test_cats()
 	_test_dogs()
+	_test_kids()
+	_test_umbrellas()
 	_test_lanes()
 	_test_refine()
 	await _test_zoom_walking()
@@ -286,12 +288,12 @@ func _test_refine() -> void:
 		for t in map.get_node("QuayTrees").spots():
 			stairs_ok = stairs_ok and (t[0] < ssp.x - 30.0 or t[0] > ssp.y + 30.0)
 	_check(stairs_ok, "quay steps down to the water: %d, in front of a steeg, mirrored, clear of the elms" % stairs.size())
-	var walk_ok: bool = kit.WALKERS.size() == 8
+	var walk_ok: bool = kit.WALKERS.size() >= 10
 	for n in kit.WALKERS:
 		var w: Array = kit.WALKERS[n]
 		var tex: Texture2D = w[0]
 		walk_ok = walk_ok and tex.get_width() == w[1].x * kit.FRAMES and w[1].y >= 48 and w[1].y <= 58
-	_check(walk_ok, "passers-by: 8 walk cycles of 8 frames, adults 48-58 art px tall (band size)")
+	_check(walk_ok, "passers-by: %d walk cycles of 8 frames, adults 48-58 art px tall (band size)" % kit.WALKERS.size())
 	_check(kit.CYCLISTS.size() == 8 and kit.CYCLISTS.values().all(func(t): return t.get_height() == 64),
 		"cyclists: 8 riders, 64 art px high")
 	var people = map.get_node("PeopleBack")
@@ -522,6 +524,69 @@ func _test_dogs() -> void:
 	people._rng.state = state
 	_check(dogs.size() >= 2 and dogs.all(func(p): return not p.kid and int(p.dog) >= 1 and int(p.dog) <= 3),
 		"%d of 30 walkers walk a dog, never a kid" % dogs.size())
+
+
+## Kids' looks (pedestrians.gd): hats, hair styles, scarves, toys and sizes all
+## differ, so no two kids read alike, and every colour they draw is in the 32.
+func _test_kids() -> void:
+	var people = map.get_node("PeopleBack")
+	var keep: int = people._people.size()
+	var state: int = people._rng.state
+	var kids: Array = []
+	for i in 300:
+		people._spawn(Vector2(10000.0, 10600.0))
+		var p: Dictionary = people._people[-1]
+		if p.kid:
+			kids.append(p)
+	people._people.resize(keep)
+	people._rng.state = state
+	var hats := {}
+	var hairs := {}
+	var scales := {}
+	var scarves := 0
+	var toys := 0
+	var palette = load("res://scripts/world/world_palette.gd")
+	var palette_ok := true
+	for p: Dictionary in kids:
+		hats[int(p.hat)] = true
+		hairs[int(p.hair_len)] = true
+		scales[roundi(float(p.kid_scale) * 100.0)] = true
+		scarves += int(int(p.scarf) >= 0)
+		toys += int(int(p.toy) > 0)
+		palette_ok = palette_ok and palette.PALETTE.has(p.hat_col) \
+			and palette.PALETTE.has(p.shirt) and palette.PALETTE.has(p.hair)
+	_check(kids.size() >= 5 and hats.size() >= 3 and hairs.size() >= 3 and scales.size() >= 4
+		and scarves >= 1 and toys >= 1 and palette_ok,
+		"kids: %d looks, %d hat kinds, %d hair styles, %d sizes, %d scarves, %d toys, palette colours only" % [
+			kids.size(), hats.size(), hairs.size(), scales.size(), scarves, toys])
+
+
+## Umbrellas in the rain (pedestrians.gd): a share of the people carry one, its
+## colour is in the palette, and it only comes out when it rains.
+func _test_umbrellas() -> void:
+	var people = map.get_node("PeopleBack")
+	var keep: int = people._people.size()
+	var state: int = people._rng.state
+	var carriers := 0
+	var palette = load("res://scripts/world/world_palette.gd")
+	var colours_ok := true
+	for i in 40:
+		people._spawn(Vector2(10000.0, 10600.0))
+		var p: Dictionary = people._people[-1]
+		carriers += int(p.umbrella)
+		colours_ok = colours_ok and palette.PALETTE.has(people.umbrella_colour(p))
+	people._people.resize(keep)
+	people._rng.state = state
+	var weather = load("res://scripts/world/weather.gd")
+	var was: float = weather.rain_now
+	weather.rain_now = 1.0
+	var walker: Dictionary = {"umbrella": true, "umb_col": 0}
+	var in_rain: bool = people._in_rain(walker)
+	walker.umbrella = false
+	var dry: bool = people._in_rain(walker)
+	weather.rain_now = was
+	_check(carriers >= 10 and colours_ok and in_rain and not dry,
+		"umbrellas: %d of 40 carry one, palette colours, out only in the rain" % carriers)
 
 
 func _test_day_night() -> void:
