@@ -12,7 +12,7 @@ extends SceneTree
 ## Run: godot --headless --path . --script res://tests/test_sync_signal.gd
 ## Game classes stay untyped (see test_level.gd).
 
-const EXPECTED_CHECKS := 132
+const EXPECTED_CHECKS := 134
 const LEVEL := "res://scenes/levels/sync_signal.tscn"
 const FILM := "res://scenes/story/static_transition.tscn"
 const MAP := "res://scenes/world/static_map.tscn"
@@ -440,13 +440,21 @@ func _test_static_map() -> void:
 		for p in life._props:
 			kinds[p["kind"]] = true
 			by_zone[StaticStrip.zone_at(float(p["x"]))] = true
-	var named := ["mote", "crack", "reed", "firefly", "glint", "salt", "gull", "heron", "smoke", "debris", "ripple"]
+	var named := ["mote", "crack", "reed", "firefly", "glint", "salt", "gull", "heron", "smoke", "debris", "ripple", "marker"]
 	var have := 0
 	for k in named:
 		if kinds.has(k):
 			have += 1
 	_check(have == named.size(), "every kind of Static life is drawn (%d/%d)" % [have, named.size()])
 	_check(by_zone.size() >= 10, "life scatters across all ten zones (%d)" % by_zone.size())
+	var zone_node = m.find_child("StaticZone", true, false)
+	_check(_is(zone_node, "static_zone.gd"), "zone borders are named on the Static road")
+	var eye = null
+	for l in sc.layers():
+		if String(l.get("tex", "")).ends_with("eye_open.png"):
+			eye = l
+			break
+	_check(eye != null and eye.get("watch") == Vector2(6600.0, 9600.0), "the eye holds its stare over its shore")
 	_check(m.band.camera.zoom.is_equal_approx(Vector2.ONE), "the map is seen at map scale (1x)")
 	m.queue_free()
 	await _frames(2)

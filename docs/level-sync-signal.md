@@ -40,7 +40,8 @@ differs from the doc.
    party, goes to the Static map (where the van breaks down; the old tower
    page is gone, the map's arrival tells that now).
 3. The Static map (`static_map.tscn`): the same side view as the city map,
-   at the map's 1x scale, 9,600 px of road on a causeway. It opens with **the
+   at the map's 1x scale, 28,800 px of road across ten zones (before Chapter D
+   the walk ends at the tower at 9,600 px). It opens with **the
    arrival** (`scripts/story/static_arrival.gd`, `StaticArrival`, 71 s, E /
    Enter / Space skips, once: Game flag `static_map_arrived`): from black the
    van crawls east (48 px/s) with all five in the back and Geordy at the
@@ -166,9 +167,13 @@ the Clear Signal fragment; otherwise FINISHED, with what was missed.
 - **Palette**: the Static has its own palette (`StaticPalette`; see
   `art-style.md` §3b), an exception to the 32-colour map palette, as the doc
   asks; the darkest colour is an indigo, not black.
-- **The Static overworld map** (§7) is one road from the van to the tower;
-  the later Static levels aren't built yet. After Sync Signal the band is
-  back on the city map.
+- **The Static overworld map** (§7) runs from the van to the tower and on east
+  through ten zones to the Chapter D camp, Static Sally's booth and the
+  drowned town. The later Static levels aren't built yet. After Sync Signal
+  the band is back on the city map. Zone-specific life (reeds, fireflies, salt
+  crystals, gulls, smoke) is drawn by `scripts/fx/static_life.gd`; zone borders
+  are named and given a wind cue by `scripts/fx/static_zone.gd`, and the eye
+  holds its stare while the band is on its shore.
 - **Sounds** are synthesised placeholders (`tools/make_static_audio.py`).
 
 ## Testing

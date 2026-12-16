@@ -68,7 +68,9 @@ static func zones() -> Array:
 		# black rock by the water, the eye watching from the sea, the tower at the end
 		["the eye's shore", 6600.0, 9600.0, "ground_basalt.png", [
 			_b(M + "peaks2_a.png", 0.34, 0.85, 200, 6, _sc(1400, 2000, 121)),
-			_b(M + "eye_open.png", 0.2, 0.8, 1300, 26 - (ROAD_TOP - 172.0), {"tex2": M + "eye_shut.png", "blink": Vector2(7.0, 0.35)}),
+			# The eye blinks far off, but holds its stare while the band is on its shore.
+			_b(M + "eye_open.png", 0.2, 0.8, 1300, 26 - (ROAD_TOP - 172.0), {"tex2": M + "eye_shut.png", "blink": Vector2(7.0, 0.35),
+				"watch": Vector2(6600.0, 9600.0)}),
 			_b(M + "peaks_b.png", 0.38, 0.7, 900, 4, _sc(1600, 2400, 122).merged({"flip": true, "mod": Color(0.6, 0.7, 0.75)})),
 			_b(M + "pylon.png", 0.6, 0.8, 2300, 4, pylon_light),
 			_b(M + "poles.png", 0.85, 0.8, 500, 8, _sc(900, 1500, 123)),

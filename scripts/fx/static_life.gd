@@ -50,6 +50,10 @@ func _build() -> void:
 	_add("heron", 19850.0, WATER_Y - 6.0, 1.0)
 	_add("gull", 26400.0, ROAD_TOP - 70.0, 1.0)
 	_add("gull", 27600.0, ROAD_TOP - 92.0, 0.8)
+	# A weathered marker at each zone border makes the change read in the world.
+	for z: Array in StaticStrip.zones():
+		if float(z[1]) > 0.0:
+			_add("marker", float(z[1]), FLOOR_Y, 0.9)
 
 
 func _add(kind: String, x: float, y: float, scale: float) -> void:
@@ -185,3 +189,9 @@ func _draw_prop(p: Dictionary) -> void:
 			var k := fposmod(t * 0.5, 1.0)
 			var r := 4.0 + k * 14.0 * s
 			draw_arc(Vector2(x, y), r, 0.0, TAU, 12, _c(StaticPalette.CYAN_DIM, 0.25 * (1.0 - k)), 1.0)
+		"marker":
+			# a leaning post with a small plate facing the next zone
+			draw_line(Vector2(x, y), Vector2(x + 2.0 * s, y - 20.0 * s), _c(StaticPalette.RUST_DARK, 0.75), 2.0)
+			draw_rect(Rect2(x - 7.0 * s, y - 27.0 * s, 16.0 * s, 8.0 * s), _c(StaticPalette.INDIGO, 0.9))
+			draw_rect(Rect2(x - 5.0 * s, y - 25.0 * s, 12.0 * s, 4.0 * s), _c(StaticPalette.CYAN_DIM, 0.55))
+			draw_circle(Vector2(x + 8.0 * s, y - 23.0 * s), 1.0 * s, _c(StaticPalette.HOT, 0.5 + 0.3 * sin(t * 2.0)))

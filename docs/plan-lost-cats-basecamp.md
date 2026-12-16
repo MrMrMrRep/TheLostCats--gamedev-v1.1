@@ -133,9 +133,10 @@ their own form (`StaticWater`, the haze bands), so I left them as they are.
   and Geordy are gone (walk back west to their spot: "tyre tracks, going
   east"). East past the tower the road goes on; at x 12,080 he finds the
   village and the van (bonnet up, somebody's tools): day 1.
-- The camp round the Satellite Desk at x 12,600: nine plots (2 cots, 3
-  antennas, the bench, 2 lances, the van bay round the van), 8 scrap piles
-  from x 11,150 to 16,000, 3 Clear Signal Fragments, rifts at ±1,000 px.
+- The camp round the Satellite Desk at x 12,600: 8 build plots plus the Desk
+  and the van bay round the van (2 cots, 3 antennas, the bench, 2 lances),
+  12 scrap piles from x 11,150 to 26,900, 5 Clear Signal Fragments up to
+  x 28,200, rifts at ±1,000 px.
 - Day 150 s → dusk 20 s → night 80 s (ends early once every raider is
   down) → dawn 6 s; the night tint (a `CanvasModulate`).
 - Building: E at a plot, paid from the stash, only inside the shield's
@@ -179,7 +180,7 @@ their own form (`StaticWater`, the haze bands), so I left them as they are.
   poster, 16-bit pixel art", with the Static's style guides). Asset ids go in
   `assets/static/spritecook-assets.json`, sources in `assets/static/src/`,
   composed by `tools/static_art.py` into `assets/static/camp/`.
-- **Tests**: `tests/test_basecamp.gd` (46 checks): the chapter switch,
+- **Tests**: `tests/test_basecamp.gd` (50 checks): the chapter switch,
   building and paying, the shield's sums, a night wave against the shield, a
   breach, dawn, Sally's recruitment, fragments, a knockout, the strip's
   zones, the level selection.

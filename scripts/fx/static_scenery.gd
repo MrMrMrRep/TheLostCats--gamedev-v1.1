@@ -16,6 +16,8 @@ extends Node2D
 ##   mod      modulate                flip   mirrored
 ##   front    over the band           bob    Vector2(px, period s): floats up and down
 ##   drift    px per s sideways       blink  Vector2(every s, shut s): shows tex2
+##   watch    Vector2(x0, x1): while the view's middle is in this range a
+##            blinking layer holds its first frame (the eye stares)
 ##   lights   [[Vector2 texture px, Color, period s], ...]: blinking beacons
 ##   grad     [top Color, bottom Color] with h: a gradient band (no tex)
 ##   src      Rect2: only this part of the texture (the sky's top, above the sky)
@@ -238,7 +240,12 @@ func _texture(l: Dictionary) -> Texture2D:
 	var path: String = l["tex"]
 	if l.has("blink"):
 		var b: Vector2 = l["blink"]
-		if fposmod(_t + float(l.get("at", Vector2.ZERO).x) * 0.003, b.x) < b.y:
+		var watching := false
+		if l.has("watch"):
+			var w: Vector2 = l["watch"]
+			var mid := _view().position.x + _view().size.x * 0.5
+			watching = mid >= w.x and mid <= w.y
+		if not watching and fposmod(_t + float(l.get("at", Vector2.ZERO).x) * 0.003, b.x) < b.y:
 			path = l["tex2"]
 	var key := path + ("~" if l.get("flip", false) else "")
 	if not _tex.has(key):
