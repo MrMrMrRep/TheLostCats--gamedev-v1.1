@@ -57,7 +57,7 @@ func _run() -> void:
 		await physics_frame
 		accel_frames += 1
 	print("run: top speed %.1f px/s after %d frames" % [player.velocity.x, accel_frames])
-	_check(accel_frames <= 6, "reaches top speed within 0.1 s")
+	_check(accel_frames <= 4, "reaches top speed within 0.07 s")
 	await _frames(5)
 	_check(player.anim == &"run", "run animation while running")
 	_check(not sprite.flip_h, "faces right")
